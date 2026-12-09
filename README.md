@@ -52,8 +52,9 @@ vibe-reel/
 ### 方式 1：全局软链接（推荐，改仓库即时生效）
 
 ```sh
+git clone https://github.com/iHeyTang/vibe-reel.git
 mkdir -p ~/.agents/skills
-ln -s /Users/zhangdehui/Documents/CodeRepo/vibe-reel ~/.agents/skills/vibe-reel
+ln -s "$(pwd)/vibe-reel" ~/.agents/skills/vibe-reel
 ```
 
 ### 方式 2：单项目接入
@@ -62,7 +63,7 @@ ln -s /Users/zhangdehui/Documents/CodeRepo/vibe-reel ~/.agents/skills/vibe-reel
 
 ```sh
 mkdir -p .agents/skills
-ln -s /Users/zhangdehui/Documents/CodeRepo/vibe-reel .agents/skills/vibe-reel
+ln -s /path/to/vibe-reel .agents/skills/vibe-reel
 ```
 
 ## 运行依赖
