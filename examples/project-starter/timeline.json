@@ -1,0 +1,30 @@
+{
+  "bpm": 120,
+  "fps": 60,
+  "duration": 12.0,
+  "width": 1920,
+  "height": 1080,
+  "music": {
+    "preset": "upbeat-pop",
+    "sections": [
+      { "fromBar": 0, "toBar": 1, "type": "intro" },
+      { "fromBar": 1, "toBar": 2, "type": "build" },
+      { "fromBar": 2, "toBar": 4, "type": "chorus" },
+      { "fromBar": 4, "toBar": 6, "type": "outro" }
+    ]
+  },
+  "sfx": [
+    { "t": 0.20, "type": "boing", "gain": 0.28 },
+    { "t": 0.56, "type": "pop",   "gain": 0.26 },
+    { "t": 2.50, "type": "sparkle", "gain": 0.34 },
+    { "t": 4.00, "type": "whoosh", "up": true, "gain": 0.38 },
+    { "t": 4.50, "type": "pop", "f0": 460, "f1": 1100, "pan": -0.3, "gain": 0.20 },
+    { "t": 5.50, "type": "pop", "f0": 520, "f1": 1220, "pan": 0.3,  "gain": 0.20 },
+    { "t": 8.00, "type": "sparkle", "gain": 0.36 }
+  ],
+  "voClips": [
+    { "vo": "vo_01", "voStart": 0.50, "dur": 2.6, "subtitle": "你好，这是用纯代码渲染的视频模板！" },
+    { "vo": "vo_02", "voStart": 4.15, "dur": 3.4, "subtitle": "配音、配乐、音效、动效，全部按节拍精准对齐！" },
+    { "vo": "vo_03", "voStart": 8.20, "dur": 2.8, "subtitle": "现在就替换成你的产品画面，开始创作吧！" }
+  ]
+}

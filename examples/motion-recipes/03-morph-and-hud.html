@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Recipe 03: Live Parameter-Driven Morphing + Synchronized Inspector HUD Sliders -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 03 · Live Morph &amp; Inspector HUD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; display: grid;
+      grid-template-columns: 1.1fr 0.9fr; gap: 40px; padding: 64px; align-items: center;
+      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 26px 26px;
+      font-family: "PingFang SC", Inter, -apple-system, sans-serif; font-feature-settings: "tnum";
+    }
+    .card {
+      background: #fff; border: 1.5px solid rgba(24,24,24,.08); border-radius: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.06); padding: 38px;
+    }
+    .stage { height: 74vh; display: flex; align-items: center; justify-content: center; position: relative; }
+    #shape { transition: none; box-shadow: 0 22px 48px rgba(0,0,0,.14); }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 28px; }
+    .chip { padding: 9px 18px; border-radius: 12px; background: #f2f2f0; font-weight: 700; color: #525252; }
+    .chip.on { background: #181818; color: #fff; }
+    .row { margin-bottom: 20px; }
+    .head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+    .head code { background: #f2f2f0; padding: 2px 10px; border-radius: 6px; }
+    .track { position: relative; height: 10px; border-radius: 999px; background: #e6e6e3; }
+    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #181818; }
+    .thumb {
+      position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 999px;
+      background: #fff; border: 3.5px solid #181818; transform: translate(-50%,-50%);
+    }
+  </style>
+</head>
+<body>
+  <div class="card stage"><div id="shape"></div></div>
+  <div class="card">
+    <h2 style="font-size:34px;font-weight:900">参数实时驱动形变</h2>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <div class="head"><span>宽度 Width</span><code id="v-w">240</code></div>
+      <div class="track"><div class="fill" id="f-w"></div><div class="thumb" id="t-w"></div></div>
+    </div>
+    <div class="row">
+      <div class="head"><span>高度 Height</span><code id="v-h">240</code></div>
+      <div class="track"><div class="fill" id="f-h"></div><div class="thumb" id="t-h"></div></div>
+    </div>
+    <div class="row">
+      <div class="head"><span>圆角 Radius</span><code id="v-r">50%</code></div>
+      <div class="track"><div class="fill" id="f-r"></div><div class="thumb" id="t-r"></div></div>
+    </div>
+  </div>
+
+  <script>
+    const STEPS = [
+      { name: "圆形",   w: 240, h: 240, r: 50, color: "#20231f" },
+      { name: "胶囊",   w: 320, h: 170, r: 48, color: "#db6795" },
+      { name: "竖方",   w: 190, h: 290, r: 24, color: "#4492d6" },
+      { name: "软方",   w: 260, h: 240, r: 34, color: "#4ab370" },
+      { name: "圆角卡", w: 300, h: 210, r: 16, color: "#8c6cc9" },
+    ];
+    const chips = STEPS.map((s) => {
+      const d = document.createElement("div"); d.className = "chip"; d.textContent = s.name;
+      document.getElementById("chips").appendChild(d); return d;
+    });
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const ease = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const setS = (k, pct, txt) => {
+      document.getElementById("f-" + k).style.width = `${pct * 100}%`;
+      document.getElementById("t-" + k).style.left = `${pct * 100}%`;
+      document.getElementById("v-" + k).textContent = txt;
+    };
+
+    window.__renderTime = function (t) {
+      const seg = 1.0;
+      const idx = Math.floor(t / seg) % STEPS.length;
+      const prev = STEPS[(idx + STEPS.length - 1) % STEPS.length];
+      const cur = STEPS[idx];
+      const age = t - Math.floor(t / seg) * seg;
+      const u = ease(age / 0.34);
+
+      const w = lerp(prev.w, cur.w, u);
+      const h = lerp(prev.h, cur.h, u);
+      const r = lerp(prev.r, cur.r, u);
+      const bump = 1 + 0.06 * Math.exp(-age * 11) * Math.sin(age * 24);
+
+      const el = document.getElementById("shape");
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.borderRadius = `${r}%`;
+      el.style.background = cur.color;
+      el.style.transform = `scale(${bump})`;
+
+      chips.forEach((c, i) => c.classList.toggle("on", i === idx));
+      setS("w", (w - 160) / 180, `${Math.round(w)}px`);
+      setS("h", (h - 150) / 160, `${Math.round(h)}px`);
+      setS("r", r / 55, `${Math.round(r)}%`);
+    };
+    window.__stageReady = true;
+
+    let t0 = performance.now();
+    (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+  </script>
+</body>
+</html>

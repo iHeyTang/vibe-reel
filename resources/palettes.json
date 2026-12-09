@@ -1,0 +1,48 @@
+{
+  "palettes": {
+    "studio-paper": {
+      "name": "Studio Paper Minimal (日系/瑞士极简工坊)",
+      "bestFor": "设计工具、前端组件库、创意产品、可爱交互形象",
+      "bg": "#fafaf8",
+      "surface": "#ffffff",
+      "ink": "#181818",
+      "muted": "#737373",
+      "line": "rgba(24, 24, 24, 0.09)",
+      "dotGrid": "rgba(24, 24, 24, 0.11)",
+      "accents": ["#2496e8", "#4ab370", "#dfa547", "#db6795", "#8c6cc9", "#e0824a"]
+    },
+    "dopamine-pop": {
+      "name": "Dopamine Pop (高饱和潮流多巴胺)",
+      "bestFor": "快闪短视频、潮玩/盲盒/捏脸/百变穿搭类产品",
+      "bg": "#fdfbf7",
+      "surface": "#ffffff",
+      "ink": "#141414",
+      "muted": "#5c5c66",
+      "line": "rgba(20, 20, 20, 0.08)",
+      "dotGrid": "rgba(20, 20, 20, 0.09)",
+      "accents": ["#ff5c8a", "#ff8a3d", "#ffd147", "#2ec47b", "#29a3ff", "#8b5cf6"]
+    },
+    "warm-editorial": {
+      "name": "Warm Editorial (温暖杂志编辑风)",
+      "bestFor": "AI 助手、内容创作工具、效率应用、播客/阅读产品",
+      "bg": "#f6f3ec",
+      "surface": "#fffdf9",
+      "ink": "#1e1b18",
+      "muted": "#7a7267",
+      "line": "rgba(30, 27, 24, 0.10)",
+      "dotGrid": "rgba(30, 27, 24, 0.08)",
+      "accents": ["#c85a32", "#3a7d5c", "#d49b35", "#3d6b99", "#8c5b82"]
+    },
+    "obsidian-tech": {
+      "name": "Obsidian Tech (暗色高对比极客风)",
+      "bestFor": "CLI 工具、数据库/基础设施、IDE 插件、AI 编程工具",
+      "bg": "#0b0d12",
+      "surface": "#141821",
+      "ink": "#f4f6fa",
+      "muted": "#94a3b8",
+      "line": "rgba(255, 255, 255, 0.10)",
+      "dotGrid": "rgba(255, 255, 255, 0.09)",
+      "accents": ["#38bdf8", "#4ade80", "#facc15", "#f472b6", "#a78bfa"]
+    }
+  }
+}

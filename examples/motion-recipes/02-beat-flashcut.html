@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Recipe 02: High-Retention Beat-Synced Rapid Flash-Cut Montage (0.45s/card) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 02 · Beat-Synced Flash-Cut</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 28px 28px;
+      font-family: "PingFang SC", Inter, -apple-system, sans-serif; color: #181818;
+    }
+    #wash { position: absolute; inset: 0; opacity: .24; }
+    #watermark {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%);
+      font-size: 18vw; font-weight: 900; letter-spacing: -0.04em; color: rgba(24,24,24,.07); white-space: nowrap;
+    }
+    #top-pill {
+      position: absolute; left: 50%; top: 8%; transform: translateX(-50%);
+      padding: 10px 24px; border-radius: 999px; background: #181818; color: #fff;
+      font-size: 20px; font-weight: 800;
+    }
+    #subject {
+      position: absolute; left: 50%; top: 46%; width: 260px; height: 260px;
+      border-radius: 58px; transform: translate(-50%,-50%);
+      display: flex; align-items: center; justify-content: center; font-size: 96px;
+      box-shadow: 0 28px 64px rgba(0,0,0,.18);
+    }
+    #caption {
+      position: absolute; left: 50%; top: 76%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 14px; padding: 14px 30px; border-radius: 999px;
+      background: rgba(255,255,255,.95); border: 1.5px solid rgba(24,24,24,.09);
+      box-shadow: 0 18px 40px rgba(0,0,0,.09);
+    }
+    #name { font-size: 32px; font-weight: 900; }
+    #tag { padding: 5px 16px; border-radius: 999px; color: #fff; font-size: 18px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="wash"></div>
+  <div id="watermark">WIZARD</div>
+  <div id="top-pill">⚡ 一秒百变 · <span id="num">01 / 06</span></div>
+  <div id="subject">🧙</div>
+  <div id="caption"><span id="name">小巫师</span><span id="tag">羊毛毡</span></div>
+
+  <script>
+    const ITEMS = [
+      { name: "小巫师", en: "WIZARD",  tag: "羊毛毡", color: "#8c6cc9", icon: "🧙", radius: "68px" },
+      { name: "音乐家", en: "DJ",      tag: "磨砂",   color: "#4492d6", icon: "🎧", radius: "999px" },
+      { name: "奶团子", en: "MOCHI",   tag: "毛茸茸", color: "#db6795", icon: "🧸", radius: "84px" },
+      { name: "小狐仙", en: "KITSUNE", tag: "丝绒",   color: "#e0824a", icon: "🦊", radius: "48px" },
+      { name: "小国王", en: "ROYAL",   tag: "软陶",   color: "#dfa547", icon: "👑", radius: "60px" },
+      { name: "萌芽",   en: "SPROUT",  tag: "毛茸茸", color: "#4ab370", icon: "🌱", radius: "999px" },
+    ];
+    const STEP = 0.50; // 1 beat @ 120 BPM
+    const springPop = (age) => age <= 0 ? 0.001 : (age > 0.6 ? 1 : 1 - Math.exp(-10 * age) * Math.cos(18 * age));
+
+    window.__renderTime = function (t) {
+      const idx = Math.floor(t / STEP) % ITEMS.length;
+      const age = t - Math.floor(t / STEP) * STEP;
+      const item = ITEMS[idx];
+      const pop = springPop(age);
+
+      document.getElementById("wash").style.background = `radial-gradient(circle at 50% 46%, ${item.color}, transparent 65%)`;
+      const wm = document.getElementById("watermark");
+      wm.textContent = item.en;
+      wm.style.transform = `translate(-50%,-50%) scale(${0.92 + pop * 0.08})`;
+      document.getElementById("num").textContent = `${String(idx + 1).padStart(2, "0")} / 0${ITEMS.length}`;
+
+      const sub = document.getElementById("subject");
+      sub.textContent = item.icon;
+      sub.style.background = item.color;
+      sub.style.borderRadius = item.radius;
+      sub.style.transform = `translate(-50%,-50%) scale(${0.78 + pop * 0.24})`;
+
+      document.getElementById("name").textContent = item.name;
+      const tag = document.getElementById("tag");
+      tag.textContent = item.tag;
+      tag.style.background = item.color;
+      document.getElementById("caption").style.transform = `translateX(-50%) scale(${0.9 + pop * 0.1})`;
+    };
+    window.__stageReady = true;
+
+    let t0 = performance.now();
+    (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+  </script>
+</body>
+</html>

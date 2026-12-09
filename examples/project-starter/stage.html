@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vibe Reel · Starter Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: #fafaf8; color: #181818;
+      font-family: "PingFang SC", "SF Pro Display", Inter, -apple-system, sans-serif;
+      font-feature-settings: "tnum";
+    }
+    #viewport {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      background-image: radial-gradient(rgba(24,24,24,0.11) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
+    }
+    #ambient-glow {
+      position: absolute; inset: -120px; pointer-events: none; opacity: 0.75;
+      background:
+        radial-gradient(circle at 28% 35%, var(--glow-a, rgba(36,150,232,0.18)) 0%, transparent 46%),
+        radial-gradient(circle at 74% 62%, var(--glow-b, rgba(74,179,112,0.15)) 0%, transparent 48%);
+    }
+    .act { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 24px; }
+    .act.active { display: flex; }
+    .hero-card {
+      padding: 44px 72px; border-radius: 36px; background: rgba(255,255,255,0.94);
+      border: 1.5px solid rgba(24,24,24,0.08); box-shadow: 0 28px 70px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .hero-card h1 { font-size: 76px; font-weight: 900; letter-spacing: -3px; }
+    .hero-card p { margin-top: 14px; font-size: 28px; color: #525252; font-weight: 600; }
+    #subtitle-wrap {
+      position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); z-index: 100;
+    }
+    #subtitle-pill {
+      padding: 12px 32px; border-radius: 999px; background: rgba(24,24,24,0.88); color: #fff;
+      font-size: 26px; font-weight: 600; white-space: nowrap; opacity: 0;
+    }
+    #progress-bar {
+      position: absolute; left: 0; bottom: 0; height: 5px; width: 0%;
+      background: linear-gradient(90deg, #2496e8, #4ab370, #dfa547, #db6795, #8c6cc9);
+      z-index: 120;
+    }
+    #fade-curtain {
+      position: absolute; inset: 0; background: #fafaf8; opacity: 0; pointer-events: none; z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="ambient-glow"></div>
+
+    <section class="act" id="act1">
+      <div class="hero-card" id="card1">
+        <h1>Vibe Reel</h1>
+        <p>音频先行 · 确定性 60fps 逐帧渲染</p>
+      </div>
+    </section>
+
+    <section class="act" id="act2">
+      <div class="hero-card" id="card2">
+        <h1 style="color:#2496e8">120 BPM 精准卡点</h1>
+        <p>将你自己的 SVG / Canvas / WebGL / UI 组件放进这里</p>
+      </div>
+    </section>
+
+    <section class="act" id="act3">
+      <div class="hero-card" id="card3">
+        <h1>Ready to Ship</h1>
+        <p style="font-family:ui-monospace,Menlo,monospace">npx your-project-cli</p>
+      </div>
+    </section>
+
+    <div id="subtitle-wrap"><div id="subtitle-pill"></div></div>
+    <div id="progress-bar"></div>
+    <div id="fade-curtain"></div>
+  </div>
+  <script type="module" src="./stage.mjs"></script>
+</body>
+</html>

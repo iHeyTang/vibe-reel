@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Recipe 01: Elastic Ink-Dot Drop -> Squash & Stretch -> Spring Pop -> Halo Ring Burst (0.0 - 4.0s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 01 · Elastic Dot Intro &amp; Halo Burst</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: #fafaf8 radial-gradient(rgba(24,24,24,.11) 1.2px, transparent 1.2px) 0 0 / 28px 28px;
+      font-family: "PingFang SC", Inter, -apple-system, sans-serif; color: #181818;
+    }
+    #dot {
+      position: absolute; left: 50%; top: 46%; width: 64px; height: 64px;
+      border-radius: 999px; background: #181818; transform: translate(-50%,-50%);
+    }
+    #hero {
+      position: absolute; left: 50%; top: 45%; width: 280px; height: 280px;
+      transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; opacity: 0;
+    }
+    #ring {
+      position: absolute; inset: -42px; border-radius: 999px;
+      border: 4px dashed #2496e8; opacity: 0;
+    }
+    #ring2 {
+      position: absolute; inset: -24px; border-radius: 999px;
+      border: 3px solid #dfa547; opacity: 0;
+    }
+    #label {
+      position: absolute; left: 50%; top: 72%; transform: translateX(-50%);
+      font-size: 56px; font-weight: 900; letter-spacing: -2.5px; opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="dot"></div>
+  <div id="hero">
+    <div id="ring"></div>
+    <div id="ring2"></div>
+    <svg width="240" height="240" viewBox="0 0 240 240">
+      <path d="M24 140C24 62 62 36 120 36s96 26 96 104c0 46-36 64-96 64S24 186 24 140Z" fill="#181818"/>
+      <ellipse id="eyeL" cx="84" cy="112" rx="14" ry="18" fill="#ffffff"/>
+      <ellipse id="eyeR" cx="156" cy="112" rx="14" ry="18" fill="#ffffff"/>
+    </svg>
+  </div>
+  <div id="label">hello, studio.</div>
+
+  <script>
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const springPop = (age) => age <= 0 ? 0.001 : (age > 0.7 ? 1 : 1 - Math.exp(-9.5 * age) * Math.cos(17 * age));
+
+    const dot = document.getElementById("dot");
+    const hero = document.getElementById("hero");
+    const ring = document.getElementById("ring");
+    const ring2 = document.getElementById("ring2");
+    const label = document.getElementById("label");
+    const eyeL = document.getElementById("eyeL");
+
+    window.__renderTime = function (t) {
+      const time = t % 4.0;
+      if (time < 0.56) {
+        const u = time / 0.56;
+        const y = u < 0.5 ? lerp(-280, 16, Math.pow(u / 0.5, 2)) : -Math.sin(((u - 0.5) / 0.5) * Math.PI) * 78;
+        const sx = u > 0.44 && u < 0.65 ? 1.52 : 1.0;
+        const sy = u > 0.44 && u < 0.65 ? 0.58 : 1.0;
+        dot.style.opacity = "1";
+        dot.style.transform = `translate(-50%, calc(-50% + ${y}px)) scale(${sx}, ${sy})`;
+        hero.style.opacity = "0";
+        label.style.opacity = "0";
+      } else {
+        dot.style.opacity = "0";
+        const pop = springPop(time - 0.56);
+        const isBurst = time >= 2.55;
+        const zoom = isBurst ? lerp(1.0, 1.28, easeOutCubic((time - 2.55) / 1.4)) : 1.0;
+        hero.style.opacity = "1";
+        hero.style.transform = `translate(-50%, -50%) scale(${pop * zoom})`;
+
+        const lIn = easeOutCubic((time - 0.85) / 0.4) * (isBurst ? 1 - clamp01((time - 2.55) / 0.25) : 1);
+        label.style.opacity = String(lIn);
+        label.style.transform = `translateX(-50%) translateY(${(1 - lIn) * 24}px)`;
+
+        // Wink + spinning dual halo ring during burst!
+        eyeL.setAttribute("ry", isBurst ? "4" : "18");
+        const rIn = isBurst ? easeOutCubic((time - 2.55) / 0.35) : 0;
+        ring.style.opacity = String(rIn * 0.85);
+        ring.style.transform = `scale(${0.65 + rIn * 0.42}) rotate(${(time - 2.55) * 95}deg)`;
+        ring2.style.opacity = String(rIn * 0.9);
+        ring2.style.transform = `scale(${0.72 + rIn * 0.32}) rotate(${-(time - 2.55) * 60}deg)`;
+      }
+    };
+    window.__stageReady = true;
+
+    // Auto-preview loop when opened directly in browser
+    let t0 = performance.now();
+    (function loop(now) {
+      window.__renderTime((now - t0) / 1000);
+      requestAnimationFrame(loop);
+    })(t0);
+  </script>
+</body>
+</html>

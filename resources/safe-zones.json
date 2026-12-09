@@ -1,0 +1,39 @@
+{
+  "formats": {
+    "landscape_16x9": {
+      "width": 1920,
+      "height": 1080,
+      "platforms": ["Bilibili", "YouTube", "GitHub README", "Product Hunt", "Landing Page"],
+      "safeMargins": { "top": 56, "right": 64, "bottom": 108, "left": 64 },
+      "subtitleBottom": 32,
+      "subtitleFontSize": 26,
+      "subtitleMaxWidth": 1440
+    },
+    "vertical_9x16": {
+      "width": 1080,
+      "height": 1920,
+      "platforms": ["Douyin", "WeChat Channels", "Xiaohongshu Video", "Reels", "Shorts"],
+      "safeMargins": { "top": 148, "right": 56, "bottom": 280, "left": 56 },
+      "avoidZones": {
+        "topNotchAndSearch": "0..140px",
+        "rightActionButtons": "right 0..120px, y 950..1620px (keep primary hero centered!)",
+        "bottomCaptionAndBar": "bottom 0..240px (place subtitles at bottom 140..220px only if concise)"
+      },
+      "subtitleBottom": 146,
+      "subtitleFontSize": 31,
+      "subtitleMaxWidth": 920
+    },
+    "cover_xiaohongshu_3x4": {
+      "width": 1242,
+      "height": 1656,
+      "platforms": ["Xiaohongshu Cover / Carousel"],
+      "safeMargins": { "top": 64, "right": 56, "bottom": 56, "left": 56 }
+    },
+    "square_1x1": {
+      "width": 1080,
+      "height": 1080,
+      "platforms": ["X/Twitter Feed", "WeChat Moments Square", "Instagram Feed"],
+      "safeMargins": { "top": 60, "right": 60, "bottom": 110, "left": 60 }
+    }
+  }
+}

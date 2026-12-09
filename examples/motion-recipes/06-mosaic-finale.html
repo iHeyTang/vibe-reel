@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Recipe 06: 15-Tile Kaleidoscope Mosaic Wall -> Diagonal Wave -> Radial Zoom Exit -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 06 · Kaleidoscope Mosaic Finale</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; padding: 48px;
+      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 26px 26px;
+      font-family: "PingFang SC", Inter, -apple-system, sans-serif;
+    }
+    #grid {
+      width: 100%; height: 100%; display: grid;
+      grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px;
+    }
+    .tile {
+      border-radius: 26px; background: #fff; border: 1.5px solid rgba(24,24,24,.08);
+      box-shadow: 0 14px 32px rgba(0,0,0,.06); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px; opacity: 0;
+    }
+    .dot { width: 76px; height: 76px; border-radius: 26px; }
+  </style>
+</head>
+<body>
+  <div id="grid"></div>
+  <script>
+    const COLORS = [
+      "#20231f","#8c6cc9","#4492d6","#db6795","#e0824a",
+      "#d85c5c","#556ec7","#181818","#a87654","#6e7b8a",
+      "#dfa547","#db6795","#3caea6","#4ab370","#8c6cc9"
+    ];
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeOutBack = (u) => { const x = clamp01(u), c = 1.70158; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+
+    const tiles = COLORS.map((c, idx) => {
+      const el = document.createElement("div"); el.className = "tile";
+      el.innerHTML = `<div class="dot" style="background:${c}"></div><strong style="font-size:16px;color:#525252">Item ${String(idx+1).padStart(2,"0")}</strong>`;
+      document.getElementById("grid").appendChild(el);
+      return { el, col: idx % 5, row: Math.floor(idx / 5), idx };
+    });
+
+    window.__renderTime = function (t) {
+      const time = t % 5.0;
+      const exitU = clamp01((time - 4.15) / 0.72);
+      const beatA = Math.exp(-((time % 0.5) / 0.5) * 8);
+      const beatB = Math.exp(-(((time + 0.25) % 0.5) / 0.5) * 8);
+
+      tiles.forEach(({ el, col, row, idx }) => {
+        const age = time - (col + row) * 0.075;
+        if (age < 0) { el.style.opacity = "0"; return; }
+        const p = easeOutBack(age / 0.36);
+        let sc = p * (1 + (idx % 2 === 0 ? beatA : beatB) * 0.04);
+        let op = clamp01(age / 0.14);
+        let dx = 0, dy = 0;
+
+        if (exitU > 0) {
+          const e = easeOutCubic(exitU);
+          if (idx === 7) sc *= 1 + 0.38 * e;
+          else { dx = (col - 2) * 150 * e; dy = (row - 1) * 120 * e; sc *= 1 - 0.35 * e; op *= 1 - e; }
+        }
+        el.style.opacity = String(op);
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
+      });
+    };
+    window.__stageReady = true;
+
+    let t0 = performance.now();
+    (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+  </script>
+</body>
+</html>

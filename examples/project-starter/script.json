@@ -1,0 +1,11 @@
+{
+  "provider": "edge-tts",
+  "voice": "zh-CN-XiaoyiNeural",
+  "rate": "+12%",
+  "pitch": "+3Hz",
+  "lines": [
+    { "id": "vo_01", "text": "你好，这是用纯代码渲染的视频模板！" },
+    { "id": "vo_02", "text": "配音、配乐、音效、动效，全部按节拍精准对齐！" },
+    { "id": "vo_03", "text": "现在就替换成你的产品画面，开始创作吧！" }
+  ]
+}

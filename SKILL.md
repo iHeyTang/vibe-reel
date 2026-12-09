@@ -1,0 +1,79 @@
+---
+name: vibe-reel
+description: >-
+  End-to-end programmatic video production toolkit for turning web apps, interactive
+  code, SVG/Canvas/WebGL demos, and UI workflows into polished 1080p 60fps promo videos
+  with synced voiceover, procedural beat-locked BGM/SFX, multi-ratio layouts (16:9, 9:16,
+  3:4), and covers. Use when the user asks to create a promotional video, product demo
+  reel, launch teaser, animated showcase, vertical short video, or video cover directly
+  from code or a web application.
+---
+
+# Vibe Reel
+
+Turn live web code, animations, shaders, and interactive UIs into broadcast-ready 60fps promo videos using an **audio-first, deterministic frame-rendering pipeline** (Playwright + headless Chrome + FFmpeg + procedural Python/NumPy audio + neural TTS).
+
+## Core Principles
+
+1. **Audio-First Beat Locking**: Generate voiceover first, measure exact durations with `ffprobe`, lock every act to integer musical bars (e.g., 120 BPM = 0.5s/beat, 2.0s/bar = exact 30 frames/beat at 60fps), then drive visuals to those timestamps.
+2. **Deterministic Time Function**: Never rely on flaky screen recording or real wall-clock timers. Every stage exposes `window.__renderTime(t)` (seconds in -> exact frame out), guaranteeing zero dropped frames even under heavy WebGL2 software shaders.
+3. **Real Engine Footage**: Render the project's actual runtime (ESM/Canvas/SVG/WebGL2) and real built UI (using a virtual `requestAnimationFrame` clock) rather than faking mockups.
+4. **Preview-Before-Render**: Always render 8–12 hero preview keyframes (`--preview`), visually inspect every scene for safe-zone/overlap/contrast defects, and only then run the full 60fps pipe render.
+5. **Universal Delivery**: Encode final MP4s to `H.264 High`, `yuv420p`, `bt709` (`tv` range), `AAC 48kHz 192k`, `+faststart`, with `-14 LUFS` loudness normalization.
+
+---
+
+## Standard 6-Step Production Workflow
+
+### Step 1: Audit Target & Plan Storyboard
+- Inspect the target project's real visual hooks (live animations, themes, shaders, interactive states, mobile/desktop UI).
+- Choose aspect ratio & safe zones from [resources/safe-zones.json](./resources/safe-zones.json) (`16:9` desktop/Bilibili/YouTube, `9:16` Douyin/WeChat Channels/Reels, `3:4` Xiaohongshu covers).
+- Draft a punchy, retention-first storyboard (hook in the first 3 seconds!) following [references/04-motion-design-system.md](./references/04-motion-design-system.md) and [references/05-layout-and-composition.md](./references/05-layout-and-composition.md).
+
+### Step 2: Generate Voiceover & Lock Timeline
+- Follow [references/02-audio-voiceover.md](./references/02-audio-voiceover.md) to write snappy segmented copy (8–10 short lines, leaving 0.5–1.2s breathing room for visual beats).
+- Run [scripts/tts_generate.py](./scripts/tts_generate.py) to synthesize clean 48kHz WAV lines and output `durations.json`.
+- Map every act and VO clip onto exact bar boundaries in `timeline.json` (see schema in [examples/project-starter/timeline.json](./examples/project-starter/timeline.json)).
+
+### Step 3: Synthesize Beat-Locked BGM, SFX & Master Mix
+- Follow [references/03-audio-bgm-sfx.md](./references/03-audio-bgm-sfx.md) and choose a musical style from [resources/chord-progressions.json](./resources/chord-progressions.json).
+- Run [scripts/audio_synth.py](./scripts/audio_synth.py) to synthesize drums, bass, chords, arpeggios, risers, frame-exact SFX (`boing`, `pop`, `click`, `whoosh`, `sparkle`), automatic voiceover sidechain ducking, and `-14 LUFS` mastering.
+- **Verify audio** before rendering video (listen or inspect `volumedetect` for zero clipping and crisp vocal clarity).
+
+### Step 4: Capture Real Web App UI (If Applicable)
+- Follow [references/06-ui-capture-and-webgl.md](./references/06-ui-capture-and-webgl.md).
+- Use [scripts/capture_webapp.mjs](./scripts/capture_webapp.mjs) to serve the target app's static `dist/` via Playwright `page.route` (on `127.0.0.1` for secure-context APIs like `crypto.randomUUID()`), lock `requestAnimationFrame` to a virtual clock, inject cursor/touch indicators, and capture jitter-free 60fps UI frames.
+
+### Step 5: Assemble Stage & Inspect Preview Keyframes
+- Copy or adapt [examples/project-starter/](./examples/project-starter/) and pick animation building blocks from [examples/motion-recipes/](./examples/motion-recipes/).
+- Run [scripts/render_video.mjs](./scripts/render_video.mjs) with `--preview` to capture representative keyframes across all acts in ~2–3 seconds.
+- Visually inspect every preview image. Fix any text wrapping, safe-zone collisions, card spacing, or contrast issues before full rendering.
+
+### Step 6: Render 60fps Master MP4, Covers & QA
+- Run [scripts/render_video.mjs](./scripts/render_video.mjs) with `--fps 60` to pipe frames directly into FFmpeg (no temp frame clutter).
+- Run [scripts/qa_inspect.sh](./scripts/qa_inspect.sh) to verify codec, `yuv420p` BT.709 color metadata, exact A/V duration match, and extract a contact sheet for final visual sign-off.
+- Follow [references/07-publishing-and-qa.md](./references/07-publishing-and-qa.md) to render platform covers (`3:4`, `9:16`, `16:9`) and craft platform-tailored titles, captions, and tags.
+
+---
+
+## Reference Map (Load On Demand)
+
+| Topic | Reference File | Key Scripts / Assets |
+| :--- | :--- | :--- |
+| End-to-end architecture | [01-pipeline-architecture.md](./references/01-pipeline-architecture.md) | [examples/project-starter/](./examples/project-starter/) |
+| Voiceover & TTS | [02-audio-voiceover.md](./references/02-audio-voiceover.md) | [scripts/tts_generate.py](./scripts/tts_generate.py) |
+| Procedural BGM & SFX | [03-audio-bgm-sfx.md](./references/03-audio-bgm-sfx.md) | [scripts/audio_synth.py](./scripts/audio_synth.py), [resources/chord-progressions.json](./resources/chord-progressions.json) |
+| Motion design & physics | [04-motion-design-system.md](./references/04-motion-design-system.md) | [examples/motion-recipes/](./examples/motion-recipes/) |
+| Multi-ratio layout & typography | [05-layout-and-composition.md](./references/05-layout-and-composition.md) | [resources/palettes.json](./resources/palettes.json), [resources/safe-zones.json](./resources/safe-zones.json) |
+| Real UI capture & WebGL2 | [06-ui-capture-and-webgl.md](./references/06-ui-capture-and-webgl.md) | [scripts/capture_webapp.mjs](./scripts/capture_webapp.mjs) |
+| QA, encoding & publishing | [07-publishing-and-qa.md](./references/07-publishing-and-qa.md) | [scripts/render_video.mjs](./scripts/render_video.mjs), [scripts/qa_inspect.sh](./scripts/qa_inspect.sh) |
+
+---
+
+## Extending This Skill
+
+This repository is structured for continuous expansion:
+- **New motion patterns**: Add a standalone previewable HTML file to `examples/motion-recipes/` and register it in `examples/motion-recipes/README.md`.
+- **New music genres**: Add a chord/tempo/drum preset to `resources/chord-progressions.json` and extend instrument voices in `scripts/audio_synth.py`.
+- **New TTS providers**: Add a provider function in `scripts/tts_generate.py` (e.g., Gemini TTS, ElevenLabs, Azure, CosyVoice) and document flags in `references/02-audio-voiceover.md`.
+- **New visual themes**: Add palettes to `resources/palettes.json` and safe-zone specs to `resources/safe-zones.json`.
