@@ -245,20 +245,24 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
-      padding: 20px 24px 24px;
-      gap: 16px;
+      height: 100vh;
+      overflow: hidden;
+      padding: 18px 24px 20px;
+      gap: 14px;
     }
 
     .topbar {
+      flex-shrink: 0;
+      height: 76px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 18px;
+      padding: 0 18px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -267,19 +271,24 @@
       flex-direction: column;
       gap: 3px;
       min-width: 0;
+      flex: 1;
     }
 
     .active-title-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .active-title {
       font-size: 18px;
       font-weight: 900;
       letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-pill {
@@ -294,6 +303,8 @@
       border: 1px solid var(--border);
       color: var(--ink-2);
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .live-dot {
       width: 7px;
@@ -306,13 +317,16 @@
     .active-sub {
       font-size: 12.5px;
       color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .seg-group {
@@ -363,7 +377,7 @@
     /* Stage mat */
     .stage-mat {
       flex: 1;
-      min-height: 360px;
+      min-height: 0;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       background:
@@ -372,7 +386,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       position: relative;
       overflow: hidden;
     }
@@ -389,15 +403,15 @@
 
     .viewport-frame.ratio-16x9 {
       aspect-ratio: 16 / 9;
-      width: min(100%, 880px, calc((100vh - 365px) * 16 / 9));
+      width: min(100%, 880px, calc((100vh - 376px) * 16 / 9));
+      max-height: 100%;
       min-width: 280px;
       height: auto;
     }
 
     .viewport-frame.ratio-9x16 {
       aspect-ratio: 9 / 16;
-      height: min(560px, calc(100vh - 360px));
-      min-height: 340px;
+      height: min(100%, 560px);
       width: auto;
       max-width: 100%;
       border-radius: 26px;
@@ -407,8 +421,7 @@
 
     .viewport-frame.ratio-fill {
       width: 100%;
-      height: min(560px, calc(100vh - 360px));
-      min-height: 340px;
+      height: 100%;
     }
 
     #stage-frame {
@@ -437,14 +450,16 @@
 
     /* Transport bar */
     .transport {
+      flex-shrink: 0;
+      height: 62px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px 16px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       box-shadow: var(--shadow-sm);
     }
 
@@ -531,18 +546,21 @@
       text-align: right;
     }
 
-    /* Inspector strip */
+    /* Inspector strip — fixed constant height on desktop to prevent layout shift */
     .inspector {
+      flex-shrink: 0;
+      height: 124px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 15px 18px;
+      padding: 14px 18px;
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 18px;
       align-items: center;
       box-shadow: var(--shadow-sm);
       min-width: 0;
+      overflow: hidden;
     }
 
     .inspector > * { min-width: 0; }
@@ -553,23 +571,33 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--ink-3);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .best-for {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ink);
-      line-height: 1.5;
-      margin-bottom: 10px;
+      line-height: 1.45;
+      height: 38px;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .tech-list {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .tech-list::-webkit-scrollbar { display: none; }
 
     .tech-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
       padding: 4px 10px;
       border-radius: 8px;
       background: var(--surface-soft);
@@ -580,6 +608,8 @@
     }
 
     .cli-box {
+      height: 82px;
+      justify-content: center;
       background: #171716;
       color: #f4f4f0;
       border-radius: 12px;
@@ -660,11 +690,18 @@
         flex-shrink: 0;
       }
       .sidebar-foot { display: none; }
-      .main { padding: 14px; min-width: 0; }
+      .main { height: auto; overflow: visible; padding: 14px; min-width: 0; }
+      .topbar { height: auto; flex-wrap: wrap; padding: 14px 16px; }
+      .active-title-row { flex-wrap: wrap; }
       .stage-mat { min-height: 280px; padding: 14px; }
-      .viewport-frame.ratio-16x9 { width: 100%; }
+      .viewport-frame.ratio-16x9 { width: 100%; max-height: none; }
       .viewport-frame.ratio-9x16 { height: min(500px, 64vh); }
-      .inspector { grid-template-columns: minmax(0, 1fr); }
+      .viewport-frame.ratio-fill { height: min(500px, 64vh); }
+      .transport { height: auto; flex-wrap: wrap; padding: 12px 14px; }
+      .inspector { height: auto; grid-template-columns: minmax(0, 1fr); }
+      .best-for { height: auto; -webkit-line-clamp: unset; }
+      .tech-list { flex-wrap: wrap; }
+      .cli-box { height: auto; }
     }
   </style>
 </head>
@@ -919,6 +956,7 @@
       $("active-en").textContent = recipe.enTitle;
       $("active-meta").textContent = `${recipe.category} · ${recipe.bpm} BPM · ${recipe.duration.toFixed(1)}s`;
       $("best-for").textContent = recipe.bestFor;
+      $("best-for").title = recipe.bestFor;
       $("open-raw").href = `${RECIPES_BASE}${recipe.file}`;
       $("view-source").href = `${state.repoUrl}/blob/main/examples/motion-recipes/${recipe.file}`;
       $("cli-code").textContent = buildCliCommand(recipe);
