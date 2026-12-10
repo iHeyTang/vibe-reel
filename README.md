@@ -51,10 +51,10 @@
 
 ## 核心能力
 
-- **声音系统（Voiceover + 原创 BGM + 定制 SFX）**
-  - 支持 `edge-tts`（神经网络多语种人声）、macOS `say` 离线兜底，并预留 Gemini TTS / ElevenLabs / CosyVoice 等扩展接口；
-  - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
-  - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
+- **声音系统（Voiceover + 6 大曲风原创 BGM / 外挂音乐混音 + 定制 SFX）**
+  - 支持 `edge-tts`（神经网络多语种人声 + 词级时间戳）、macOS `say` 离线兜底，并预留 Gemini TTS / ElevenLabs / CosyVoice 等扩展接口；
+  - 内置 **6 套独立曲风 DSP 编曲引擎**（极简马林巴科技 / 复古合成波 / Future Bass 808 / 摇摆黑胶 Lo-Fi / 电影脉冲弦乐 / 明快流行）+ `--seed` 呼应式主旋律生成，**同时支持 `--bgm-file` 直接外挂任意 MP3/WAV 配乐**（自动跨段循环淡接 + 电平校准）；
+  - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带 + 60fps 真实 FFT 频谱导出。
 - **动效系统（零依赖物理内核 + 整屏转场 + 光学动态模糊 + 实景 UI 锁帧录制）**
   - 内置 35 套独立原子动效、6 套真双幕整屏转场与零依赖物理算法内核 [motion-core.js](./examples/motion-recipes/motion-core.js)（真二阶物理弹簧、OKLCH 感知色域、确定性噪声、SVG 路径切线飞行/变形、FFT 音频频谱），并支持 `render_video.mjs --motion-blur` 电影光学快门动态模糊；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；

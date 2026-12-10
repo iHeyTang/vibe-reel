@@ -36,9 +36,9 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 - Run [scripts/tts_generate.py](./scripts/tts_generate.py) (optionally with `--write-captions captions.json`) to synthesize clean 48kHz WAV lines, output `durations.json`, and capture word-level `WordBoundary` timestamps for karaoke captions.
 - Map every act and VO clip onto exact bar boundaries in `timeline.json` (see schema in [examples/project-starter/timeline.json](./examples/project-starter/timeline.json)).
 
-### Step 3: Synthesize Beat-Locked BGM, SFX & Master Mix
-- Follow [references/03-audio-bgm-sfx.md](./references/03-audio-bgm-sfx.md) and choose a musical style from [resources/chord-progressions.json](./resources/chord-progressions.json).
-- Run [scripts/audio_synth.py](./scripts/audio_synth.py) (optionally with `--write-fft audio_fft.json` for 60fps audio-reactive visuals) to synthesize drums, bass, chords, arpeggios, risers, frame-exact SFX (`boing`, `pop`, `click`, `whoosh`, `sparkle`), automatic voiceover sidechain ducking, and `-14 LUFS` mastering.
+### Step 3: Synthesize Multi-Genre BGM (or Mix External BGM), SFX & Master Mix
+- Follow [references/03-audio-bgm-sfx.md](./references/03-audio-bgm-sfx.md). **Never reuse the same BGM preset blindly across projects!** Choose a matching genre engine (`--list-presets` lists 8 presets across 6 independent DSP engines: `minimal-tech`, `synthwave`, `future-bass`, `lofi-hop`, `cinematic`, `nu-disco`) and pass a fresh `--seed` for a unique call-and-response melodic hook — **OR** pass `--bgm-file <track.mp3|wav>` (e.g. Suno, Lyria, or royalty-free music) with optional `--bgm-offset`.
+- Run [scripts/audio_synth.py](./scripts/audio_synth.py) (optionally with `--write-fft audio_fft.json` for 60fps audio-reactive visuals) to synthesize or mix BGM, frame-exact SFX (`boing`, `pop`, `click`, `whoosh`, `sparkle`, `riser`), automatic voiceover sidechain ducking, and `-14 LUFS` mastering.
 - **Verify audio** before rendering video (listen or inspect `volumedetect` for zero clipping and crisp vocal clarity).
 
 ### Step 4: Capture Real Web App UI (If Applicable)
