@@ -12,24 +12,32 @@
       font-family: "PingFang SC", Inter, -apple-system, sans-serif; color: #181818;
     }
     #dot {
-      position: absolute; left: 50%; top: 46%; width: 64px; height: 64px;
+      position: absolute; left: 50%; top: 46%;
+      width: clamp(30px, 8.2vmin, 66px); height: clamp(30px, 8.2vmin, 66px);
       border-radius: 999px; background: #181818; transform: translate(-50%,-50%);
     }
     #hero {
-      position: absolute; left: 50%; top: 45%; width: 280px; height: 280px;
+      position: absolute; left: 50%; top: 45%;
+      width: clamp(130px, 34vmin, 280px); height: clamp(130px, 34vmin, 280px);
       transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: center; opacity: 0;
     }
+    #hero svg { width: 86%; height: 86%; display: block; }
     #ring {
-      position: absolute; inset: -42px; border-radius: 999px;
-      border: 4px dashed #2496e8; opacity: 0;
+      position: absolute; inset: -16%; border-radius: 999px;
+      border: clamp(2px, 0.52vmin, 4px) dashed #2496e8; opacity: 0;
     }
     #ring2 {
-      position: absolute; inset: -24px; border-radius: 999px;
-      border: 3px solid #dfa547; opacity: 0;
+      position: absolute; inset: -9%; border-radius: 999px;
+      border: clamp(2px, 0.4vmin, 3px) solid #dfa547; opacity: 0;
     }
     #label {
-      position: absolute; left: 50%; top: 72%; transform: translateX(-50%);
-      font-size: 56px; font-weight: 900; letter-spacing: -2.5px; opacity: 0;
+      position: absolute; left: 50%; top: 74%; transform: translateX(-50%);
+      font-size: clamp(22px, 6.2vmin, 56px); font-weight: 900; letter-spacing: -0.04em;
+      white-space: nowrap; opacity: 0;
+    }
+    @media (max-aspect-ratio: 1/1) {
+      #hero { top: 44%; width: clamp(148px, 44vw, 320px); height: clamp(148px, 44vw, 320px); }
+      #label { top: 69%; font-size: clamp(24px, 8vw, 60px); }
     }
   </style>
 </head>
@@ -59,46 +67,63 @@
     const label = document.getElementById("label");
     const eyeL = document.getElementById("eyeL");
 
+    const DUR = 4.0;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
     window.__renderTime = function (t) {
-      const time = t % 4.0;
+      const time = wrapTime(t);
+      const dropH = Math.min(300, window.innerHeight * 0.38);
+      const bounceH = Math.min(82, window.innerHeight * 0.11);
       if (time < 0.56) {
         const u = time / 0.56;
-        const y = u < 0.5 ? lerp(-280, 16, Math.pow(u / 0.5, 2)) : -Math.sin(((u - 0.5) / 0.5) * Math.PI) * 78;
+        const y = u < 0.5 ? lerp(-dropH, 14, Math.pow(u / 0.5, 2)) : -Math.sin(((u - 0.5) / 0.5) * Math.PI) * bounceH;
         const sx = u > 0.44 && u < 0.65 ? 1.52 : 1.0;
         const sy = u > 0.44 && u < 0.65 ? 0.58 : 1.0;
         dot.style.opacity = "1";
         dot.style.transform = `translate(-50%, calc(-50% + ${y}px)) scale(${sx}, ${sy})`;
         hero.style.opacity = "0";
         label.style.opacity = "0";
+        ring.style.opacity = "0";
+        ring2.style.opacity = "0";
       } else {
         dot.style.opacity = "0";
         const pop = springPop(time - 0.56);
         const isBurst = time >= 2.55;
-        const zoom = isBurst ? lerp(1.0, 1.28, easeOutCubic((time - 2.55) / 1.4)) : 1.0;
+        const zoom = isBurst ? lerp(1.0, 1.24, easeOutCubic((time - 2.55) / 1.4)) : 1.0;
         hero.style.opacity = "1";
         hero.style.transform = `translate(-50%, -50%) scale(${pop * zoom})`;
 
         const lIn = easeOutCubic((time - 0.85) / 0.4) * (isBurst ? 1 - clamp01((time - 2.55) / 0.25) : 1);
         label.style.opacity = String(lIn);
-        label.style.transform = `translateX(-50%) translateY(${(1 - lIn) * 24}px)`;
+        label.style.transform = `translateX(-50%) translateY(${(1 - lIn) * 20}px)`;
 
         // Wink + spinning dual halo ring during burst!
         eyeL.setAttribute("ry", isBurst ? "4" : "18");
         const rIn = isBurst ? easeOutCubic((time - 2.55) / 0.35) : 0;
         ring.style.opacity = String(rIn * 0.85);
-        ring.style.transform = `scale(${0.65 + rIn * 0.42}) rotate(${(time - 2.55) * 95}deg)`;
+        ring.style.transform = `scale(${0.65 + rIn * 0.40}) rotate(${(time - 2.55) * 95}deg)`;
         ring2.style.opacity = String(rIn * 0.9);
-        ring2.style.transform = `scale(${0.72 + rIn * 0.32}) rotate(${-(time - 2.55) * 60}deg)`;
+        ring2.style.transform = `scale(${0.72 + rIn * 0.30}) rotate(${-(time - 2.55) * 60}deg)`;
       }
     };
     window.__stageReady = true;
 
-    // Auto-preview loop when opened directly in browser
-    let t0 = performance.now();
-    (function loop(now) {
-      window.__renderTime((now - t0) / 1000);
-      requestAnimationFrame(loop);
-    })(t0);
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) {
+        window.__renderTime((now - t0) / 1000);
+        requestAnimationFrame(loop);
+      })(t0);
+    }
   </script>
 </body>
 </html>

@@ -7,20 +7,29 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 100vw; height: 100vh; overflow: hidden; padding: 48px;
+      width: 100vw; height: 100vh; overflow: hidden; padding: clamp(14px, 3.8vmin, 46px);
       background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 26px 26px;
       font-family: "PingFang SC", Inter, -apple-system, sans-serif;
     }
     #grid {
       width: 100%; height: 100%; display: grid;
-      grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px;
+      grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: clamp(8px, 1.8vmin, 18px);
     }
     .tile {
-      border-radius: 26px; background: #fff; border: 1.5px solid rgba(24,24,24,.08);
-      box-shadow: 0 14px 32px rgba(0,0,0,.06); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 10px; opacity: 0;
+      border-radius: clamp(12px, 2.4vmin, 26px); background: #fff;
+      border: 1.5px solid rgba(24,24,24,.08); box-shadow: 0 12px 28px rgba(0,0,0,.06);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(4px, 1vmin, 10px); opacity: 0; min-width: 0; min-height: 0;
     }
-    .dot { width: 76px; height: 76px; border-radius: 26px; }
+    .dot {
+      width: clamp(28px, 8.2vmin, 76px); height: clamp(28px, 8.2vmin, 76px);
+      border-radius: clamp(10px, 2.6vmin, 26px);
+    }
+    .tile strong { font-size: clamp(10px, 1.7vmin, 16px); color: #525252; }
+    @media (max-aspect-ratio: 1/1) {
+      #grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -31,24 +40,33 @@
       "#d85c5c","#556ec7","#181818","#a87654","#6e7b8a",
       "#dfa547","#db6795","#3caea6","#4ab370","#8c6cc9"
     ];
+    const DUR = 5.0;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
     const easeOutBack = (u) => { const x = clamp01(u), c = 1.70158; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
 
     const tiles = COLORS.map((c, idx) => {
       const el = document.createElement("div"); el.className = "tile";
-      el.innerHTML = `<div class="dot" style="background:${c}"></div><strong style="font-size:16px;color:#525252">Item ${String(idx+1).padStart(2,"0")}</strong>`;
+      el.innerHTML = `<div class="dot" style="background:${c}"></div><strong>Item ${String(idx+1).padStart(2,"0")}</strong>`;
       document.getElementById("grid").appendChild(el);
-      return { el, col: idx % 5, row: Math.floor(idx / 5), idx };
+      return { el, idx };
     });
 
     window.__renderTime = function (t) {
-      const time = t % 5.0;
+      const time = wrapTime(t);
+      const isPortrait = window.innerWidth <= window.innerHeight;
+      const cols = isPortrait ? 3 : 5;
+      const rows = isPortrait ? 5 : 3;
+      const centerCol = (cols - 1) / 2;
+      const centerRow = (rows - 1) / 2;
       const exitU = clamp01((time - 4.15) / 0.72);
       const beatA = Math.exp(-((time % 0.5) / 0.5) * 8);
       const beatB = Math.exp(-(((time + 0.25) % 0.5) / 0.5) * 8);
 
-      tiles.forEach(({ el, col, row, idx }) => {
+      tiles.forEach(({ el, idx }) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
         const age = time - (col + row) * 0.075;
         if (age < 0) { el.style.opacity = "0"; return; }
         const p = easeOutBack(age / 0.36);
@@ -59,7 +77,12 @@
         if (exitU > 0) {
           const e = easeOutCubic(exitU);
           if (idx === 7) sc *= 1 + 0.38 * e;
-          else { dx = (col - 2) * 150 * e; dy = (row - 1) * 120 * e; sc *= 1 - 0.35 * e; op *= 1 - e; }
+          else {
+            dx = (col - centerCol) * (window.innerWidth * 0.14) * e;
+            dy = (row - centerRow) * (window.innerHeight * 0.14) * e;
+            sc *= 1 - 0.35 * e;
+            op *= 1 - e;
+          }
         }
         el.style.opacity = String(op);
         el.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
@@ -67,8 +90,19 @@
     };
     window.__stageReady = true;
 
-    let t0 = performance.now();
-    (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
   </script>
 </body>
 </html>

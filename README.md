@@ -4,6 +4,20 @@
 
 它把你的前端页面、SVG / Canvas / WebGL2 动效与真实 Web UI 直接变成视频渲染引擎，通过 **「音频先行卡节拍 → 确定性时间函数逐帧渲染 → 零落盘管道压制 60fps MP4」** 的工作流，让 AI Agent 能够端到端制作产品宣传片、功能演示片、竖屏短视频和高清封面。
 
+> **在线交互演示馆（GitHub Pages）**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)
+> 支持直接在线播放、时间轴逐帧拖拽、`0.5× / 1× / 1.5×` 倍速、以及 **`16:9 横屏 ↔ 9:16 竖屏`** 一键切换预览！
+
+## 动效模版预览（Motion Recipes Gallery）
+
+| 动效预览 | 模版与场景 | 在线交互 / 源码 |
+| :---: | :--- | :--- |
+| <img src="./examples/motion-recipes/previews/01-elastic-dot-intro.gif" width="240" alt="01 Elastic Dot Intro" /> | **01 · 墨滴弹跳 + 星芒光环开场**<br/>黄金前 4 秒点火开场，Squash & Stretch + 弹簧弹出 + 双光环推进。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#01-elastic-dot-intro)<br/>[查看源码](./examples/motion-recipes/01-elastic-dot-intro.html) |
+| <img src="./examples/motion-recipes/previews/02-beat-flashcut.gif" width="240" alt="02 Beat Flash-Cut" /> | **02 · 踩点高频闪切秀**<br/>120 BPM 锁死居中锚点，超大水印 + 色晕联动，主打前 3 秒锁眼。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#02-beat-flashcut)<br/>[查看源码](./examples/motion-recipes/02-beat-flashcut.html) |
+| <img src="./examples/motion-recipes/previews/03-morph-and-hud.gif" width="240" alt="03 Morph & HUD" /> | **03 · 实时参数形变 + 仪表盘联动**<br/>三次缓动插值 + 等宽数字 `tnum` + 滑块联动，直观展示纯代码驱动。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#03-morph-and-hud)<br/>[查看源码](./examples/motion-recipes/03-morph-and-hud.html) |
+| <img src="./examples/motion-recipes/previews/04-bento-stagger.gif" width="240" alt="04 Bento Stagger" /> | **04 · 错峰 Bento 画廊 + 聚光灯扫光**<br/>多材质/多特性矩阵错峰弹出 + 节拍微抬 + 底部色带波浪。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#04-bento-stagger)<br/>[查看源码](./examples/motion-recipes/04-bento-stagger.html) |
+| <img src="./examples/motion-recipes/previews/05-cursor-interact.gif" width="240" alt="05 Cursor Interact" /> | **05 · 光标巡航 + 视线跟随 + 三连击**<br/>极坐标巡航 + 实时眼球朝向 + 点击涟漪与弹性三连击反馈。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#05-cursor-interact)<br/>[查看源码](./examples/motion-recipes/05-cursor-interact.html) |
+| <img src="./examples/motion-recipes/previews/06-mosaic-finale.gif" width="240" alt="06 Mosaic Finale" /> | **06 · 15 格千人千面合集墙收束**<br/>对角线波浪入场 + 交替节拍律动 + 径向飞散衔接 Logo 定格（竖屏自动切 `3×5`）。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#06-mosaic-finale)<br/>[查看源码](./examples/motion-recipes/06-mosaic-finale.html) |
+
 ## 核心能力
 
 - **声音系统（Voiceover + 原创 BGM + 定制 SFX）**
@@ -11,7 +25,7 @@
   - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
   - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
 - **动效系统（真引擎 + 数学曲线 + 实景 UI 锁帧录制）**
-  - 内置 6 套可直接打开浏览器预览的通用动效范式（墨滴弹跳开场、高留存闪切、参数形变联动、错峰卡片 Bento、光标/触控互动连击、多格合集墙收束）；
+  - 内置 6 套可直接在线交互预览、也支持独立打开或直接离线出片的通用动效范式；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；
   - 解决无头 Chrome 软件 WebGL2 渲染与安全上下文（`127.0.0.1` 本地路由拦截）等工程坑点。
 - **编配与多端排版（16:9 / 9:16 / 3:4）**
@@ -22,8 +36,10 @@
 
 ```text
 vibe-reel/
+├── index.html                        # 在线交互式动效演示馆（GitHub Pages 入口）
 ├── SKILL.md                          # Agent 入口总纲（渐进式披露索引）
-├── README.md                         # 仓库说明、安装方式与扩展规范
+├── README.md                         # 仓库说明、动效预览画廊与扩展规范
+├── .github/workflows/pages.yml       # GitHub Pages 自动部署工作流
 ├── references/                       # 7 份专题参考手册（按需加载）
 │   ├── 01-pipeline-architecture.md   # 总体流水线架构与设计原则
 │   ├── 02-audio-voiceover.md         # 配音方案、文案节奏与人声精修
@@ -37,9 +53,10 @@ vibe-reel/
 │   ├── audio_synth.py                # 120 BPM 分轨 BGM + SFX + 自动闪避混音器
 │   ├── capture_webapp.mjs            # 60fps 确定性 Web UI 自动化录制器
 │   ├── render_video.mjs              # Playwright -> CDP -> FFmpeg 零落盘渲染器
+│   ├── build_previews.mjs            # 动效模版预览 GIF 自动批量生成器
 │   └── qa_inspect.sh                 # 成片流参数校验 + 抽帧网格核验工具
 ├── examples/                         # 动效配方示例与起手项目模板
-│   ├── motion-recipes/               # 6 个独立可运行的动效范式 HTML 示例
+│   ├── motion-recipes/               # 动效清单 manifest.json + 独立 HTML 配方 + 预览 GIF
 │   └── project-starter/              # 最小可运行项目骨架（timeline + stage）
 └── resources/                        # 可热插拔的数据资产包
     ├── palettes.json                 # 配色与视觉系统预设
@@ -66,18 +83,28 @@ mkdir -p .agents/skills
 ln -s /path/to/vibe-reel .agents/skills/vibe-reel
 ```
 
+## 本地打开在线演示馆
+
+```sh
+python3 -m http.server 8080
+# 浏览器访问 http://localhost:8080/
+```
+
 ## 运行依赖
 
 - **Node.js** `>= 20` + **Playwright**（推荐使用本机 Chrome channel）
 - **Python 3** + **NumPy**（程序化音频合成）
-- **FFmpeg / ffprobe**（视频管道压制、人声处理、响度标准化与抽帧 QA）
+- **FFmpeg / ffprobe**（视频管道压制、GIF 调色板生成、人声处理与抽帧 QA）
 - **配音引擎（任选其一）**：`uvx --with edge-tts`（免费高质量神经网络语音，推荐）、macOS `say`（纯离线兜底）、或自行扩展 Gemini TTS / ElevenLabs / CosyVoice
 
 ## 长期维护与扩展指南
 
 仓库刻意按「知识手册 / 执行脚本 / 动效配方 / 数据预设」四层解耦，后续扩展互不干扰：
 
-1. **沉淀新动效**：在 `examples/motion-recipes/` 新增独立 `.html`（需实现 `window.__renderTime(t)` 并自带浏览器预览滑块），登记到 `examples/motion-recipes/README.md`。
+1. **沉淀新动效（自动接入在线演示馆 + README 预览）**：
+   - 在 `examples/motion-recipes/` 新增独立 `.html`（实现 `window.__renderTime(t)`、支持 `?embed=1` 受控协议与 `16:9 / 9:16` 响应式样式）；
+   - 在 `examples/motion-recipes/manifest.json` 追加一条元数据（演示馆会自动识别并展示）；
+   - 运行 `node scripts/build_previews.mjs --id <your-recipe-id>` 自动渲染轻量动图到 `examples/motion-recipes/previews/`，再推送至 `main` 即可自动更新 GitHub Pages。
 2. **新增音乐风格**：在 `resources/chord-progressions.json` 新增曲风预设（如 `lofi-chill`、`cyber-synth`、`minimal-pluck`），必要时在 `scripts/audio_synth.py` 补充新音色生成器。
 3. **接入新配音源**：在 `scripts/tts_generate.py` 新增 provider 函数，并在 `references/02-audio-voiceover.md` 补充参数说明。
 4. **沉淀新平台规范**：在 `resources/safe-zones.json` 与 `references/05-layout-and-composition.md` 追加平台分辨率、遮挡区和封面尺寸。

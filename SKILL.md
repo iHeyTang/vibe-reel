@@ -73,7 +73,7 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 ## Extending This Skill
 
 This repository is structured for continuous expansion:
-- **New motion patterns**: Add a standalone previewable HTML file to `examples/motion-recipes/` and register it in `examples/motion-recipes/README.md`.
+- **New motion patterns**: Add a standalone HTML recipe to `examples/motion-recipes/` implementing `window.__renderTime(t)`, the `?embed=1` controllable message protocol, and responsive `16:9`/`9:16` CSS; register its metadata in `examples/motion-recipes/manifest.json` (auto-discovered by the interactive gallery `index.html`); and run `node scripts/build_previews.mjs --id <recipe-id>` to generate its README preview GIF.
 - **New music genres**: Add a chord/tempo/drum preset to `resources/chord-progressions.json` and extend instrument voices in `scripts/audio_synth.py`.
 - **New TTS providers**: Add a provider function in `scripts/tts_generate.py` (e.g., Gemini TTS, ElevenLabs, Azure, CosyVoice) and document flags in `references/02-audio-voiceover.md`.
 - **New visual themes**: Add palettes to `resources/palettes.json` and safe-zone specs to `resources/safe-zones.json`.

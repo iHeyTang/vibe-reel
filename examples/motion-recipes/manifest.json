@@ -1,0 +1,78 @@
+{
+  "galleryTitle": "Vibe Reel · Motion Recipes",
+  "repoUrl": "https://github.com/iHeyTang/vibe-reel",
+  "recipes": [
+    {
+      "id": "01-elastic-dot-intro",
+      "file": "01-elastic-dot-intro.html",
+      "preview": "previews/01-elastic-dot-intro.gif",
+      "title": "墨滴弹跳 + 星芒光环开场",
+      "enTitle": "Elastic Dot Intro & Halo Burst",
+      "category": "Hook 开场",
+      "duration": 4.0,
+      "bpm": 120,
+      "bestFor": "黄金前 4 秒点火开场，先极简问候再能量蓄力切入高潮",
+      "techniques": ["Squash & Stretch", "Damped Spring Pop", "Dual Halo Spin", "Zoom Build-up"]
+    },
+    {
+      "id": "02-beat-flashcut",
+      "file": "02-beat-flashcut.html",
+      "preview": "previews/02-beat-flashcut.gif",
+      "title": "踩点高频闪切秀",
+      "enTitle": "Beat-Synced Rapid Flash-Cut",
+      "category": "高能闪切",
+      "duration": 3.0,
+      "bpm": 120,
+      "bestFor": "前 3 秒锁眼或副歌高潮，高频展示百变角色/主题/款式",
+      "techniques": ["Locked Center Anchor", "Dynamic Color Wash", "Oversized Watermark", "Spring Caption"]
+    },
+    {
+      "id": "03-morph-and-hud",
+      "file": "03-morph-and-hud.html",
+      "preview": "previews/03-morph-and-hud.gif",
+      "title": "实时参数形变 + 仪表盘联动",
+      "enTitle": "Live Morph & Inspector HUD",
+      "category": "功能演示",
+      "duration": 5.0,
+      "bpm": 120,
+      "bestFor": "证明产品由纯代码实时参数驱动，滑块与几何同步变化",
+      "techniques": ["Cubic Easing Interpolation", "Tabular Numbers (tnum)", "Synced Sliders", "Micro-Bounce"]
+    },
+    {
+      "id": "04-bento-stagger",
+      "file": "04-bento-stagger.html",
+      "preview": "previews/04-bento-stagger.gif",
+      "title": "错峰 Bento 画廊 + 聚光灯扫光",
+      "enTitle": "Staggered Bento & Spotlight",
+      "category": "特性矩阵",
+      "duration": 6.0,
+      "bpm": 120,
+      "bestFor": "多材质、多主题或核心能力矩阵展示，配合底部色带波浪",
+      "techniques": ["Staggered easeOutBack", "Sweeping Spotlight", "120 BPM Beat Lift", "Palette Wave"]
+    },
+    {
+      "id": "05-cursor-interact",
+      "file": "05-cursor-interact.html",
+      "preview": "previews/05-cursor-interact.gif",
+      "title": "光标巡航 + 视线跟随 + 三连击",
+      "enTitle": "Cursor Gaze & Tap Combo",
+      "category": "交互特写",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "突出产品实时交互手感：眼球跟随指针 + 点击涟漪 + 连击反馈",
+      "techniques": ["Polar Path Cruise", "Real-Time Gaze Tracking", "Click Ripple", "Combo Squish"]
+    },
+    {
+      "id": "06-mosaic-finale",
+      "file": "06-mosaic-finale.html",
+      "preview": "previews/06-mosaic-finale.gif",
+      "title": "15 格千人千面合集墙收束",
+      "enTitle": "Kaleidoscope Mosaic Finale",
+      "category": "高潮收尾",
+      "duration": 5.0,
+      "bpm": 120,
+      "bestFor": "片尾大合唱高潮，对角波浪出场后外围径向飞散衔接 Logo 定格",
+      "techniques": ["Diagonal Wave Stagger", "Alternating Beat Bounce", "Radial Zoom Exit"]
+    }
+  ]
+}
