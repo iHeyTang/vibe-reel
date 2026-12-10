@@ -33,7 +33,7 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 
 ### Step 2: Generate Voiceover & Lock Timeline
 - Follow [references/02-audio-voiceover.md](./references/02-audio-voiceover.md) to write snappy segmented copy (8–10 short lines, leaving 0.5–1.2s breathing room for visual beats).
-- Run [scripts/tts_generate.py](./scripts/tts_generate.py) to synthesize clean 48kHz WAV lines and output `durations.json`.
+- Run [scripts/tts_generate.py](./scripts/tts_generate.py) (optionally with `--write-captions captions.json`) to synthesize clean 48kHz WAV lines, output `durations.json`, and capture word-level `WordBoundary` timestamps for karaoke captions.
 - Map every act and VO clip onto exact bar boundaries in `timeline.json` (see schema in [examples/project-starter/timeline.json](./examples/project-starter/timeline.json)).
 
 ### Step 3: Synthesize Beat-Locked BGM, SFX & Master Mix

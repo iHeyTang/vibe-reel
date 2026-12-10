@@ -18,6 +18,14 @@
 | ![08-tap-combo-burst](./previews/08-tap-combo-burst.gif) | [08-tap-combo-burst.html](./08-tap-combo-burst.html)<br/>点击涟漪弹性连击 | 交互体验 · `2.4s` | 克制弹性按压回弹、双层声波涟漪、`1×→3×` 火花爆发 | [▶ 演示](https://iheytang.github.io/vibe-reel/#08-tap-combo-burst) |
 | ![09-radial-focus-outro](./previews/09-radial-focus-outro.gif) | [09-radial-focus-outro.html](./09-radial-focus-outro.html)<br/>径向飞散主标收束 | 合集收尾 · `2.4s` | 外围 14 卡径向飞散退场、中央主标放大聚焦与片尾落款 | [▶ 演示](https://iheytang.github.io/vibe-reel/#09-radial-focus-outro) |
 | ![10-spotlight-sweep](./previews/10-spotlight-sweep.gif) | [10-spotlight-sweep.html](./10-spotlight-sweep.html)<br/>聚光灯节拍扫光 | 矩阵演示 · `2.5s` | 120 BPM 逐卡高亮、斜向高光带扫过、节拍微抬与进度指示 | [▶ 演示](https://iheytang.github.io/vibe-reel/#10-spotlight-sweep) |
+| ![11-kinetic-blur-text](./previews/11-kinetic-blur-text.gif) | [11-kinetic-blur-text.html](./11-kinetic-blur-text.html)<br/>动能文字模糊揭示 | 文字排版 · `3.2s` | 逐词高斯模糊揭示、核心词渐变笔刷下划线、纯合成层动画 | [▶ 演示](https://iheytang.github.io/vibe-reel/#11-kinetic-blur-text) |
+| ![12-odometer-number-flow](./previews/12-odometer-number-flow.gif) | [12-odometer-number-flow.html](./12-odometer-number-flow.html)<br/>逐位滚动数据指标卡 | 数据与代码 · `3.2s` | 纵列数字滚轮、上下边缘羽化遮罩、`easeOutQuint` 减速定格 | [▶ 演示](https://iheytang.github.io/vibe-reel/#12-odometer-number-flow) |
+| ![13-dynamic-island-morph](./previews/13-dynamic-island-morph.gif) | [13-dynamic-island-morph.html](./13-dynamic-island-morph.html)<br/>灵动岛状态融合 | 交互体验 · `4.2s` | 单容器阻尼弹簧形态变化、退场快于入场、SVG 路径勾选绘制 | [▶ 演示](https://iheytang.github.io/vibe-reel/#13-dynamic-island-morph) |
+| ![14-animated-flow-beam](./previews/14-animated-flow-beam.gif) | [14-animated-flow-beam.html](./14-animated-flow-beam.html)<br/>节点数据流与边框流光 | 矩阵演示 · `3.2s` | 三次贝塞尔光束脉冲、环绕 Border Beam 彗星、竖屏自动翻转 | [▶ 演示](https://iheytang.github.io/vibe-reel/#14-animated-flow-beam) |
+| ![15-before-after-wipe](./previews/15-before-after-wipe.gif) | [15-before-after-wipe.html](./15-before-after-wipe.html)<br/>对比拉帘揭幕 | 矩阵演示 · `3.6s` | 纯 `clip-path` 零重排拉帘、像素对齐双层架构、发光拉杆 | [▶ 演示](https://iheytang.github.io/vibe-reel/#15-before-after-wipe) |
+| ![16-dual-marquee-wall](./previews/16-dual-marquee-wall.gif) | [16-dual-marquee-wall.html](./16-dual-marquee-wall.html)<br/>双排反向无限跑马灯 | 合集收尾 · `4.0s` | 双排等速反向精准取模无缝循环、边缘渐隐遮罩 | [▶ 演示](https://iheytang.github.io/vibe-reel/#16-dual-marquee-wall) |
+| ![17-magic-code-stream](./previews/17-magic-code-stream.gif) | [17-magic-code-stream.html](./17-magic-code-stream.html)<br/>代码演进与终端流 | 数据与代码 · `4.0s` | 行间丝滑推开插行（Magic Move）、语法高亮、终端实时进度 | [▶ 演示](https://iheytang.github.io/vibe-reel/#17-magic-code-stream) |
+| ![18-karaoke-captions](./previews/18-karaoke-captions.gif) | [18-karaoke-captions.html](./18-karaoke-captions.html)<br/>节拍卡拉 OK 字幕 | 文字排版 · `3.6s` | 词级 `WordBoundary` JSON 驱动、渐变胶囊逐词滑移、声波指示 | [▶ 演示](https://iheytang.github.io/vibe-reel/#18-karaoke-captions) |
 
 ## 如何沉淀新动效配方（自动接入演示馆）
 

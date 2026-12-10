@@ -1,0 +1,225 @@
+<!doctype html>
+<!-- Recipe 12: Standalone Odometer Digit-Wheel Number Flow & KPI Metric Cards (0.0 - 3.2s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 12 · Odometer Number Flow</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(16px, 4.5vmin, 54px);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: clamp(14px, 3vmin, 30px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .head-block {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+    }
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.3vmin, 12px); font-weight: 800;
+      letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase;
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 3.6vmin, 36px); font-weight: 900; letter-spacing: -0.03em;
+    }
+
+    .kpi-grid {
+      width: 100%; max-width: 960px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 2vmin, 22px);
+    }
+
+    .card {
+      position: relative; overflow: hidden;
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      border-radius: clamp(16px, 2.8vmin, 26px);
+      box-shadow: var(--card-shadow);
+      padding: clamp(14px, 2.8vmin, 28px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: clamp(10px, 2vmin, 20px);
+      opacity: 0;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 48%;
+      background: radial-gradient(circle at 20% 0%, var(--soft), transparent 72%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.25vmin, 11.5px); font-weight: 800; color: var(--ink-3);
+      letter-spacing: 0.08em;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--c1); }
+
+    /* Slot-wheel odometer display */
+    .odo-row {
+      position: relative; z-index: 1;
+      display: flex; align-items: baseline; gap: 2px;
+      font-family: ui-sans-serif, Inter, -apple-system, sans-serif;
+      font-size: clamp(30px, 6.4vmin, 66px);
+      font-weight: 900; letter-spacing: -0.04em; line-height: 1;
+      color: var(--ink);
+    }
+    .digit-win {
+      display: inline-block; height: 1.05em; overflow: hidden; vertical-align: bottom;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+    .digit-strip {
+      display: flex; flex-direction: column; align-items: center;
+      will-change: transform;
+    }
+    .digit-strip span {
+      display: block; height: 1.05em; line-height: 1.05em;
+    }
+    .static-char { display: inline-block; line-height: 1.05em; }
+    .unit {
+      font-size: 0.42em; font-weight: 800; letter-spacing: 0.02em;
+      color: var(--c1); margin-left: 4px;
+    }
+
+    .card-foot {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; gap: clamp(6px, 1.1vmin, 10px);
+    }
+    .desc {
+      font-size: clamp(10.5px, 1.55vmin, 14px); font-weight: 700; color: var(--ink-2);
+    }
+    .meter-track {
+      height: clamp(5px, 0.8vmin, 7px); border-radius: 999px;
+      background: var(--track-bg); overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      transform-origin: left center; transform: scaleX(0);
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .kpi-grid { grid-template-columns: 1fr; gap: clamp(10px, 2.8vw, 16px); }
+      .card { padding: clamp(14px, 4vw, 22px); gap: clamp(8px, 2vw, 12px); }
+      .odo-row { font-size: clamp(32px, 11vw, 56px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="head-block" id="head">
+    <span class="eyebrow">ODOMETER NUMBER FLOW</span>
+    <h2>逐位滚动核心指标卡</h2>
+  </div>
+  <div class="kpi-grid" id="grid"></div>
+
+  <script>
+    const METRICS = [
+      {
+        code: "FRAME LOCK", target: "60", unit: "FPS", desc: "确定性零掉帧逐帧管线",
+        c1: "#38bdf8", c2: "#6366f1", soft: "rgba(56, 189, 248, 0.18)", fillTarget: 1.0, delay: 0.14,
+      },
+      {
+        code: "PRODUCTION", target: "10.4", unit: "×", desc: "纯代码自动化成片提速",
+        c1: "#10b981", c2: "#2dd4bf", soft: "rgba(16, 185, 129, 0.18)", fillTarget: 0.88, delay: 0.30,
+      },
+      {
+        code: "MODULARITY", target: "18", unit: "+", desc: "独立原子动效 · 四皮肤解耦",
+        c1: "#f43f5e", c2: "#fb923c", soft: "rgba(244, 63, 94, 0.18)", fillTarget: 0.94, delay: 0.46,
+      },
+    ];
+
+    const DUR = 3.2;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeOutQuint = (u) => 1 - Math.pow(1 - clamp01(u), 5);
+
+    // Build 20-digit reel strips (0..9 repeated twice for juicy upward roll)
+    const DIGITS_HTML = Array.from({ length: 20 }, (_, i) => `<span>${i % 10}</span>`).join("");
+
+    const grid = document.getElementById("grid");
+    const instances = METRICS.map((m) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.setProperty("--c1", m.c1);
+      card.style.setProperty("--c2", m.c2);
+      card.style.setProperty("--soft", m.soft);
+
+      const slotsHtml = [...m.target].map((ch, idx) => {
+        if (/\d/.test(ch)) {
+          return `<span class="digit-win"><span class="digit-strip" data-d="${ch}" data-pos="${idx}">${DIGITS_HTML}</span></span>`;
+        }
+        return `<span class="static-char">${ch}</span>`;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="card-top"><span>${m.code}</span><span class="badge-dot"></span></div>
+        <div class="odo-row">${slotsHtml}<span class="unit">${m.unit}</span></div>
+        <div class="card-foot">
+          <div class="desc">${m.desc}</div>
+          <div class="meter-track"><div class="meter-fill"></div></div>
+        </div>
+      `;
+      grid.appendChild(card);
+      return {
+        card,
+        meta: m,
+        strips: Array.from(card.querySelectorAll(".digit-strip")),
+        meter: card.querySelector(".meter-fill"),
+      };
+    });
+
+    const head = document.getElementById("head");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const hU = easeOutCubic(time / 0.36);
+      head.style.opacity = String(hU.toFixed(3));
+      head.style.transform = `translateY(${((1 - hU) * 14).toFixed(2)}px)`;
+
+      instances.forEach(({ card, meta, strips, meter }) => {
+        const age = time - meta.delay;
+        const cIn = easeOutCubic(age / 0.42);
+        card.style.opacity = String(cIn.toFixed(3));
+        card.style.transform = `translateY(${((1 - cIn) * 28).toFixed(2)}px) scale(${(0.96 + cIn * 0.04).toFixed(4)})`;
+
+        strips.forEach((strip, sIdx) => {
+          const targetDigit = Number(strip.dataset.d);
+          // Lower-order digits roll an extra revolution for authentic odometer feel
+          const totalSteps = targetDigit + (sIdx > 0 ? 10 : (targetDigit === 0 ? 10 : 0));
+          const rollU = easeOutQuint((age - 0.06 - sIdx * 0.08) / 1.35);
+          const pos = totalSteps * rollU;
+          strip.style.transform = `translateY(${(-pos * 1.05).toFixed(4)}em)`;
+        });
+
+        const mU = easeOutCubic((age - 0.14) / 1.15);
+        meter.style.transform = `scaleX(${(mU * meta.fillTarget).toFixed(4)})`;
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

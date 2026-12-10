@@ -218,6 +218,13 @@
 
     :root[data-theme="dopamine-pop"] #emblem-card,
     :root[data-theme="dopamine-pop"] #card,
+    :root[data-theme="dopamine-pop"] #island,
+    :root[data-theme="dopamine-pop"] #hub-card,
+    :root[data-theme="dopamine-pop"] .node,
+    :root[data-theme="dopamine-pop"] .compare-frame,
+    :root[data-theme="dopamine-pop"] .m-card,
+    :root[data-theme="dopamine-pop"] .editor,
+    :root[data-theme="dopamine-pop"] .caption-card,
     :root[data-theme="dopamine-pop"] #device,
     :root[data-theme="dopamine-pop"] #pad,
     :root[data-theme="dopamine-pop"] #dot,

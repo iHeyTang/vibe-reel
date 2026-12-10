@@ -60,13 +60,16 @@ silenceremove(去开头静音: -45dB / 0.02s)
 }
 ```
 
-执行生成并测量时长（若使用 `edge-tts` 需联网；用 `--provider say` 可纯离线运行）：
+执行生成并测量时长（若使用 `edge-tts` 需联网；用 `--provider say` 可纯离线运行；加 `--write-captions` 可同步导出词级时间戳直接驱动卡拉 OK 字幕）：
 
 ```sh
-uvx --with edge-tts python3 scripts/tts_generate.py --script script.json --out-dir ./work/vo
+uvx --with edge-tts python3 scripts/tts_generate.py \
+  --script script.json \
+  --out-dir ./work/vo \
+  --write-captions ./work/captions.json
 ```
 
-脚本会在 `./work/vo/` 输出每句精修后的 `.wav` 文件以及 `durations.json`，直接用于编排 `timeline.json`。
+脚本会在 `./work/vo/` 输出每句精修后的 `.wav` 文件以及含 `words` 词级时间戳的 `durations.json`（`edge-tts` 原生捕获 `WordBoundary` 并自动对齐去静音后的时长；离线 `say` 自动按字符占比估算），可直接用于编排 `timeline.json` 和驱动 `18-karaoke-captions.html`。
 
 ## 五、扩展新配音引擎
 

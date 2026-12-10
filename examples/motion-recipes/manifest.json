@@ -121,6 +121,102 @@
       "bpm": 120,
       "bestFor": "纯独立已就位阵列巡检：按 120 BPM 逐卡点亮边框、斜向高光扫过并伴随弹性微抬",
       "techniques": ["120 BPM Beat Step", "Diagonal Sheen Sweep", "Card Lift & Dim", "Progress Dock"]
+    },
+    {
+      "id": "11-kinetic-blur-text",
+      "file": "11-kinetic-blur-text.html",
+      "preview": "previews/11-kinetic-blur-text.gif",
+      "title": "动能文字模糊揭示",
+      "enTitle": "Kinetic Blur-Reveal Typography",
+      "category": "文字排版",
+      "duration": 3.2,
+      "bpm": 120,
+      "bestFor": "Apple / Linear 风金句与大标题出场：逐词从高斯模糊上浮清晰定格 + 核心词渐变下划线扫过",
+      "techniques": ["Split-Word Stagger", "Gaussian Blur-to-Crisp", "Brush Underline", "Composite-Only"]
+    },
+    {
+      "id": "12-odometer-number-flow",
+      "file": "12-odometer-number-flow.html",
+      "preview": "previews/12-odometer-number-flow.gif",
+      "title": "逐位滚动数据指标卡",
+      "enTitle": "Odometer Number Flow",
+      "category": "数据与代码",
+      "duration": 3.2,
+      "bpm": 120,
+      "bestFor": "发布会性能/增长/里程碑数据冲击幕：真实纵列数字滚轮逐位滚动 + 渐变进度条同步拉满",
+      "techniques": ["Slot-Wheel Odometer", "Alpha Edge Mask", "easeOutQuint Roll", "Synced KPI Bars"]
+    },
+    {
+      "id": "13-dynamic-island-morph",
+      "file": "13-dynamic-island-morph.html",
+      "preview": "previews/13-dynamic-island-morph.gif",
+      "title": "灵动岛状态融合",
+      "enTitle": "Dynamic Island Pill Morph",
+      "category": "交互体验",
+      "duration": 4.2,
+      "bpm": 120,
+      "bestFor": "单容器丝滑状态机演示：待机胶囊 → 实时进度大卡 → 绿色勾选完成提示，退场快于入场",
+      "techniques": ["Damped Spring Morph", "Asymmetric Crossfade", "SVG Check Draw", "State Timeline"]
+    },
+    {
+      "id": "14-animated-flow-beam",
+      "file": "14-animated-flow-beam.html",
+      "preview": "previews/14-animated-flow-beam.gif",
+      "title": "节点数据流与边框流光",
+      "enTitle": "Animated Flow & Border Beam",
+      "category": "矩阵演示",
+      "duration": 3.2,
+      "bpm": 120,
+      "bestFor": "AI Agent、API 或工程管线架构解说：三次贝塞尔光束脉冲流经发光核心 + 环绕边框彗星流光",
+      "techniques": ["Bezier Pulse Beams", "Orbiting Border Beam", "120 BPM Core Pulse", "Auto Vertical Flip"]
+    },
+    {
+      "id": "15-before-after-wipe",
+      "file": "15-before-after-wipe.html",
+      "preview": "previews/15-before-after-wipe.gif",
+      "title": "对比拉帘揭幕",
+      "enTitle": "Before / After Split Wipe",
+      "category": "矩阵演示",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "线框 vs 成片、旧版 vs 新版、画质提升对比镜头：clip-path 零重排平滑拉帘 + 实时百分比读数",
+      "techniques": ["clip-path Split Wipe", "Pixel-Aligned Layers", "Glowing Handle", "easeInOutCubic Sweep"]
+    },
+    {
+      "id": "16-dual-marquee-wall",
+      "file": "16-dual-marquee-wall.html",
+      "preview": "previews/16-dual-marquee-wall.gif",
+      "title": "双排反向无限跑马灯",
+      "enTitle": "Dual-Row Velocity Marquee",
+      "category": "合集收尾",
+      "duration": 4.0,
+      "bpm": 120,
+      "bestFor": "生态集成、功能特性或客户墙高密度展示：双排等速反向无缝循环 + 边缘渐隐遮罩",
+      "techniques": ["Exact Modulo Loop", "Opposite Velocity", "Feathered Edge Mask", "GPU translate3d"]
+    },
+    {
+      "id": "17-magic-code-stream",
+      "file": "17-magic-code-stream.html",
+      "preview": "previews/17-magic-code-stream.gif",
+      "title": "代码演进与终端流",
+      "enTitle": "Code Morph & Terminal Stream",
+      "category": "数据与代码",
+      "duration": 4.0,
+      "bpm": 120,
+      "bestFor": "开发者工具与 AI 编程产品核心幕：类 shiki-magic-move 行间丝滑推开插行 + 终端渲染进度条",
+      "techniques": ["Magic-Move Diff Shift", "Syntax Highlight", "Terminal Progress", "Zero Layout Reflow"]
+    },
+    {
+      "id": "18-karaoke-captions",
+      "file": "18-karaoke-captions.html",
+      "preview": "previews/18-karaoke-captions.gif",
+      "title": "节拍卡拉 OK 字幕",
+      "enTitle": "Beat-Synced Karaoke Captions",
+      "category": "文字排版",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "抖音/小红书竖屏短视频完播利器：直接消费 tts_generate.py 词级 JSON，高亮胶囊丝滑逐词滑移",
+      "techniques": ["WordBoundary JSON", "Sliding Pill Highlighter", "Active Word Pop", "Voice EQ HUD"]
     }
   ]
 }

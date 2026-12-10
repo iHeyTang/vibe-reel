@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- Recipe 17: Standalone Magic Code Diff Morph & Live Terminal Render Stream (0.0 - 4.0s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 17 · Code Morph &amp; Terminal Stream</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(14px, 4.2vmin, 48px);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .editor {
+      width: 100%; max-width: 780px;
+      border-radius: clamp(14px, 2.4vmin, 22px);
+      background: #10141f;
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      color: #e2e8f0;
+    }
+
+    .win-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: clamp(9px, 1.5vmin, 13px) clamp(14px, 2.2vmin, 18px);
+      background: #161c2c;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.45vmin, 12.5px);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 999px; display: block; }
+    .d-r { background: #fb7185; } .d-y { background: #fbbf24; } .d-g { background: #34d399; }
+    .file-tab { color: #cbd5e1; font-weight: 700; }
+    .diff-badge {
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16); color: #34d399;
+      font-size: 0.88em; font-weight: 800; opacity: 0;
+    }
+
+    .code-area {
+      position: relative;
+      padding: clamp(14px, 2.4vmin, 22px) clamp(14px, 2.4vmin, 24px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 1.85vmin, 15px);
+      line-height: 1.75;
+      min-height: clamp(168px, 34vh, 250px);
+    }
+
+    .code-line {
+      position: absolute; left: clamp(14px, 2.4vmin, 24px); right: clamp(14px, 2.4vmin, 24px);
+      display: flex; align-items: center; gap: 12px;
+      padding: 1px 8px; border-radius: 6px;
+      white-space: nowrap; overflow: hidden;
+    }
+    .ln { width: 18px; text-align: right; color: #475569; user-select: none; flex-shrink: 0; }
+    .code-line.added {
+      background: rgba(16, 185, 129, 0.16);
+      border-left: 2.5px solid #34d399;
+    }
+
+    .kw { color: #c084fc; }
+    .fn { color: #38bdf8; }
+    .num { color: #fbbf24; }
+    .str { color: #34d399; }
+    .cm { color: #64748b; }
+
+    /* Integrated Terminal Drawer */
+    .term {
+      background: #090c14;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding: clamp(10px, 1.8vmin, 16px) clamp(14px, 2.4vmin, 24px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.55vmin, 13px);
+      display: flex; flex-direction: column; gap: 7px;
+      overflow: hidden;
+    }
+    .term-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .prompt { color: #38bdf8; font-weight: 800; }
+    .ok { color: #34d399; font-weight: 800; }
+    .bar-wrap {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .t-track {
+      flex: 1; height: 6px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18); overflow: hidden;
+    }
+    .t-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transform-origin: left center; transform: scaleX(0);
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .code-area { font-size: clamp(9px, 2.8vw, 13px); }
+      .term { font-size: clamp(8.5px, 2.5vw, 12px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="editor">
+    <div class="win-bar">
+      <div class="dots"><i class="d-r"></i><i class="d-y"></i><i class="d-g"></i></div>
+      <span class="file-tab">stage.mjs</span>
+      <span class="diff-badge" id="diff-badge">+2 SPRING</span>
+    </div>
+
+    <div class="code-area" id="code-area">
+      <div class="code-line" id="l0"><span class="ln">1</span><span><span class="kw">window</span>.<span class="fn">__renderTime</span> = (t) =&gt; {</span></div>
+      <div class="code-line" id="l1"><span class="ln">2</span><span>  <span class="kw">const</span> u = <span class="fn">clamp01</span>(t / <span class="num">0.45</span>);</span></div>
+      <div class="code-line added" id="l2"><span class="ln">+</span><span>  <span class="kw">const</span> sp = <span class="num">1</span> - Math.<span class="fn">exp</span>(-<span class="num">9</span>*t) * Math.<span class="fn">cos</span>(<span class="num">17</span>*t);</span></div>
+      <div class="code-line added" id="l3"><span class="ln">+</span><span>  card.style.transform = <span class="str">`scale(${sp})`</span>;</span></div>
+      <div class="code-line" id="l4"><span class="ln">3</span><span>  card.style.opacity = <span class="fn">easeOutCubic</span>(u);</span></div>
+      <div class="code-line" id="l5"><span class="ln">4</span><span>};</span></div>
+    </div>
+
+    <div class="term" id="term">
+      <div class="term-row"><span class="prompt">▸</span><span id="cmd-txt">node scripts/render_video.mjs --fps 60 --out promo.mp4</span></div>
+      <div class="bar-wrap" id="bar-wrap">
+        <div class="t-track"><div class="t-fill" id="t-fill"></div></div>
+        <span id="t-pct" style="color:#38bdf8;font-weight:800">0%</span>
+      </div>
+      <div class="term-row" id="done-row" style="opacity:0"><span class="ok">✓</span><span>DONE · 240 frames @ 60fps → promo.mp4 (BT.709)</span></div>
+    </div>
+  </div>
+
+  <script>
+    const DUR = 4.0;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const lines = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById("l" + i));
+    const diffBadge = document.getElementById("diff-badge");
+    const tFill = document.getElementById("t-fill");
+    const tPct = document.getElementById("t-pct");
+    const doneRow = document.getElementById("done-row");
+    const term = document.getElementById("term");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const area = document.getElementById("code-area");
+      const padTop = parseFloat(getComputedStyle(area).paddingTop) || 16;
+      const stepY = Math.max(24, Math.min(34, (area.clientHeight - padTop * 2) / 6));
+
+      // Phase 1 (0.00 - 1.15s): Original 4 lines appear cleanly
+      const baseIds = [0, 1, 4, 5];
+      // Phase 2 (1.30 - 2.00s): Magic-Move diff opens space between lines 2 & 3
+      const diffU = easeInOutCubic((time - 1.25) / 0.55);
+
+      const ySlots = [
+        0,
+        1,
+        2,
+        3,
+        lerp(2, 4, diffU),
+        lerp(3, 5, diffU),
+      ];
+
+      baseIds.forEach((id, order) => {
+        const enter = easeOutCubic((time - order * 0.14) / 0.34);
+        const el = lines[id];
+        el.style.top = `${(padTop + ySlots[id] * stepY).toFixed(1)}px`;
+        el.style.opacity = String(enter.toFixed(3));
+        el.style.transform = `translateX(${((1 - enter) * -14).toFixed(1)}px)`;
+      });
+
+      // Added diff lines slide smoothly into the opened gap
+      [2, 3].forEach((id, k) => {
+        const addIn = easeOutCubic((time - (1.50 + k * 0.14)) / 0.36);
+        const el = lines[id];
+        el.style.top = `${(padTop + ySlots[id] * stepY).toFixed(1)}px`;
+        el.style.opacity = String(addIn.toFixed(3));
+        el.style.transform = `translateX(${((1 - addIn) * 20).toFixed(1)}px)`;
+      });
+
+      diffBadge.style.opacity = String(easeOutCubic((time - 1.48) / 0.30).toFixed(3));
+
+      // Phase 3 (2.15 - 3.65s): Live terminal render progress & completion
+      const termIn = easeOutCubic((time - 2.05) / 0.30);
+      term.style.opacity = String((0.32 + termIn * 0.68).toFixed(3));
+
+      const prog = easeOutCubic((time - 2.25) / 1.15);
+      tFill.style.transform = `scaleX(${prog.toFixed(4)})`;
+      tPct.textContent = `${Math.round(prog * 100)}%`;
+
+      const doneU = easeOutCubic((time - 3.42) / 0.25);
+      doneRow.style.opacity = String(doneU.toFixed(3));
+      doneRow.style.transform = `translateY(${((1 - doneU) * 6).toFixed(1)}px)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

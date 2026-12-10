@@ -1,0 +1,286 @@
+<!doctype html>
+<!-- Recipe 15: Standalone Before / After Split Wipe Reveal (Wireframe Draft -> Full Rendered Studio, 0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 15 · Before / After Split Wipe</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(14px, 4vmin, 46px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(10px, 2vmin, 20px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .top-meta {
+      display: flex; align-items: center; gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.45vmin, 12.5px); font-weight: 800; color: var(--ink-2);
+    }
+    .meta-pill {
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--surface-glass); border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+    }
+
+    .compare-frame {
+      position: relative; width: 100%; max-width: 880px; flex: 1; min-height: 0;
+      border-radius: clamp(16px, 2.8vmin, 28px);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden; background: var(--surface);
+    }
+
+    .layer {
+      position: absolute; inset: 0;
+      padding: clamp(16px, 3.2vmin, 34px);
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(12px, 2.4vmin, 24px); align-items: stretch;
+    }
+
+    /* BEFORE: Schematic Wireframe */
+    .layer-before {
+      background:
+        linear-gradient(rgba(120, 120, 130, 0.08) 1px, transparent 1px) 0 0 / 22px 22px,
+        linear-gradient(90deg, rgba(120, 120, 130, 0.08) 1px, transparent 1px) 0 0 / 22px 22px,
+        var(--surface-2);
+      color: var(--ink-3);
+    }
+
+    /* AFTER: Vivid Studio Render */
+    .layer-after {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.20), transparent 52%),
+        radial-gradient(circle at 82% 76%, rgba(168, 85, 247, 0.22), transparent 54%),
+        linear-gradient(142deg, #101524 0%, #151a2e 55%, #0c101b 100%);
+      color: #ffffff;
+    }
+
+    .tag-corner {
+      position: absolute; top: clamp(12px, 2vmin, 18px); z-index: 4;
+      padding: 4px 10px; border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.25vmin, 11px); font-weight: 900; letter-spacing: 0.08em;
+      pointer-events: none;
+    }
+    .tag-left {
+      left: clamp(12px, 2vmin, 18px);
+      background: rgba(20, 20, 24, 0.08); color: var(--ink-2);
+      border: 1px dashed var(--ink-3);
+    }
+    .tag-right {
+      right: clamp(12px, 2vmin, 18px);
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Identical structural grid in both layers so the wipe aligns pixel-for-pixel */
+    .panel-main, .panel-side {
+      border-radius: clamp(12px, 2vmin, 20px);
+      padding: clamp(14px, 2.6vmin, 26px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      margin-top: clamp(22px, 3.6vmin, 30px);
+    }
+    .layer-before .panel-main, .layer-before .panel-side {
+      border: 1.5px dashed rgba(120, 120, 130, 0.42);
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .layer-after .panel-main, .layer-after .panel-side {
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-block {
+      display: flex; flex-direction: column; gap: clamp(6px, 1.2vmin, 10px);
+    }
+    .hero-block h3 {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 3.1vmin, 30px); font-weight: 900; letter-spacing: -0.02em;
+    }
+    .hero-block p { font-size: clamp(10px, 1.5vmin, 13.5px); opacity: 0.72; line-height: 1.45; }
+
+    .bars {
+      display: grid; grid-template-columns: repeat(6, 1fr); align-items: end;
+      gap: clamp(5px, 1vmin, 10px); height: clamp(64px, 16vmin, 130px);
+    }
+    .bar { border-radius: 6px 6px 2px 2px; }
+    .layer-before .bar {
+      border: 1.5px dashed rgba(120, 120, 130, 0.45); background: transparent;
+    }
+    .layer-after .bar {
+      background: linear-gradient(180deg, #38bdf8, #6366f1);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+    .layer-after .bar.hi {
+      background: linear-gradient(180deg, #34d399, #0ea5e9);
+    }
+
+    .orb-demo {
+      width: clamp(68px, 14vmin, 124px); height: clamp(68px, 14vmin, 124px);
+      border-radius: 999px; margin: auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .layer-before .orb-demo {
+      border: 1.5px dashed rgba(120, 120, 130, 0.55);
+    }
+    .layer-after .orb-demo {
+      background: radial-gradient(circle at 34% 28%, #67e8f9 0%, #6366f1 52%, #ec4899 100%);
+      box-shadow: 0 18px 44px rgba(99, 102, 241, 0.52), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    }
+
+    .side-stat {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12.5px); font-weight: 800;
+    }
+
+    /* Glowing Split Handle */
+    #divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; z-index: 6;
+      width: 2.5px; background: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 2px rgba(0, 0, 0, 0.4);
+      transform: translateX(-50%); pointer-events: none;
+    }
+    #handle {
+      position: absolute; top: 50%; left: 50%;
+      width: clamp(34px, 5.4vmin, 46px); height: clamp(34px, 5.4vmin, 46px);
+      border-radius: 999px; background: #ffffff; color: #141418;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.30);
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(12px, 2vmin, 16px); font-weight: 900; letter-spacing: 2px;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .layer { grid-template-columns: 1fr; grid-template-rows: 1.08fr 0.92fr; }
+      .panel-side { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-meta">
+    <span class="meta-pill" id="split-readout">BEFORE 50% · AFTER 50%</span>
+  </div>
+
+  <div class="compare-frame">
+    <!-- BEFORE LAYER (Full base) -->
+    <div class="layer layer-before">
+      <span class="tag-corner tag-left">BEFORE · WIREFRAME</span>
+      <div class="panel-main">
+        <div class="hero-block">
+          <h3>高光质感实时升级</h3>
+          <p>同一套界面骨架，一镜拉出光影层次、动态色彩与广播级视觉表现力。</p>
+        </div>
+        <div class="bars">
+          <div class="bar" style="height:42%"></div>
+          <div class="bar" style="height:66%"></div>
+          <div class="bar" style="height:52%"></div>
+          <div class="bar" style="height:84%"></div>
+          <div class="bar" style="height:72%"></div>
+          <div class="bar" style="height:96%"></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="orb-demo">
+          <svg width="46%" height="46%" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,8 54,32 32,56 10,32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+          </svg>
+        </div>
+        <div class="side-stat"><span>MODE</span><span>DRAFT 1×</span></div>
+      </div>
+    </div>
+
+    <!-- AFTER LAYER (Clipped by wipe position) -->
+    <div class="layer layer-after" id="after-layer">
+      <span class="tag-corner tag-right">AFTER · STUDIO 60FPS</span>
+      <div class="panel-main">
+        <div class="hero-block">
+          <h3>高光质感实时升级</h3>
+          <p>同一套界面骨架，一镜拉出光影层次、动态色彩与广播级视觉表现力。</p>
+        </div>
+        <div class="bars">
+          <div class="bar" style="height:42%"></div>
+          <div class="bar" style="height:66%"></div>
+          <div class="bar" style="height:52%"></div>
+          <div class="bar hi" style="height:84%"></div>
+          <div class="bar" style="height:72%"></div>
+          <div class="bar hi" style="height:96%"></div>
+        </div>
+      </div>
+      <div class="panel-side">
+        <div class="orb-demo">
+          <svg width="46%" height="46%" viewBox="0 0 64 64" fill="none">
+            <path d="M32 6 L39 25 L58 32 L39 39 L32 58 L25 39 L6 32 L25 25 Z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div class="side-stat"><span>OUTPUT</span><span style="color:#38bdf8">BT.709 60FPS</span></div>
+      </div>
+    </div>
+
+    <div id="divider"><div id="handle">‹›</div></div>
+  </div>
+
+  <script>
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const afterLayer = document.getElementById("after-layer");
+    const divider = document.getElementById("divider");
+    const readout = document.getElementById("split-readout");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      // Smooth 3-beat wipe choreography: 82% -> 14% -> 50% (shows full Before -> dramatic After reveal -> balanced 50/50)
+      let splitPct = 50;
+      if (time < 0.35) {
+        splitPct = 82;
+      } else if (time < 1.75) {
+        splitPct = lerp(82, 14, easeInOutCubic((time - 0.35) / 1.40));
+      } else if (time < 2.20) {
+        splitPct = 14;
+      } else if (time < 3.25) {
+        splitPct = lerp(14, 50, easeInOutCubic((time - 2.20) / 1.05));
+      } else {
+        splitPct = 50;
+      }
+
+      afterLayer.style.clipPath = `inset(0 0 0 ${splitPct.toFixed(2)}%)`;
+      divider.style.left = `${splitPct.toFixed(2)}%`;
+
+      const beforeP = Math.round(splitPct);
+      const afterP = 100 - beforeP;
+      readout.textContent = `BEFORE ${String(beforeP).padStart(2, "0")}% · AFTER ${String(afterP).padStart(2, "0")}%`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

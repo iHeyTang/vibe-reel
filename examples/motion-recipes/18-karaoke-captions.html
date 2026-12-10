@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- Recipe 18: Standalone Beat-Synced Word-Level Karaoke Captions (Driven by WordBoundary Timestamps, 0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 18 · Beat-Synced Karaoke Captions</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      padding: clamp(18px, 5vmin, 60px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(18px, 3.6vmin, 36px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    /* Live Voice Waveform Pill */
+    .voice-hud {
+      display: inline-flex; align-items: center; gap: clamp(10px, 1.8vmin, 16px);
+      padding: clamp(7px, 1.2vmin, 10px) clamp(14px, 2.4vmin, 22px);
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+    }
+    .eq {
+      display: flex; align-items: center; gap: 3px; height: 18px;
+    }
+    .eq i {
+      display: block; width: 3px; height: 100%; border-radius: 999px;
+      background: linear-gradient(180deg, #38bdf8, #6366f1);
+      transform-origin: center;
+    }
+    .hud-txt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.45vmin, 12.5px); font-weight: 800;
+      color: var(--ink-2); letter-spacing: 0.06em;
+    }
+
+    /* Caption Stage */
+    .caption-card {
+      position: relative;
+      padding: clamp(18px, 3.4vmin, 34px) clamp(20px, 4.4vmin, 44px);
+      border-radius: clamp(18px, 3vmin, 30px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      max-width: 860px; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      min-height: clamp(110px, 22vh, 178px);
+    }
+
+    #words-wrap {
+      position: relative;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: clamp(6px, 1.3vmin, 12px);
+    }
+
+    #hl-pill {
+      position: absolute; top: 0; left: 0; z-index: 1;
+      border-radius: clamp(10px, 1.8vmin, 16px);
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.38);
+      pointer-events: none; opacity: 0;
+    }
+
+    .kw-word {
+      position: relative; z-index: 2;
+      padding: clamp(4px, 0.8vmin, 8px) clamp(9px, 1.6vmin, 16px);
+      border-radius: clamp(10px, 1.8vmin, 16px);
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5vmin, 50px);
+      font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .kw-word.spoken { color: var(--ink); }
+    .kw-word.active { color: #ffffff; }
+
+    .cue-foot {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.35vmin, 12px); font-weight: 700;
+      color: var(--ink-3); letter-spacing: 0.08em;
+      text-align: center; line-height: 1.5; max-width: 100%;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .kw-word { font-size: clamp(22px, 7.2vw, 38px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="voice-hud">
+    <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="hud-txt" id="hud-txt">WORD SYNC · 00.00s</span>
+  </div>
+
+  <div class="caption-card">
+    <div id="words-wrap"><div id="hl-pill"></div></div>
+  </div>
+
+  <div class="cue-foot">JSON DRIVEN · tts_generate.py WordBoundary</div>
+
+  <script>
+    // Compatible directly with tts_generate.py --write-captions output schema
+    const LINES = [
+      {
+        start: 0.00, end: 1.80,
+        words: [
+          { text: "纯代码", start: 0.05, end: 0.42 },
+          { text: "也能",   start: 0.42, end: 0.72 },
+          { text: "做出",   start: 0.72, end: 1.02 },
+          { text: "电影级", start: 1.02, end: 1.38 },
+          { text: "宣传片", start: 1.38, end: 1.76 },
+        ],
+      },
+      {
+        start: 1.80, end: 3.60,
+        words: [
+          { text: "每一帧", start: 1.85, end: 2.22 },
+          { text: "精准",   start: 2.22, end: 2.54 },
+          { text: "踩点",   start: 2.54, end: 2.86 },
+          { text: "丝滑",   start: 2.86, end: 3.16 },
+          { text: "60 帧",  start: 3.16, end: 3.56 },
+        ],
+      },
+    ];
+
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+
+    const wrap = document.getElementById("words-wrap");
+    const hlPill = document.getElementById("hl-pill");
+    const eqBars = Array.from(document.querySelectorAll("#eq i"));
+    const hudTxt = document.getElementById("hud-txt");
+
+    let mountedLineIdx = -1;
+    let wordEls = [];
+
+    function mountLine(idx) {
+      if (mountedLineIdx === idx) return;
+      mountedLineIdx = idx;
+      wrap.querySelectorAll(".kw-word").forEach((n) => n.remove());
+      wordEls = LINES[idx].words.map((w) => {
+        const s = document.createElement("span");
+        s.className = "kw-word";
+        s.textContent = w.text;
+        wrap.appendChild(s);
+        return s;
+      });
+    }
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const lineIdx = LINES.findIndex((l) => time >= l.start && time < l.end);
+      const safeLine = lineIdx >= 0 ? lineIdx : LINES.length - 1;
+      const line = LINES[safeLine];
+      mountLine(safeLine);
+
+      // Find active word index
+      let activeIdx = -1;
+      line.words.forEach((w, i) => {
+        if (time >= w.start && time < w.end) activeIdx = i;
+      });
+      if (activeIdx === -1 && time >= line.words[line.words.length - 1].end) {
+        activeIdx = line.words.length - 1;
+      }
+
+      // Style words & compute smooth sliding pill between previous word and current word
+      wordEls.forEach((el, i) => {
+        const w = line.words[i];
+        const isActive = i === activeIdx;
+        const isSpoken = time >= w.end;
+        el.classList.toggle("active", isActive);
+        el.classList.toggle("spoken", isSpoken && !isActive);
+        const popAge = isActive ? clamp01((time - w.start) / 0.14) : 0;
+        const sc = isActive ? 1 + 0.08 * Math.sin(popAge * Math.PI) : 1;
+        el.style.transform = `scale(${sc.toFixed(4)})`;
+      });
+
+      if (activeIdx >= 0) {
+        const curEl = wordEls[activeIdx];
+        const prevEl = activeIdx > 0 ? wordEls[activeIdx - 1] : curEl;
+        const slideU = easeOutCubic((time - line.words[activeIdx].start) / 0.14);
+
+        const x = lerp(prevEl.offsetLeft, curEl.offsetLeft, slideU);
+        const y = lerp(prevEl.offsetTop, curEl.offsetTop, slideU);
+        const w = lerp(prevEl.offsetWidth, curEl.offsetWidth, slideU);
+        const h = lerp(prevEl.offsetHeight, curEl.offsetHeight, slideU);
+
+        hlPill.style.opacity = "1";
+        hlPill.style.width = `${w.toFixed(1)}px`;
+        hlPill.style.height = `${h.toFixed(1)}px`;
+        hlPill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      } else {
+        hlPill.style.opacity = "0";
+      }
+
+      // Animated audio waveform indicator
+      eqBars.forEach((b, i) => {
+        const level = 0.28 + 0.72 * Math.abs(Math.sin(time * 9.5 + i * 0.9));
+        b.style.transform = `scaleY(${level.toFixed(3)})`;
+      });
+      hudTxt.textContent = `WORD SYNC · ${time.toFixed(2)}s · L${safeLine + 1}`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

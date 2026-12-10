@@ -1,0 +1,312 @@
+<!doctype html>
+<!-- Recipe 13: Standalone Dynamic Island Layout Morph (Idle -> Live Progress -> Verified Complete, 0.0 - 4.2s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 13 · Dynamic Island Pill Morph</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .corner {
+      position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
+      border-color: var(--corner-tick); border-style: solid; pointer-events: none;
+    }
+    .c-tl { top: clamp(14px, 3vmin, 30px); left: clamp(14px, 3vmin, 30px); border-width: 1.5px 0 0 1.5px; }
+    .c-tr { top: clamp(14px, 3vmin, 30px); right: clamp(14px, 3vmin, 30px); border-width: 1.5px 1.5px 0 0; }
+    .c-bl { bottom: clamp(14px, 3vmin, 30px); left: clamp(14px, 3vmin, 30px); border-width: 0 0 1.5px 1.5px; }
+    .c-br { bottom: clamp(14px, 3vmin, 30px); right: clamp(14px, 3vmin, 30px); border-width: 0 1.5px 1.5px 0; }
+
+    #aura {
+      position: absolute; left: 50%; top: 50%;
+      width: clamp(260px, 60vmin, 520px); height: clamp(160px, 34vmin, 300px);
+      border-radius: 999px; transform: translate(-50%, -50%);
+      background: var(--aura-grad);
+      opacity: 0.45; pointer-events: none;
+    }
+
+    /* Single morphing Dynamic Island container */
+    #island {
+      position: relative; z-index: 2;
+      background: var(--hero-bg);
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
+      color: #ffffff;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .state-layer {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 22px; pointer-events: none;
+      opacity: 0;
+    }
+
+    /* State 1: Idle compact capsule */
+    .idle-row {
+      display: flex; align-items: center; gap: 10px; white-space: nowrap;
+      font-size: clamp(12px, 2vmin, 16px); font-weight: 800; letter-spacing: 0.01em;
+    }
+    .idle-icon {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .idle-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78em; color: rgba(255, 255, 255, 0.56);
+    }
+
+    /* State 2: Expanded live rendering card */
+    .render-box {
+      width: 100%; display: flex; flex-direction: column; gap: 13px;
+    }
+    .render-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .render-left {
+      display: flex; align-items: center; gap: 12px; min-width: 0;
+    }
+    .spin-ring {
+      width: 34px; height: 34px; flex-shrink: 0;
+    }
+    .render-title {
+      font-size: clamp(13px, 2.2vmin, 17px); font-weight: 900; white-space: nowrap;
+    }
+    .render-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 1.5vmin, 12px); color: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+    }
+    .render-pct {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(16px, 2.8vmin, 22px); font-weight: 900; color: #38bdf8;
+    }
+    .prog-track {
+      width: 100%; height: 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      transform-origin: left center; transform: scaleX(0);
+    }
+
+    /* State 3: Success verified capsule */
+    .done-row {
+      display: flex; align-items: center; gap: 11px; white-space: nowrap;
+      font-size: clamp(12.5px, 2.1vmin, 16.5px); font-weight: 800;
+    }
+    .done-badge {
+      width: 26px; height: 26px; border-radius: 999px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .done-meta {
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.20); color: #6ee7b7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78em; font-weight: 800;
+    }
+
+    /* Phase indicator pills at bottom */
+    #phases {
+      position: absolute; left: 50%; bottom: clamp(18px, 7vh, 52px);
+      transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.35vmin, 11.5px); font-weight: 800;
+      color: var(--ink-3); white-space: nowrap;
+    }
+    .ph-item.on { color: var(--ink); }
+    .ph-sep { opacity: 0.35; }
+  </style>
+</head>
+<body>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div id="aura"></div>
+
+  <div id="island">
+    <!-- Layer 1: Idle -->
+    <div class="state-layer" id="s-idle">
+      <div class="idle-row">
+        <span class="idle-icon">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="#fff"/>
+          </svg>
+        </span>
+        <span>Studio Ready</span>
+        <span class="idle-tag">60 FPS</span>
+      </div>
+    </div>
+
+    <!-- Layer 2: Active Rendering -->
+    <div class="state-layer" id="s-render">
+      <div class="render-box">
+        <div class="render-top">
+          <div class="render-left">
+            <svg class="spin-ring" id="spinner" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.16)" stroke-width="3.2"/>
+              <path d="M18 4 A14 14 0 0 1 32 18" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div class="render-title">正在压制 1080p60 视频</div>
+              <div class="render-sub" id="frame-txt">FRAME 0000 / 2880 · BT.709</div>
+            </div>
+          </div>
+          <div class="render-pct" id="pct-txt">0%</div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Layer 3: Done -->
+    <div class="state-layer" id="s-done">
+      <div class="done-row">
+        <span class="done-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path id="check-path" d="M5 13 L10 18 L19 7" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="28" stroke-dashoffset="28"/>
+          </svg>
+        </span>
+        <span>导出完成</span>
+        <span class="done-meta">18.4 MB</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="phases">
+    <span class="ph-item" id="ph-0">01 IDLE</span>
+    <span class="ph-sep">→</span>
+    <span class="ph-item" id="ph-1">02 RENDER</span>
+    <span class="ph-sep">→</span>
+    <span class="ph-item" id="ph-2">03 DONE</span>
+  </div>
+
+  <script>
+    const DUR = 4.2;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const springEase = (u) => {
+      const x = clamp01(u);
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      return 1 - Math.exp(-7.5 * x) * Math.cos(11.5 * x);
+    };
+
+    const island = document.getElementById("island");
+    const aura = document.getElementById("aura");
+    const sIdle = document.getElementById("s-idle");
+    const sRender = document.getElementById("s-render");
+    const sDone = document.getElementById("s-done");
+    const spinner = document.getElementById("spinner");
+    const progFill = document.getElementById("prog-fill");
+    const pctTxt = document.getElementById("pct-txt");
+    const frameTxt = document.getElementById("frame-txt");
+    const checkPath = document.getElementById("check-path");
+    const phEls = [0, 1, 2].map((i) => document.getElementById("ph-" + i));
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const maxW = Math.min(430, window.innerWidth * 0.84);
+      const scaleK = maxW / 430;
+
+      // Keyframe dimensions for the 3 states
+      const S0 = { w: 224 * scaleK, h: 52 * scaleK, r: 26 * scaleK };
+      const S1 = { w: 416 * scaleK, h: 112 * scaleK, r: 28 * scaleK };
+      const S2 = { w: 256 * scaleK, h: 58 * scaleK, r: 29 * scaleK };
+
+      let w = S0.w, h = S0.h, r = S0.r;
+      let op0 = 1, op1 = 0, op2 = 0;
+      let activePhase = 0;
+
+      if (time < 0.95) {
+        // Hold idle
+        activePhase = 0;
+        op0 = 1;
+      } else if (time < 2.80) {
+        // Expand Idle -> Live Render (0.95 -> 1.45s) & progress (1.10 -> 2.65s)
+        activePhase = 1;
+        const mU = springEase((time - 0.95) / 0.52);
+        w = lerp(S0.w, S1.w, mU);
+        h = lerp(S0.h, S1.h, mU);
+        r = lerp(S0.r, S1.r, mU);
+
+        // Faster exit of previous content than entry of next (Emil Kowalski timing rule)
+        op0 = 1 - clamp01((time - 0.95) / 0.14);
+        op1 = easeOutCubic((time - 1.08) / 0.24);
+
+        const p = easeOutCubic((time - 1.15) / 1.48);
+        progFill.style.transform = `scaleX(${p.toFixed(4)})`;
+        pctTxt.textContent = `${Math.round(p * 100)}%`;
+        frameTxt.textContent = `FRAME ${String(Math.round(p * 2880)).padStart(4, "0")} / 2880 · BT.709`;
+        spinner.style.transform = `rotate(${((time - 0.95) * 420).toFixed(1)}deg)`;
+      } else {
+        // Contract Live Render -> Verified Done (2.80 -> 3.32s)
+        activePhase = 2;
+        const mU = springEase((time - 2.80) / 0.52);
+        w = lerp(S1.w, S2.w, mU);
+        h = lerp(S1.h, S2.h, mU);
+        r = lerp(S1.r, S2.r, mU);
+
+        op0 = 0;
+        op1 = 1 - clamp01((time - 2.80) / 0.14);
+        op2 = easeOutCubic((time - 2.94) / 0.24);
+
+        const ckU = easeOutCubic((time - 3.00) / 0.30);
+        checkPath.setAttribute("stroke-dashoffset", (28 * (1 - ckU)).toFixed(2));
+      }
+
+      island.style.width = `${w.toFixed(1)}px`;
+      island.style.height = `${h.toFixed(1)}px`;
+      island.style.borderRadius = `${r.toFixed(1)}px`;
+
+      sIdle.style.opacity = String(op0.toFixed(3));
+      sIdle.style.transform = `scale(${(0.94 + op0 * 0.06).toFixed(3)})`;
+      sRender.style.opacity = String(op1.toFixed(3));
+      sRender.style.transform = `scale(${(0.94 + op1 * 0.06).toFixed(3)})`;
+      sDone.style.opacity = String(op2.toFixed(3));
+      sDone.style.transform = `scale(${(0.92 + op2 * 0.08).toFixed(3)})`;
+
+      aura.style.opacity = String((activePhase === 1 ? 0.85 : activePhase === 2 ? 0.65 : 0.35));
+      phEls.forEach((el, i) => el.classList.toggle("on", i === activePhase));
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

@@ -7,9 +7,9 @@
 > **在线交互演示馆（GitHub Pages）**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)
 > 支持直接在线播放、时间轴逐帧拖拽、`0.5× / 1× / 1.5×` 倍速、**`16:9 横屏 ↔ 9:16 竖屏`** 一键切换，以及 **4 套美术皮肤（浅纸工坊 / 暗黑极客 / 暖调杂志 / 潮流多巴胺）实时换肤**，直观验证「动效骨架与视觉风格完全解耦」。
 
-## 动效模版预览（10 套独立原子动效 · Motion Recipes Gallery）
+## 动效模版预览（18 套独立原子动效 · Motion Recipes Gallery）
 
-> **原子独立性原则**：每一个动效模版只专注做好**一种**独立动效（入场、转场、闪切、形变、跟随、点击、扫光、收束各司其职），不强行捆绑多段转场，方便像乐高一样自由拼装进任意时间轴。
+> **原子独立性 & 动效皮肤解耦原则**：每一个动效模版只专注做好**一种**独立动效，且全部接入 [theme.js](./examples/motion-recipes/theme.js) 支持 4 套截然不同的美术皮肤实时切换，不绑死任何单一风格。
 
 | 动效预览 | 独立模版与场景 | 在线交互 / 源码 |
 | :---: | :--- | :--- |
@@ -23,6 +23,14 @@
 | <img src="./examples/motion-recipes/previews/08-tap-combo-burst.gif" width="240" alt="08 Tap Combo Burst" /> | **08 · 点击涟漪弹性连击**（`2.4s`）<br/>克制弹性按压反馈 + 双层声波涟漪 + `1× → 3×` 进度点与火花爆发。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#08-tap-combo-burst)<br/>[查看源码](./examples/motion-recipes/08-tap-combo-burst.html) |
 | <img src="./examples/motion-recipes/previews/09-radial-focus-outro.gif" width="240" alt="09 Radial Focus Outro" /> | **09 · 径向飞散主标收束**（`2.4s`）<br/>从 15 格满墙出发，外围 14 卡径向飞散退场，聚焦中央主标与片尾落款。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#09-radial-focus-outro)<br/>[查看源码](./examples/motion-recipes/09-radial-focus-outro.html) |
 | <img src="./examples/motion-recipes/previews/10-spotlight-sweep.gif" width="240" alt="10 Beat Spotlight Sweep" /> | **10 · 聚光灯节拍扫光**（`2.5s`）<br/>已就位卡片阵列按 120 BPM 逐卡点亮边框、斜向高光扫过与弹性微抬。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#10-spotlight-sweep)<br/>[查看源码](./examples/motion-recipes/10-spotlight-sweep.html) |
+| <img src="./examples/motion-recipes/previews/11-kinetic-blur-text.gif" width="240" alt="11 Kinetic Blur Text" /> | **11 · 动能文字模糊揭示**（`3.2s`）<br/>逐词从高斯模糊上浮清晰定格 + 核心关键词渐变下划线笔刷扫过。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#11-kinetic-blur-text)<br/>[查看源码](./examples/motion-recipes/11-kinetic-blur-text.html) |
+| <img src="./examples/motion-recipes/previews/12-odometer-number-flow.gif" width="240" alt="12 Odometer Number Flow" /> | **12 · 逐位滚动数据指标卡**（`3.2s`）<br/>真实纵列数字滚轮逐位滚动（`60 FPS / 10.4× / 18+`）+ 渐变进度条同步拉满。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#12-odometer-number-flow)<br/>[查看源码](./examples/motion-recipes/12-odometer-number-flow.html) |
+| <img src="./examples/motion-recipes/previews/13-dynamic-island-morph.gif" width="240" alt="13 Dynamic Island Morph" /> | **13 · 灵动岛状态融合**（`4.2s`）<br/>单容器阻尼弹簧变形：待机胶囊 → 实时压制大卡 → 绿色勾选完成提示。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#13-dynamic-island-morph)<br/>[查看源码](./examples/motion-recipes/13-dynamic-island-morph.html) |
+| <img src="./examples/motion-recipes/previews/14-animated-flow-beam.gif" width="240" alt="14 Animated Flow Beam" /> | **14 · 节点数据流与边框流光**（`3.2s`）<br/>贝塞尔脉冲光束串联输入/输出节点，中心引擎自带环绕彗星 Border Beam。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#14-animated-flow-beam)<br/>[查看源码](./examples/motion-recipes/14-animated-flow-beam.html) |
+| <img src="./examples/motion-recipes/previews/15-before-after-wipe.gif" width="240" alt="15 Before After Wipe" /> | **15 · 对比拉帘揭幕**（`3.6s`）<br/>线框草稿 vs 高光成片像素对齐，纯 `clip-path` 零重排拉帘揭示升级对比。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#15-before-after-wipe)<br/>[查看源码](./examples/motion-recipes/15-before-after-wipe.html) |
+| <img src="./examples/motion-recipes/previews/16-dual-marquee-wall.gif" width="240" alt="16 Dual Marquee Wall" /> | **16 · 双排反向无限跑马灯**（`4.0s`）<br/>12 张能力卡双排反向精准无缝循环，边缘渐隐遮罩拉满信息密度。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#16-dual-marquee-wall)<br/>[查看源码](./examples/motion-recipes/16-dual-marquee-wall.html) |
+| <img src="./examples/motion-recipes/previews/17-magic-code-stream.gif" width="240" alt="17 Magic Code Stream" /> | **17 · 代码演进与终端流**（`4.0s`）<br/>类 `shiki-magic-move` 行间丝滑推开插入新代码 + 底部终端 60fps 渲染进度流。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#17-magic-code-stream)<br/>[查看源码](./examples/motion-recipes/17-magic-code-stream.html) |
+| <img src="./examples/motion-recipes/previews/18-karaoke-captions.gif" width="240" alt="18 Karaoke Captions" /> | **18 · 节拍卡拉 OK 字幕**（`3.6s`）<br/>直接消费 `tts_generate.py` 词级时间戳 JSON，渐变高亮胶囊丝滑逐词滑移。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#18-karaoke-captions)<br/>[查看源码](./examples/motion-recipes/18-karaoke-captions.html) |
 
 ## 核心能力
 
@@ -31,7 +39,7 @@
   - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
   - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
 - **动效系统（真引擎 + 数学曲线 + 实景 UI 锁帧录制）**
-  - 内置 10 套独立原子动效范式（每个模版专注单一动效），可直接在线交互预览、独立打开或离线 60fps 直出；
+  - 内置 18 套独立原子动效范式（覆盖开场、文字、数据、流光、对比、跑马灯、代码、字幕与收束），全部支持 4 套美术皮肤实时解耦预览与离线 60fps 直出；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；
   - 解决无头 Chrome 软件 WebGL2 渲染与安全上下文（`127.0.0.1` 本地路由拦截）等工程坑点。
 - **编配与多端排版（16:9 / 9:16 / 3:4）**

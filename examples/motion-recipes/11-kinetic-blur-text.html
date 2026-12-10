@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- Recipe 11: Standalone Kinetic Blur-Reveal Split Typography + Gradient Accent Sweep (0.0 - 3.2s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 11 · Kinetic Blur-Reveal Typography</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      padding: clamp(20px, 6vmin, 72px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+    }
+
+    .corner {
+      position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
+      border-color: var(--corner-tick); border-style: solid; pointer-events: none;
+    }
+    .c-tl { top: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 1.5px 0 0 1.5px; }
+    .c-tr { top: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 1.5px 1.5px 0 0; }
+    .c-bl { bottom: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 0 0 1.5px 1.5px; }
+    .c-br { bottom: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 0 1.5px 1.5px 0; }
+
+    .wrap {
+      max-width: 920px; width: 100%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: clamp(12px, 2.4vmin, 26px);
+    }
+
+    #eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: clamp(4px, 0.8vmin, 7px) clamp(12px, 2vmin, 18px);
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.45vmin, 13px); font-weight: 800;
+      letter-spacing: 0.14em; color: var(--ink-2); text-transform: uppercase;
+      opacity: 0;
+    }
+    .eb-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent-1); }
+
+    .headline {
+      display: flex; flex-direction: column; align-items: center;
+      gap: clamp(4px, 1vmin, 10px);
+      font-family: var(--font-display);
+      font-size: clamp(26px, 6.8vmin, 72px);
+      font-weight: 900; letter-spacing: -0.04em; line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .line {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 0.18em;
+    }
+
+    .word {
+      display: inline-block; position: relative;
+      opacity: 0; will-change: transform, opacity, filter;
+    }
+
+    .word.accent {
+      background: linear-gradient(125deg, #38bdf8 0%, #6366f1 48%, #ec4899 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      padding: 0 0.04em;
+    }
+
+    #underline {
+      position: absolute; left: 0; right: 0; bottom: -4px;
+      height: clamp(3px, 0.55vmin, 6px); border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1, #ec4899);
+      transform-origin: left center; transform: scaleX(0);
+    }
+
+    #sub {
+      max-width: 580px;
+      font-size: clamp(12px, 2vmin, 19px); font-weight: 500;
+      line-height: 1.55; color: var(--ink-3);
+      opacity: 0;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .headline { font-size: clamp(28px, 9.2vw, 56px); }
+      #sub { font-size: clamp(12.5px, 3.6vw, 18px); max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div class="wrap">
+    <div id="eyebrow"><span class="eb-dot"></span><span>KINETIC TYPOGRAPHY</span></div>
+    <h1 class="headline">
+      <span class="line">
+        <span class="word" data-i="0">让</span>
+        <span class="word" data-i="1">每</span>
+        <span class="word" data-i="2">一</span>
+        <span class="word" data-i="3">行</span>
+        <span class="word" data-i="4">代</span>
+        <span class="word" data-i="5">码</span>
+      </span>
+      <span class="line">
+        <span class="word" data-i="6">都</span>
+        <span class="word" data-i="7">成</span>
+        <span class="word" data-i="8">为</span>
+        <span class="word accent" data-i="9">电影级动效<span id="underline"></span></span>
+      </span>
+    </h1>
+    <p id="sub">词级错峰清晰揭示 · 仅驱动合成层 transform、opacity 与 blur，60fps 零重排。</p>
+  </div>
+
+  <script>
+    const DUR = 3.2;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+
+    const eyebrow = document.getElementById("eyebrow");
+    const words = Array.from(document.querySelectorAll(".word"));
+    const underline = document.getElementById("underline");
+    const sub = document.getElementById("sub");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+
+      // Eyebrow entrance (0.00 - 0.42s)
+      const ebU = easeOutCubic(time / 0.40);
+      eyebrow.style.opacity = String(ebU.toFixed(3));
+      eyebrow.style.transform = `translateY(${((1 - ebU) * 14).toFixed(2)}px)`;
+
+      // Split words stagger in with blur-to-crisp reveal (0.20s + i * 0.095s)
+      words.forEach((w, idx) => {
+        const start = 0.18 + idx * 0.095;
+        const u = easeOutCubic((time - start) / 0.44);
+        const blur = (1 - u) * 12;
+        const dy = (1 - u) * 26;
+        const sc = 0.94 + u * 0.06;
+        w.style.opacity = String(u.toFixed(3));
+        w.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "none";
+        w.style.transform = `translateY(${dy.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+      });
+
+      // Accent brush underline glides smoothly once focal word arrives
+      const lineU = easeOutCubic((time - 1.32) / 0.48);
+      underline.style.transform = `scaleX(${lineU.toFixed(4)})`;
+
+      // Subcaption fades cleanly underneath
+      const subU = easeOutCubic((time - 1.48) / 0.46);
+      sub.style.opacity = String(subU.toFixed(3));
+      sub.style.transform = `translateY(${((1 - subU) * 14).toFixed(2)}px)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>
