@@ -45,7 +45,7 @@ const beatBump = (t, bpm = 120, offset = 0) => {
 | **1. Hook 钩子开场** | 4–10s | **3 秒内锁住眼球**：极简弹跳点火 → 光环蓄力推进 → 高频闪切 | `01-elastic-dot-intro` + `07-halo-zoom-burst` + `02-beat-flashcut` |
 | **2. 核心魔法演示** | 6–8s | 证明“这是活的代码”：实时形变/参数联动/实时生成 | `03-morph-and-hud` |
 | **3. 丰富度/质感矩阵** | 6–8s | 用多宫格/Bento 呈现材质、主题、模板或能力广度 | `04-bento-stagger` + `10-spotlight-sweep` |
-| **4. 互动/细节特写** | 5–6s | 模拟真实用户操作：3D 磁吸跟随、点击波纹、连击反馈 | `05-cursor-interact` + `08-tap-combo-burst` |
+| **4. 互动/细节特写** | 5–6s | 模拟真实用户操作：3D 空间景深视差、点击波纹、连击反馈 | `05-cursor-interact` + `08-tap-combo-burst` |
 | **5. 真实产品工作台** | 5–6s | 消除“PPT 宣传片”怀疑：实机录制桌面/手机端操作 | `scripts/capture_webapp.mjs` |
 | **6. 视觉合集 + 收束** | 6–10s | 信息密度拉满的大合集墙 → 外围径向飞散、中心主标定格 | `06-mosaic-finale` + `09-radial-focus-outro` |
 

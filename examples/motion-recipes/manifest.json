@@ -54,13 +54,13 @@
       "id": "05-cursor-interact",
       "file": "05-cursor-interact.html",
       "preview": "previews/05-cursor-interact.gif",
-      "title": "光标 3D 磁吸跟随",
-      "enTitle": "Cursor 3D Magnetic Gaze",
+      "title": "3D 空间视差卡片",
+      "enTitle": "3D Spatial Parallax Card",
       "category": "交互体验",
-      "duration": 3.2,
+      "duration": 3.6,
       "bpm": 120,
-      "bestFor": "纯独立无缝循环追踪：光标沿 8 字极坐标巡航，3D 光学核心实时磁吸倾角与虹膜跟随",
-      "techniques": ["Seamless Lissajous Loop", "3D Perspective Tilt", "Optical Tracking", "Dynamic Glare"]
+      "bestFor": "纯独立多层空间视差：指针巡航驱动 3D 倾角、镜面斜向扫光与三层 Z 轴景深位移（竖屏自动变海报卡）",
+      "techniques": ["3-Layer Z-Parallax", "3D Perspective Tilt", "Specular Sheen", "Dynamic Cast Shadow"]
     },
     {
       "id": "06-mosaic-finale",

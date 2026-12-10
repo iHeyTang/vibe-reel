@@ -1,206 +1,387 @@
 <!doctype html>
-<!-- Recipe 05: Standalone Cursor Cruise + 3D Magnetic Perspective Tilt & Optical Lens Tracking (0.0 - 3.2s seamless loop) -->
+<!-- Recipe 05: Standalone 3-Layer 3D Depth Parallax Card + Dynamic Specular Sheen (0.0 - 3.6s seamless loop) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>Recipe 05 · Cursor 3D Magnetic Gaze</title>
+  <title>Recipe 05 · 3D Spatial Parallax Card</title>
   <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 100vw; height: 100vh; overflow: hidden;
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
       display: flex; align-items: center; justify-content: center;
       background: var(--bg-canvas);
       font-family: var(--font-sans);
       color: var(--ink);
+      perspective: 1100px;
     }
 
-    #stage {
-      position: relative; width: 86vw; height: 80vh;
-      border-radius: clamp(20px, 3.6vmin, 34px);
-      background: var(--stage-bg);
-      border: var(--border-w) solid var(--border);
-      box-shadow: var(--card-shadow);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; perspective: 900px;
+    .corner {
+      position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
+      border-color: var(--corner-tick); border-style: solid; pointer-events: none;
     }
+    .c-tl { top: clamp(14px, 3vmin, 30px); left: clamp(14px, 3vmin, 30px); border-width: 1.5px 0 0 1.5px; }
+    .c-tr { top: clamp(14px, 3vmin, 30px); right: clamp(14px, 3vmin, 30px); border-width: 1.5px 1.5px 0 0; }
+    .c-bl { bottom: clamp(14px, 3vmin, 30px); left: clamp(14px, 3vmin, 30px); border-width: 0 0 1.5px 1.5px; }
+    .c-br { bottom: clamp(14px, 3vmin, 30px); right: clamp(14px, 3vmin, 30px); border-width: 0 1.5px 1.5px 0; }
 
     #telemetry {
-      position: absolute; left: clamp(14px, 3vmin, 34px); top: clamp(14px, 3vmin, 32px);
+      position: absolute; left: 50%; top: clamp(14px, 4.5vh, 36px);
+      transform: translateX(-50%);
       display: inline-flex; align-items: center; gap: 8px;
-      padding: clamp(5px, 1vmin, 8px) clamp(10px, 1.8vmin, 14px);
-      border-radius: 999px; background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: clamp(5px, 0.95vmin, 8px) clamp(12px, 2vmin, 18px);
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.45vmin, 12.5px); font-weight: 700;
+      font-size: clamp(9px, 1.4vmin, 12px); font-weight: 800;
       color: var(--ink-2); font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      white-space: nowrap; z-index: 10;
     }
     .t-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent-1); }
 
-    /* Subtle orbit guide line */
-    #orbit-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
+    /* Ambient floating shadow beneath card (shifts opposite to 3D tilt) */
+    #card-shadow {
+      position: absolute;
+      width: clamp(270px, 54vw, 520px);
+      height: clamp(172px, 33vw, 316px);
+      border-radius: clamp(20px, 3.2vmin, 30px);
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.34), transparent 72%);
+      filter: blur(22px);
+      pointer-events: none;
+      transform: translateY(24px) scale(0.94);
+    }
+
+    /* Main 3D Parallax Card */
+    #card {
+      position: relative;
+      width: clamp(280px, 56vw, 540px);
+      height: clamp(176px, 34vw, 326px);
+      border-radius: clamp(18px, 3vmin, 28px);
+      background: var(--hero-bg);
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
+      transform-style: preserve-3d;
+      color: #ffffff;
+    }
+
+    /* Clipped background depth layer inside the card */
+    .card-clip {
+      position: absolute; inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
       pointer-events: none;
     }
 
-    /* Tactile 3D Optical Core Device */
-    #device {
-      position: relative;
-      width: clamp(134px, 34vmin, 256px); height: clamp(134px, 34vmin, 256px);
-      border-radius: 28%;
-      background: var(--device-bg);
-      border: var(--border-w) solid var(--device-border);
-      box-shadow: var(--device-shadow);
+    /* Layer 0: Recessed background aurora + contour rings (negative parallax) */
+    #layer-bg {
+      position: absolute; inset: -18%;
       display: flex; align-items: center; justify-content: center;
+    }
+    .mesh-blob-1 {
+      position: absolute; right: 6%; top: 8%;
+      width: 58%; height: 74%; border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.42), rgba(99, 102, 241, 0.16) 52%, transparent 74%);
+    }
+    .mesh-blob-2 {
+      position: absolute; left: 4%; bottom: 4%;
+      width: 52%; height: 66%; border-radius: 999px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.30), rgba(251, 191, 36, 0.10) 54%, transparent 74%);
+    }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 26px 26px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 26px 26px;
+    }
+    .contour-svg {
+      position: absolute; right: -4%; bottom: -14%;
+      width: 68%; height: 112%; opacity: 0.28;
+    }
+
+    /* Dynamic diagonal specular sheen */
+    #sheen {
+      position: absolute; inset: -40%;
+      background: linear-gradient(
+        118deg,
+        transparent 34%,
+        rgba(255, 255, 255, 0.08) 44%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 255, 255, 0.06) 56%,
+        transparent 66%
+      );
+      pointer-events: none;
+    }
+
+    /* Layer 1: Mid-depth card UI content */
+    #layer-mid {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      padding: clamp(16px, 3vmin, 30px);
+      display: flex; flex-direction: column; justify-content: space-between;
       transform-style: preserve-3d;
     }
 
-    #glare {
-      position: absolute; inset: 0; border-radius: inherit;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.24), transparent 58%);
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.35vmin, 12px); font-weight: 800;
+      letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.85);
+    }
+    .brand-mark {
+      width: clamp(16px, 2.4vmin, 22px); height: clamp(16px, 2.4vmin, 22px);
+      border-radius: 6px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .fps-pill {
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.2vmin, 11px); font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card-copy {
+      max-width: 62%;
+      display: flex; flex-direction: column; gap: clamp(4px, 0.8vmin, 7px);
+    }
+    .card-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 3.6vmin, 34px); font-weight: 900;
+      letter-spacing: -0.03em; line-height: 1.1; color: #ffffff;
+    }
+    .card-copy p {
+      font-size: clamp(10px, 1.5vmin, 13.5px); font-weight: 500;
+      color: rgba(255, 255, 255, 0.72); line-height: 1.45;
+    }
+
+    .card-foot {
+      display: flex; align-items: center; gap: clamp(14px, 2.8vmin, 28px);
+      padding-top: clamp(8px, 1.4vmin, 12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .meta-col { display: flex; flex-direction: column; gap: 2px; }
+    .meta-k { font-size: clamp(7.5px, 1.05vmin, 9.5px); color: rgba(255, 255, 255, 0.52); letter-spacing: 0.1em; }
+    .meta-v { font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; color: rgba(255, 255, 255, 0.92); }
+
+    /* Layer 2: High-float foreground 3D objects hovering above the card */
+    #layer-front {
+      position: absolute;
+      right: clamp(16px, 3.2vmin, 34px);
+      top: 50%;
+      display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.4vmin, 12px);
       pointer-events: none;
+      z-index: 4;
     }
 
-    .screw {
-      position: absolute; width: clamp(5px, 0.85vmin, 7px); height: clamp(5px, 0.85vmin, 7px);
-      border-radius: 999px; background: rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
-    }
-    .s-tl { top: 11%; left: 11%; }
-    .s-tr { top: 11%; right: 11%; }
-    .s-bl { bottom: 11%; left: 11%; }
-    .s-br { bottom: 11%; right: 11%; }
-
-    .aperture {
-      position: relative;
-      width: 68%; height: 68%; border-radius: 999px;
-      background: radial-gradient(circle at 50% 50%, #10141e 0%, #07090e 76%, #040508 100%);
-      border: 2px solid rgba(255, 255, 255, 0.10);
-      box-shadow:
-        inset 0 10px 24px rgba(0, 0, 0, 0.85),
-        0 0 0 6px rgba(255, 255, 255, 0.04);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
-
-    .reticle-ring {
-      position: absolute; inset: 9%; border-radius: 999px;
-      border: 1.5px dashed rgba(56, 189, 248, 0.28);
-    }
-
-    #iris {
-      position: relative;
-      width: 56%; height: 56%; border-radius: 999px;
-      background: radial-gradient(circle at 35% 30%, #67e8f9 0%, #38bdf8 34%, #6366f1 76%, #1e1b4b 100%);
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    #float-prism {
+      width: clamp(74px, 14vmin, 128px); height: clamp(74px, 14vmin, 128px);
+      border-radius: 26%;
+      background: linear-gradient(142deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
       display: flex; align-items: center; justify-content: center;
     }
+    #float-prism svg { width: 68%; height: 68%; display: block; }
 
-    #pupil {
-      width: 44%; height: 44%; border-radius: 999px;
-      background: #090b10;
-      border: 2px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
-      position: relative;
-    }
-    #pupil::after {
-      content: ""; position: absolute; top: 18%; left: 20%;
-      width: 30%; height: 30%; border-radius: 999px;
-      background: #ffffff;
-    }
-
-    #ptr {
-      position: absolute; pointer-events: none;
-      width: clamp(32px, 5.2vmin, 46px); height: clamp(32px, 5.2vmin, 46px);
-      transform: translate(-20%, -15%);
-      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.24));
-    }
-    .ptr-ring {
-      position: absolute; left: 2px; top: 2px;
-      width: clamp(24px, 4vmin, 36px); height: clamp(24px, 4vmin, 36px);
+    #float-chip {
+      padding: clamp(4px, 0.75vmin, 6px) clamp(9px, 1.5vmin, 13px);
       border-radius: 999px;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1.5px solid rgba(14, 165, 233, 0.42);
+      background: rgba(255, 255, 255, 0.94);
+      color: #141418;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.25vmin, 11px); font-weight: 900;
+      letter-spacing: 0.06em; white-space: nowrap;
+    }
+
+    /* Crisp floating cursor indicator */
+    #ptr {
+      position: absolute; pointer-events: none; z-index: 20;
+      width: clamp(28px, 4.6vmin, 42px); height: clamp(28px, 4.6vmin, 42px);
+      transform: translate(-18%, -14%);
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.26));
+    }
+    .ptr-halo {
+      position: absolute; left: 2px; top: 2px;
+      width: clamp(22px, 3.6vmin, 34px); height: clamp(22px, 3.6vmin, 34px);
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
       transform: translate(-34%, -34%);
     }
 
+    /* Portrait 9:16 adapts into an Apple-TV-style vertical poster parallax card */
     @media (max-aspect-ratio: 1/1) {
-      #stage { width: 88vw; height: 78vh; }
-      #telemetry { left: 50%; transform: translateX(-50%); top: clamp(14px, 4vw, 28px); }
+      #card {
+        width: clamp(220px, 76vw, 350px);
+        height: clamp(300px, 56vh, 470px);
+      }
+      #card-shadow {
+        width: clamp(210px, 72vw, 336px);
+        height: clamp(288px, 53vh, 450px);
+      }
+      .card-copy { max-width: 100%; margin-top: auto; margin-bottom: clamp(10px, 2vh, 18px); }
+      #layer-front {
+        right: auto; left: 50%; top: 33%;
+      }
+      #float-prism {
+        width: clamp(86px, 26vw, 134px); height: clamp(86px, 26vw, 134px);
+      }
     }
   </style>
 </head>
 <body>
-  <div id="stage">
-    <div id="telemetry"><span class="t-dot"></span><span id="coords">MAGNETIC · X +000  Y +000</span></div>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
 
-    <svg id="orbit-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <line id="tether" x1="50" y1="50" x2="50" y2="50" stroke="rgba(14, 165, 233, 0.24)" stroke-width="0.28" stroke-dasharray="1.2 1.2"/>
-    </svg>
+  <div id="telemetry"><span class="t-dot"></span><span id="coords">PARALLAX · RX +00°  RY +00°</span></div>
 
-    <div id="device">
-      <div id="glare"></div>
-      <span class="screw s-tl"></span><span class="screw s-tr"></span>
-      <span class="screw s-bl"></span><span class="screw s-br"></span>
-      <div class="aperture">
-        <div class="reticle-ring"></div>
-        <div id="iris"><div id="pupil"></div></div>
+  <div id="card-shadow"></div>
+
+  <div id="card">
+    <div class="card-clip">
+      <div id="layer-bg">
+        <div class="bg-grid"></div>
+        <div class="mesh-blob-1"></div>
+        <div class="mesh-blob-2"></div>
+        <svg class="contour-svg" viewBox="0 0 260 260" fill="none">
+          <circle cx="130" cy="130" r="118" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 7"/>
+          <circle cx="130" cy="130" r="86" stroke="#ffffff" stroke-width="1"/>
+          <circle cx="130" cy="130" r="54" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 5"/>
+        </svg>
+      </div>
+      <div id="sheen"></div>
+    </div>
+
+    <div id="layer-mid">
+      <div class="card-top">
+        <span class="brand-chip">
+          <span class="brand-mark">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span>SPATIAL CARD</span>
+        </span>
+        <span class="fps-pill">3 LAYERS</span>
+      </div>
+
+      <div class="card-copy">
+        <h1>空间景深视差</h1>
+        <p>背景、中景与悬浮前景按 Z 轴深度分层位移，配合镜面扫光营造真实立体手感。</p>
+      </div>
+
+      <div class="card-foot">
+        <div class="meta-col"><span class="meta-k">PERSPECTIVE</span><span class="meta-v">1100 px</span></div>
+        <div class="meta-col"><span class="meta-k">PARALLAX</span><span class="meta-v" id="z-readout">Z 0 / +24 / +54</span></div>
       </div>
     </div>
 
-    <div id="ptr">
-      <div class="ptr-ring"></div>
-      <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none">
-        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="var(--ptr-fill)" stroke="var(--ptr-stroke)" stroke-width="2.4" stroke-linejoin="round"/>
-      </svg>
+    <div id="layer-front">
+      <div id="float-prism">
+        <svg viewBox="0 0 80 80" fill="none">
+          <defs>
+            <linearGradient id="pGrad" x1="10" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="52%" stop-color="#818cf8"/>
+              <stop offset="100%" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,8 70,40 40,72 10,40" fill="url(#pGrad)" opacity="0.28" stroke="#ffffff" stroke-width="2"/>
+          <polygon points="40,8 70,40 40,46" fill="rgba(255,255,255,0.42)"/>
+          <path d="M40 16 L46 34 L64 40 L46 46 L40 64 L34 46 L16 40 L34 34 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div id="float-chip">✦ Z +54px</div>
     </div>
   </div>
 
+  <div id="ptr">
+    <div class="ptr-halo"></div>
+    <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none">
+      <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="var(--ptr-fill)" stroke="var(--ptr-stroke)" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
   <script>
-    const DUR = 3.2; // Exact 1 full seamless Lissajous period (cos(θ), sin(2θ))
+    const DUR = 3.6; // Seamless figure-8 Lissajous sweep
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
-    const fmtSigned = (n) => `${n >= 0 ? "+" : "-"}${String(Math.min(999, Math.abs(Math.round(n)))).padStart(3, "0")}`;
+    const fmtDeg = (n) => `${n >= 0 ? "+" : "-"}${String(Math.abs(Math.round(n))).padStart(2, "0")}°`;
+
+    const card = document.getElementById("card");
+    const cardShadow = document.getElementById("card-shadow");
+    const layerBg = document.getElementById("layer-bg");
+    const layerMid = document.getElementById("layer-mid");
+    const layerFront = document.getElementById("layer-front");
+    const floatPrism = document.getElementById("float-prism");
+    const floatChip = document.getElementById("float-chip");
+    const sheen = document.getElementById("sheen");
+    const ptr = document.getElementById("ptr");
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
-      const box = document.getElementById("stage").getBoundingClientRect();
-      const cx = box.width / 2, cy = box.height / 2;
-      const rx = box.width * 0.35;
-      const ry = box.height * 0.28;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortrait = vw <= vh;
 
-      // Seamless figure-8 Lissajous orbit
+      // Smooth normalized pointer sweep in [-1, 1]
       const ang = (time / DUR) * Math.PI * 2;
-      const x = cx + Math.cos(ang) * rx;
-      const y = cy + Math.sin(ang * 2) * ry;
+      const nx = Math.cos(ang);
+      const ny = Math.sin(ang * 2) * 0.85;
 
-      const nx = Math.max(-1, Math.min(1, (x - cx) / Math.max(1, rx)));
-      const ny = Math.max(-1, Math.min(1, (y - cy) / Math.max(1, ry)));
+      // Pointer position gliding smoothly over the card bounds
+      const cardRect = card.getBoundingClientRect();
+      const rx = Math.max(80, cardRect.width * 0.44);
+      const ry = Math.max(60, cardRect.height * 0.42);
+      const px = vw / 2 + nx * rx;
+      const py = vh / 2 + ny * ry;
+      ptr.style.left = `${px.toFixed(1)}px`;
+      ptr.style.top = `${py.toFixed(1)}px`;
 
-      document.getElementById("coords").textContent = `MAGNETIC · X ${fmtSigned(nx * 140)}  Y ${fmtSigned(ny * 100)}`;
+      // 3D card tilt driven by pointer offset
+      const rotY = nx * 15;
+      const rotX = -ny * 13;
+      card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
 
-      // Subtle dashed tether line from optical center to pointer
-      const tether = document.getElementById("tether");
-      tether.setAttribute("x2", ((x / Math.max(1, box.width)) * 100).toFixed(2));
-      tether.setAttribute("y2", ((y / Math.max(1, box.height)) * 100).toFixed(2));
+      // Ambient shadow drifts opposite the tilt
+      cardShadow.style.transform =
+        `translate(${(-nx * 20).toFixed(1)}px, ${(24 - ny * 14).toFixed(1)}px) scale(0.94)`;
 
-      // 3D magnetic perspective tilt + slight magnetic pull toward pointer
-      const rotY = nx * 18;
-      const rotX = -ny * 16;
-      const pullX = nx * 10;
-      const pullY = ny * 8;
-      document.getElementById("device").style.transform =
-        `translate(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      // Layer 0 (Recessed background): moves OPPOSITE pointer for recessed depth
+      layerBg.style.transform = `translate(${(-nx * 14).toFixed(2)}px, ${(-ny * 12).toFixed(2)}px)`;
 
-      document.getElementById("glare").style.background =
-        `radial-gradient(circle at ${(50 + nx * 34).toFixed(1)}% ${(50 + ny * 34).toFixed(1)}%, rgba(255,255,255,0.28), transparent 58%)`;
+      // Diagonal specular sheen sweeps across surface
+      sheen.style.transform = `translate(${(nx * 36).toFixed(1)}%, ${(ny * 24).toFixed(1)}%)`;
 
-      document.getElementById("iris").style.transform = `translate(${(nx * 25).toFixed(1)}%, ${(ny * 25).toFixed(1)}%)`;
-      document.getElementById("pupil").style.transform = `translate(${(nx * 19).toFixed(1)}%, ${(ny * 19).toFixed(1)}%)`;
+      // Layer 1 (Mid UI layer): gentle forward parallax
+      layerMid.style.transform = `translate3d(${(nx * 6).toFixed(2)}px, ${(ny * 5).toFixed(2)}px, 24px)`;
 
-      const ptr = document.getElementById("ptr");
-      ptr.style.left = `${x}px`;
-      ptr.style.top = `${y}px`;
+      // Layer 2 (High-float foreground prism + chip): strong forward parallax + dynamic cast shadow
+      const fx = nx * 18;
+      const fy = ny * 15;
+      if (isPortrait) {
+        layerFront.style.transform = `translate3d(calc(-50% + ${fx.toFixed(2)}px), calc(-50% + ${fy.toFixed(2)}px), 54px)`;
+      } else {
+        layerFront.style.transform = `translate3d(${fx.toFixed(2)}px, calc(-50% + ${fy.toFixed(2)}px), 54px)`;
+      }
+
+      const shX = (-nx * 14).toFixed(1);
+      const shY = (14 - ny * 10).toFixed(1);
+      floatPrism.style.boxShadow =
+        `${shX}px ${shY}px 28px rgba(0, 0, 0, 0.34), inset 0 1.5px 2px rgba(255, 255, 255, 0.45)`;
+      floatChip.style.boxShadow = `${(shX * 0.7).toFixed(1)}px ${(shY * 0.7).toFixed(1)}px 18px rgba(0, 0, 0, 0.28)`;
+
+      document.getElementById("coords").textContent =
+        `PARALLAX · RX ${fmtDeg(rotX)}  RY ${fmtDeg(rotY)}`;
     };
     window.__stageReady = true;
 

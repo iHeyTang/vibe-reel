@@ -217,6 +217,7 @@
     }
 
     :root[data-theme="dopamine-pop"] #emblem-card,
+    :root[data-theme="dopamine-pop"] #card,
     :root[data-theme="dopamine-pop"] #device,
     :root[data-theme="dopamine-pop"] #pad,
     :root[data-theme="dopamine-pop"] #dot,
