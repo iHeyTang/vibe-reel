@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 20: Full-Screen Match-Cut Portal Zoom Transition (Through-the-Card Camera Push -> Full Scene B, 0.0 - 3.4s) -->
+<!-- Recipe 20: Full-Screen Match-Cut Portal Zoom Transition (Clip-Path Aperture + Uniform Scale, Zero Squash, 0.0 - 3.4s) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -15,34 +15,35 @@
       font-feature-settings: "tnum";
     }
 
-    /* Outer World A scales up around exact center portal card */
+    /* Outer World A scales uniformly around the exact center of the portal card */
     #world-a {
       position: absolute; inset: 0;
       background: var(--bg-canvas);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(14px, 2.8vmin, 26px);
-      padding: clamp(16px, 4vmin, 42px);
+      gap: clamp(12px, 2.6vmin, 24px);
+      padding: clamp(44px, 7vmin, 64px) clamp(16px, 4vmin, 42px) clamp(16px, 4vmin, 42px);
       transform-origin: center center;
       will-change: transform;
     }
 
     #a-head {
       text-align: center;
-      display: flex; flex-direction: column; gap: 6px;
+      display: flex; flex-direction: column; gap: 5px;
       will-change: opacity, transform;
     }
     .a-eyebrow {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; letter-spacing: 0.14em;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; letter-spacing: 0.14em;
       color: var(--ink-3);
     }
     .a-h1 {
       font-family: var(--font-display);
-      font-size: clamp(19px, 3.6vmin, 34px); font-weight: 900; letter-spacing: -0.025em;
+      font-size: clamp(17px, 3.4vmin, 32px); font-weight: 900; letter-spacing: -0.025em;
+      line-height: 1.15;
     }
 
     .card-row {
-      display: grid; grid-template-columns: 1fr 1.25fr 1fr;
+      display: grid; grid-template-columns: 1fr 1.28fr 1fr;
       gap: clamp(10px, 2vmin, 20px);
       width: 100%; max-width: 820px; align-items: center;
     }
@@ -62,27 +63,25 @@
       font-size: clamp(8px, 1.15vmin, 10.5px); font-weight: 800; color: var(--ink-3);
     }
     .sc-lines { display: flex; flex-direction: column; gap: 6px; }
-    .sc-bar { height: 7px; border-radius: 999px; background: var(--track-bg); }
+    .sc-bar { height: 6px; border-radius: 999px; background: var(--track-bg); }
 
-    /* Center Portal Card Slot (placeholder dimensions anchor exact match-cut!) */
+    /* Center Portal Card Slot: exact geometry anchor + outer drop shadow */
     #portal-slot {
       aspect-ratio: 16 / 10;
       position: relative;
+      border-radius: clamp(14px, 2.2vmin, 22px);
+      box-shadow: 0 22px 50px rgba(6, 24, 28, 0.28);
     }
 
-    /* Full-Screen Scene B Layer morphing seamlessly from portal-slot rect -> 100vw x 100vh */
+    /* Full-Screen Scene B Layer clipped via clip-path aperture (ZERO non-uniform squash!) */
     #portal-stage {
-      position: fixed; z-index: 4; overflow: hidden;
+      position: fixed; inset: 0; z-index: 4; overflow: hidden;
       background:
         radial-gradient(circle at 26% 24%, rgba(16, 185, 129, 0.30), transparent 48%),
         radial-gradient(circle at 76% 74%, rgba(56, 189, 248, 0.32), transparent 52%),
         linear-gradient(142deg, #06181c 0%, #0b2631 52%, #07131d 100%);
       color: #ffffff;
-      box-shadow: 0 24px 60px rgba(6, 24, 28, 0.45), inset 0 0 0 1.5px rgba(103, 232, 249, 0.35);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(12px, 2.4vmin, 22px);
-      padding: clamp(18px, 4vmin, 44px);
-      will-change: transform, border-radius;
+      will-change: clip-path;
     }
     :root[data-theme="obsidian-tech"] #portal-stage {
       background:
@@ -90,11 +89,27 @@
         radial-gradient(circle at 80% 78%, rgba(16, 185, 129, 0.25), transparent 52%),
         linear-gradient(145deg, #ecfeff 0%, #f0fdf4 54%, #e0f2fe 100%);
       color: #082f49;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Crisp inner border rim tracing the exact portal aperture */
+    #portal-rim {
+      position: fixed; z-index: 5; pointer-events: none;
+      border: 1.5px solid rgba(103, 232, 249, 0.38);
+      will-change: transform, opacity;
+    }
+
+    /* Inner Scene B Content: strictly UNIFORM scale(s, s) -> typography & SVG NEVER distort! */
+    #portal-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(12px, 2.4vmin, 22px);
+      padding: clamp(20px, 5vmin, 48px);
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .b-wave {
-      width: min(86%, 540px); height: clamp(68px, 16vmin, 140px);
+      width: min(86%, 540px); height: clamp(64px, 15vmin, 136px);
     }
     .b-badge {
       padding: 5px 13px; border-radius: 999px;
@@ -102,7 +117,7 @@
       border: 1px solid rgba(52, 211, 153, 0.48);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 900; letter-spacing: 0.1em;
-      color: #6ee7b7;
+      color: #6ee7b7; white-space: nowrap;
     }
     :root[data-theme="obsidian-tech"] .b-badge {
       background: rgba(8, 145, 178, 0.12); color: #0e7490; border-color: rgba(8, 145, 178, 0.36);
@@ -110,30 +125,46 @@
     .b-headline {
       font-family: var(--font-display);
       font-size: clamp(22px, 5vmin, 48px); font-weight: 900; letter-spacing: -0.03em;
-      text-align: center; line-height: 1.12;
+      text-align: center; line-height: 1.14;
     }
     .b-detail {
-      display: flex; gap: clamp(10px, 2vmin, 20px); flex-wrap: wrap; justify-content: center;
+      display: flex; gap: clamp(8px, 1.8vmin, 18px); flex-wrap: wrap; justify-content: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(10px, 1.45vmin, 13px); font-weight: 700; opacity: 0.82;
+      font-size: clamp(9.5px, 1.4vmin, 12.5px); font-weight: 700; opacity: 0.84;
       will-change: opacity, transform;
     }
 
     .hud {
-      position: absolute; top: clamp(12px, 2.2vmin, 22px); left: 50%; z-index: 10;
+      position: absolute; top: clamp(10px, 2vmin, 20px); left: 50%; z-index: 10;
       transform: translateX(-50%);
       padding: 5px 13px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78); color: #f8fafc;
+      background: rgba(15, 23, 42, 0.80); color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.18);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.35vmin, 11.5px); font-weight: 800; letter-spacing: 0.08em;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; letter-spacing: 0.08em;
       white-space: nowrap;
     }
 
+    /* Portrait 9:16: compact vertical stack fits cleanly beneath top HUD with zero overflow */
     @media (max-aspect-ratio: 1/1) {
-      .card-row { grid-template-columns: 1fr; max-width: 260px; }
-      .side-card { aspect-ratio: 16 / 7; }
-      #portal-slot { aspect-ratio: 10 / 12; }
+      #world-a {
+        gap: 12px;
+        padding: 46px 18px 18px;
+      }
+      .card-row {
+        grid-template-columns: 1fr;
+        max-width: 248px;
+        gap: 10px;
+      }
+      .side-card {
+        aspect-ratio: auto;
+        height: 66px;
+        padding: 10px 12px;
+      }
+      #portal-slot {
+        aspect-ratio: 16 / 11;
+      }
+      .b-headline { font-size: clamp(22px, 7.2vw, 34px); }
     }
   </style>
 </head>
@@ -165,26 +196,30 @@
   </div>
 
   <section id="portal-stage">
-    <span class="b-badge">ACT 02 · SEAMLESS PORTAL</span>
-    <h2 class="b-headline">零剪辑痕推镜入戏</h2>
-    <svg class="b-wave" viewBox="0 0 540 120" fill="none">
-      <path d="M12 88 C95 88, 125 22, 210 22 C295 22, 325 96, 412 52 C460 28, 496 18, 528 24"
-            stroke="url(#w20)" stroke-width="4.5" stroke-linecap="round"/>
-      <circle cx="210" cy="22" r="7" fill="#34d399"/>
-      <circle cx="412" cy="52" r="7" fill="#38bdf8"/>
-      <circle cx="528" cy="24" r="8" fill="#ffffff" stroke="#34d399" stroke-width="3"/>
-      <defs>
-        <linearGradient id="w20" x1="12" y1="0" x2="528" y2="0" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#34d399"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
-        </linearGradient>
-      </defs>
-    </svg>
-    <div class="b-detail" id="b-detail">
-      <span>● CONTINUOUS GEOMETRY</span>
-      <span>● ZERO HARD CUT</span>
-      <span>● 60 FPS</span>
+    <div id="portal-inner">
+      <span class="b-badge">ACT 02 · SEAMLESS PORTAL</span>
+      <h2 class="b-headline">零剪辑痕推镜入戏</h2>
+      <svg class="b-wave" viewBox="0 0 540 120" fill="none">
+        <path d="M12 88 C95 88, 125 22, 210 22 C295 22, 325 96, 412 52 C460 28, 496 18, 528 24"
+              stroke="url(#w20)" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="210" cy="22" r="7" fill="#34d399"/>
+        <circle cx="412" cy="52" r="7" fill="#38bdf8"/>
+        <circle cx="528" cy="24" r="8" fill="#ffffff" stroke="#34d399" stroke-width="3"/>
+        <defs>
+          <linearGradient id="w20" x1="12" y1="0" x2="528" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#34d399"/><stop offset="0.55" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="b-detail" id="b-detail">
+        <span>● UNIFORM SCALE</span>
+        <span>● ZERO HARD CUT</span>
+        <span>● 60 FPS</span>
+      </div>
     </div>
   </section>
+
+  <div id="portal-rim"></div>
 
   <script>
     const DUR = 3.4;
@@ -202,6 +237,8 @@
     const rightCard = document.getElementById("right-card");
     const slot = document.getElementById("portal-slot");
     const portalStage = document.getElementById("portal-stage");
+    const portalInner = document.getElementById("portal-inner");
+    const portalRim = document.getElementById("portal-rim");
     const bDetail = document.getElementById("b-detail");
     const hud = document.getElementById("hud");
 
@@ -210,9 +247,11 @@
       const vw = window.innerWidth || 960;
       const vh = window.innerHeight || 540;
 
-      // Read unscaled slot geometry (temporarily reset transform for exact anchor)
+      // Measure unscaled slot rect as exact optical anchor
       worldA.style.transform = "none";
       const r = slot.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
 
       // Zoom progress: hold A (0..0.60), push through (0.60..1.60), hold B (1.60..2.50), pull back (2.50..3.25)
       let p = 0;
@@ -232,11 +271,9 @@
         p = 0;
       }
 
-      // Compute exact scale required to take slot width/height to full viewport
+      // 1. Scale outer World A uniformly around slot center
       const targetScale = Math.max(vw / Math.max(1, r.width), vh / Math.max(1, r.height));
       const worldScale = lerp(1, targetScale, p);
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
       worldA.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
       worldA.style.transform = `scale(${worldScale.toFixed(4)})`;
 
@@ -244,25 +281,39 @@
       aHead.style.opacity = outerFade.toFixed(3);
       leftCard.style.opacity = outerFade.toFixed(3);
       rightCard.style.opacity = outerFade.toFixed(3);
+      slot.style.opacity = (1 - clamp01(p * 3.2)).toFixed(3);
 
-      // Morph portal-stage cleanly from slot rect -> full viewport using scale + translate (GPU composite!)
-      const sx0 = r.width / vw;
-      const sy0 = r.height / vh;
-      const curSx = lerp(sx0, 1, p);
-      const curSy = lerp(sy0, 1, p);
-      const curTx = lerp(cx - vw / 2, 0, p);
-      const curTy = lerp(cy - vh / 2, 0, p);
+      // 2. Smooth clip-path aperture from exact slot bounds -> full-bleed viewport (ZERO distortion!)
+      const topInset = lerp(r.top, 0, p);
+      const rightInset = lerp(Math.max(0, vw - r.right), 0, p);
+      const bottomInset = lerp(Math.max(0, vh - r.bottom), 0, p);
+      const leftInset = lerp(r.left, 0, p);
+      const rad = lerp(18, 0, clamp01((p - 0.12) / 0.76));
 
-      portalStage.style.left = "0px";
-      portalStage.style.top = "0px";
-      portalStage.style.width = `${vw}px`;
-      portalStage.style.height = `${vh}px`;
-      portalStage.style.transform = `translate3d(${curTx.toFixed(1)}px, ${curTy.toFixed(1)}px, 0) scale(${curSx.toFixed(4)}, ${curSy.toFixed(4)})`;
-      portalStage.style.borderRadius = `${(lerp(28, 0, clamp01((p - 0.15) / 0.75)) / Math.max(curSx, 0.25)).toFixed(1)}px`;
+      portalStage.style.clipPath = `inset(${topInset.toFixed(1)}px ${rightInset.toFixed(1)}px ${bottomInset.toFixed(1)}px ${leftInset.toFixed(1)}px round ${rad.toFixed(1)}px)`;
 
-      const detailIn = clamp01((p - 0.55) / 0.35);
+      // 3. Strictly UNIFORM scale on inner Scene B content centered inside the expanding aperture
+      const minRatio = Math.min(r.width / vw, r.height / vh);
+      const startInnerScale = Math.max(0.38, Math.min(0.76, minRatio * 1.18));
+      const innerScale = lerp(startInnerScale, 1, p);
+      const curCenterX = leftInset + (vw - leftInset - rightInset) / 2;
+      const curCenterY = topInset + (vh - topInset - bottomInset) / 2;
+      const dx = curCenterX - vw / 2;
+      const dy = curCenterY - vh / 2;
+      portalInner.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${innerScale.toFixed(4)})`;
+
+      // Subtle glowing rim around aperture while card-framed, fades smoothly as it hits full bleed
+      const rimOp = 1 - clamp01((p - 0.65) / 0.30);
+      portalRim.style.left = `${leftInset.toFixed(1)}px`;
+      portalRim.style.top = `${topInset.toFixed(1)}px`;
+      portalRim.style.width = `${Math.max(0, vw - leftInset - rightInset).toFixed(1)}px`;
+      portalRim.style.height = `${Math.max(0, vh - topInset - bottomInset).toFixed(1)}px`;
+      portalRim.style.borderRadius = `${rad.toFixed(1)}px`;
+      portalRim.style.opacity = rimOp.toFixed(3);
+
+      const detailIn = clamp01((p - 0.52) / 0.34);
       bDetail.style.opacity = detailIn.toFixed(3);
-      bDetail.style.transform = `translate3d(0, ${lerp(16, 0, detailIn).toFixed(1)}px, 0)`;
+      bDetail.style.transform = `translate3d(0, ${lerp(14, 0, detailIn).toFixed(1)}px, 0)`;
 
       hud.textContent = `${mode} · ${worldScale.toFixed(2)}×`;
     };
