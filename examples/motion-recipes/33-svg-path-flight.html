@@ -74,7 +74,7 @@
   <div class="route-card">
     <svg id="flight-svg" viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="route-grad" x1="50" y1="280" x2="710" y2="70" gradientUnits="userSpaceOnUse">
+        <linearGradient id="route-grad" x1="50" y1="280" x2="710" y2="80" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#38bdf8"/>
           <stop offset="52%" stop-color="#818cf8"/>
           <stop offset="100%" stop-color="#ec4899"/>
@@ -87,109 +87,185 @@
 
       <!-- Ghost Blueprint Guide Path -->
       <path id="guide-path"
-            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
-            fill="none" stroke="var(--caliper)" stroke-width="2" stroke-dasharray="6 8" opacity="0.55"/>
+            d="M 66 270 C 165 270, 185 94, 316 112 C 430 128, 444 264, 560 222 C 632 196, 654 118, 696 86"
+            fill="none" stroke="var(--caliper)" stroke-width="2" stroke-dasharray="6 8" opacity="0.52"/>
 
-      <!-- Drawn Solid Trail (evolvePath) -->
-      <path id="drawn-path"
-            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
-            fill="none" stroke="url(#route-grad)" stroke-width="4.5" stroke-linecap="round"/>
+      <g id="active-layer">
+        <!-- Drawn Solid Trail (evolvePath) -->
+        <path id="drawn-path"
+              d="M 66 270 C 165 270, 185 94, 316 112 C 430 128, 444 264, 560 222 C 632 196, 654 118, 696 86"
+              fill="none" stroke="url(#route-grad)" stroke-width="4.5" stroke-linecap="round"/>
 
-      <!-- Hot Traveling Laser Comet Tail (evolvePath with tail) -->
-      <path id="comet-path"
-            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
-            fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" filter="url(#glow33)" opacity="0.9"/>
+        <!-- Continuous Laser Comet Tail (glides smoothly into landed craft, never snaps!) -->
+        <path id="comet-path"
+              d="M 66 270 C 165 270, 185 94, 316 112 C 430 128, 444 264, 560 222 C 632 196, 654 118, 696 86"
+              fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" filter="url(#glow33)" opacity="0.92"/>
+      </g>
 
-      <!-- Waypoint Nodes along exact path ratios -->
-      <g id="wp-0" transform="translate(66, 274)">
-        <circle class="wp-ring" r="18" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0"/>
+      <!-- Waypoint Nodes placed cleanly without colliding with craft flight envelope -->
+      <g id="wp-0" transform="translate(66, 270)">
+        <circle class="wp-ring" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" opacity="0"/>
         <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#38bdf8" stroke-width="3"/>
         <text class="wp-label" x="0" y="34" text-anchor="middle">01 · ORIGIN</text>
         <text class="wp-sub" x="0" y="50" text-anchor="middle">脚本起飞</text>
       </g>
-      <g id="wp-1" transform="translate(316, 108)">
-        <circle class="wp-ring" r="18" fill="none" stroke="#818cf8" stroke-width="2" opacity="0"/>
+      <g id="wp-1" transform="translate(316, 112)">
+        <circle class="wp-ring" r="10" fill="none" stroke="#818cf8" stroke-width="2.2" opacity="0"/>
         <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#818cf8" stroke-width="3"/>
-        <text class="wp-label" x="0" y="-26" text-anchor="middle">02 · APEX</text>
-        <text class="wp-sub" x="0" y="-12" text-anchor="middle">切线自转</text>
+        <text class="wp-label" x="0" y="-28" text-anchor="middle">02 · APEX</text>
+        <text class="wp-sub" x="0" y="-14" text-anchor="middle">切线自转</text>
       </g>
-      <g id="wp-2" transform="translate(560, 226)">
-        <circle class="wp-ring" r="18" fill="none" stroke="#c084fc" stroke-width="2" opacity="0"/>
+      <g id="wp-2" transform="translate(560, 222)">
+        <circle class="wp-ring" r="10" fill="none" stroke="#c084fc" stroke-width="2.2" opacity="0"/>
         <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#c084fc" stroke-width="3"/>
         <text class="wp-label" x="0" y="34" text-anchor="middle">03 · BOOST</text>
         <text class="wp-sub" x="0" y="50" text-anchor="middle">彗尾加速</text>
       </g>
-      <g id="wp-3" transform="translate(704, 82)">
-        <circle class="wp-ring" r="20" fill="none" stroke="#ec4899" stroke-width="2.5" opacity="0"/>
+      <g id="wp-3" transform="translate(696, 86)">
+        <circle class="wp-ring" r="10" fill="none" stroke="#ec4899" stroke-width="2.6" opacity="0"/>
+        <circle class="wp-ring-2" r="10" fill="none" stroke="#f9a8d4" stroke-width="1.8" opacity="0"/>
         <circle class="wp-core" r="8.5" fill="var(--surface)" stroke="#ec4899" stroke-width="3"/>
-        <text class="wp-label" x="-10" y="-26" text-anchor="middle">04 · SHIP</text>
-        <text class="wp-sub" x="-10" y="-12" text-anchor="middle">60fps 抵达</text>
+        <text class="wp-label" x="-6" y="-44" text-anchor="middle">04 · SHIP</text>
+        <text class="wp-sub" x="-6" y="-28" text-anchor="middle">60fps 抵达</text>
       </g>
 
       <!-- Tangent-Aligned Delta Craft -->
       <g id="craft" filter="url(#glow33)">
-        <polygon points="22,0 -13,-12 -6,0 -13,12" fill="url(#route-grad)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="21,0 -13,-11.5 -6,0 -13,11.5" fill="url(#route-grad)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
         <circle cx="-4" cy="0" r="3" fill="#ffffff"/>
       </g>
     </svg>
   </div>
 
-  <div class="foot-caption">任意三次贝塞尔曲线自动对齐切线角飞行 + 实时轨迹描边与激光彗尾</div>
+  <div class="foot-caption">任意三次贝塞尔曲线自动对齐切线角飞行 + 实时轨迹描边与激光彗尾吸收入港</div>
 
   <script>
-    const { Easing, evolvePath, followPath, spring, clamp01 } = window.VibeMotion;
+    const { evolvePath, followPath, spring, clamp01, lerp } = window.VibeMotion;
     const DUR = 3.6;
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    // Lively flight ease: crisp takeoff + sustained glide right into touchdown (no sluggish last-5% crawl)
+    function flightEase(u) {
+      const x = clamp01(u);
+      const quad = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      return lerp(quad, x, 0.28);
+    }
 
     const guidePath = document.getElementById("guide-path");
     const drawnPath = document.getElementById("drawn-path");
     const cometPath = document.getElementById("comet-path");
+    const activeLayer = document.getElementById("active-layer");
     const craft = document.getElementById("craft");
     const progRead = document.getElementById("prog-read");
     const angRead = document.getElementById("ang-read");
 
-    const wpThresholds = [0.005, 0.385, 0.745, 0.985];
-    const wpNodes = [0, 1, 2, 3].map((i) => ({
-      ring: document.querySelector(`#wp-${i} .wp-ring`),
-      core: document.querySelector(`#wp-${i} .wp-core`),
-      th: wpThresholds[i],
-    }));
+    const totalLen = guidePath.getTotalLength();
+
+    // Find exact normalized path parameter for each waypoint so timing is 100% geometrically locked
+    function findPathU(tx, ty) {
+      let bestU = 0, bestD = Infinity;
+      for (let i = 0; i <= 400; i++) {
+        const u = i / 400;
+        const p = guidePath.getPointAtLength(u * totalLen);
+        const d = Math.hypot(p.x - tx, p.y - ty);
+        if (d < bestD) { bestD = d; bestU = u; }
+      }
+      return bestU;
+    }
+
+    // Invert flightEase to get exact hitTime for each waypoint
+    const START_T = 0.14;
+    const FLIGHT_DUR = 2.34; // arrives briskly at 2.48s -> comet absorbs 2.48..2.76s -> celebratory hold -> clean fade 3.34..3.60s
+    function hitTimeForU(targetU) {
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 20; k++) {
+        const mid = (lo + hi) * 0.5;
+        if (flightEase(mid) < targetU) lo = mid; else hi = mid;
+      }
+      return START_T + ((lo + hi) * 0.5) * FLIGHT_DUR;
+    }
+
+    const wpData = [
+      { id: 0, x: 66,  y: 270, color: "#38bdf8" },
+      { id: 1, x: 316, y: 112, color: "#818cf8" },
+      { id: 2, x: 560, y: 222, color: "#c084fc" },
+      { id: 3, x: 696, y: 86,  color: "#ec4899" },
+    ].map((w) => {
+      const u = w.id === 0 ? 0 : (w.id === 3 ? 1 : findPathU(w.x, w.y));
+      return {
+        ...w,
+        u,
+        hitT: hitTimeForU(u),
+        ring: document.querySelector(`#wp-${w.id} .wp-ring`),
+        ring2: document.querySelector(`#wp-${w.id} .wp-ring-2`),
+        core: document.querySelector(`#wp-${w.id} .wp-core`),
+      };
+    });
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
-      // Smooth flight 0.18 -> 2.78s (2.60s), crisp hold 2.78 -> 3.60s
-      const rawU = clamp01((time - 0.18) / 2.60);
-      const u = Easing.easeInOutCubic(rawU);
 
-      evolvePath(drawnPath, u);
-      evolvePath(cometPath, u, { tail: 0.15 });
-      const pose = followPath(guidePath, u);
+      // 1. Flight head [START_T .. START_T + FLIGHT_DUR] and trailing comet tail [START_T + 0.28 .. START_T + FLIGHT_DUR + 0.28]
+      const headU = flightEase((time - START_T) / FLIGHT_DUR);
+      const tailLag = 0.28;
+      const tailU = flightEase((time - START_T - tailLag) / FLIGHT_DUR);
 
-      const fadeComet = rawU > 0.01 && rawU < 0.99 ? 0.92 : 0;
-      cometPath.style.opacity = fadeComet.toFixed(3);
+      // Clean exit dissolve on final 0.26s so loop reset to t=0 is completely seamless
+      const loopFade = 1 - clamp01((time - 3.34) / 0.24);
 
-      const scale = 0.85 + 0.15 * spring({ t: Math.max(0, time - 0.10), preset: "snappy" });
+      // Solid drawn trail grows strictly with headU
+      evolvePath(drawnPath, headU);
+      activeLayer.style.opacity = loopFade.toFixed(3);
+
+      // Laser comet segment spans [tailU * totalLen .. headU * totalLen] -> naturally shrinks to 0px upon arrival!
+      const segStart = tailU * totalLen;
+      const segLen = Math.max(0, (headU - tailU) * totalLen);
+      if (segLen > 1.2) {
+        cometPath.style.opacity = (0.94 * clamp01(segLen / 18)).toFixed(3);
+        cometPath.style.strokeDasharray = `${segLen.toFixed(2)} ${(totalLen + 4).toFixed(2)}`;
+        cometPath.style.strokeDashoffset = `${(-segStart).toFixed(2)}`;
+      } else {
+        cometPath.style.opacity = "0";
+      }
+
+      // 2. Tangent-aligned craft pose + gentle touchdown settle pulse
+      const pose = followPath(guidePath, headU);
+      const launchPop = spring({ t: Math.max(0, time - 0.06), preset: "snappy" });
+      const landAge = time - wpData[3].hitT;
+      const landPulse = landAge > 0 && landAge < 0.45 ? 1 + 0.14 * Math.sin((landAge / 0.45) * Math.PI) : 1;
+      const craftScale = (0.55 + 0.45 * launchPop) * landPulse;
+      craft.style.opacity = (clamp01((time - 0.04) / 0.14) * loopFade).toFixed(3);
       craft.setAttribute(
         "transform",
-        `translate(${pose.x.toFixed(1)}, ${pose.y.toFixed(1)}) rotate(${pose.angleDeg.toFixed(2)}) scale(${scale.toFixed(3)})`
+        `translate(${pose.x.toFixed(1)}, ${pose.y.toFixed(1)}) rotate(${pose.angleDeg.toFixed(2)}) scale(${craftScale.toFixed(3)})`
       );
 
-      // Pop each waypoint halo ring right when the craft passes it
-      wpNodes.forEach((wp) => {
-        const passed = u >= wp.th;
-        if (!passed) {
+      // 3. Time-driven arrival shockwave rings on ALL 4 waypoints (including full celebration burst at 04 SHIP!)
+      wpData.forEach((wp) => {
+        const age = time - wp.hitT;
+        if (age < 0) {
           wp.ring.setAttribute("opacity", "0");
-          wp.core.setAttribute("r", "7");
+          if (wp.ring2) wp.ring2.setAttribute("opacity", "0");
+          wp.core.setAttribute("r", wp.id === 3 ? "8" : "7");
+          wp.core.setAttribute("fill", "var(--surface)");
           return;
         }
-        const age = clamp01((u - wp.th) / 0.16);
-        const rPulse = 10 + age * 20;
-        wp.ring.setAttribute("r", rPulse.toFixed(1));
-        wp.ring.setAttribute("opacity", (1 - age).toFixed(3));
-        wp.core.setAttribute("r", (7.5 + 2.5 * Math.sin(age * Math.PI)).toFixed(2));
+        const burstDur = wp.id === 3 ? 0.65 : 0.46;
+        const p = clamp01(age / burstDur);
+        const rMax = wp.id === 3 ? 34 : 26;
+        wp.ring.setAttribute("r", (9 + p * rMax).toFixed(1));
+        wp.ring.setAttribute("opacity", ((1 - p) * loopFade).toFixed(3));
+        if (wp.ring2) {
+          const p2 = clamp01((age - 0.10) / 0.62);
+          wp.ring2.setAttribute("r", (9 + p2 * 44).toFixed(1));
+          wp.ring2.setAttribute("opacity", (age > 0.10 ? (1 - p2) * 0.75 * loopFade : 0).toFixed(3));
+        }
+        const corePop = 1 + 0.28 * Math.sin(clamp01(age / 0.28) * Math.PI);
+        wp.core.setAttribute("r", ((wp.id === 3 ? 8.5 : 7.5) * corePop).toFixed(2));
+        wp.core.setAttribute("fill", wp.color);
       });
 
-      progRead.textContent = `${String(Math.round(u * 100)).padStart(2, "0")}%`;
+      progRead.textContent = `${String(Math.round(headU * 100)).padStart(2, "0")}%`;
       const sign = pose.angleDeg >= 0 ? "+" : "";
       angRead.textContent = `HDG ${sign}${pose.angleDeg.toFixed(1)}°`;
     };

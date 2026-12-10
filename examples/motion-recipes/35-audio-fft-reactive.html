@@ -1,210 +1,219 @@
 <!doctype html>
-<!-- Recipe 35: Audio-Reactive 24-Band FFT Spectrum Visualizer (Compatible with audio_synth.py --write-fft, 0.0 - 3.6s) -->
+<!-- Recipe 35: Radial Acoustic Reactor & Fluid 360° FFT Spectrum Orb (Compatible with audio_synth.py --write-fft, 0.0 - 3.6s) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>Recipe 35 · Audio-Reactive FFT Spectrum</title>
+  <title>Recipe 35 · Radial Acoustic FFT Reactor</title>
   <script src="./theme.js"></script>
   <script src="./motion-core.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
-      padding: clamp(16px, 4.2vmin, 48px);
+      padding: clamp(14px, 3.8vmin, 42px);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(14px, 2.6vmin, 24px);
+      gap: clamp(10px, 2vmin, 18px);
       background: var(--bg-canvas);
       font-family: var(--font-sans);
       color: var(--ink);
       font-feature-settings: "tnum";
     }
 
-    #bass-halo {
-      position: absolute; left: 50%; top: 50%;
-      width: clamp(220px, 50vmin, 520px); height: clamp(220px, 50vmin, 520px);
+    #bass-aura {
+      position: absolute; left: 50%; top: 47%;
+      width: clamp(260px, 58vmin, 560px); height: clamp(260px, 58vmin, 560px);
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(168, 85, 247, 0.16) 46%, transparent 72%);
+      background:
+        radial-gradient(circle, rgba(56, 189, 248, 0.30) 0%, rgba(139, 92, 246, 0.20) 38%, rgba(236, 72, 153, 0.12) 60%, transparent 74%);
       transform: translate(-50%, -50%);
       pointer-events: none; will-change: transform, opacity;
     }
 
-    .fft-card {
-      position: relative; z-index: 2;
-      width: 100%; max-width: 780px;
-      border-radius: clamp(16px, 2.8vmin, 26px);
-      background: var(--surface);
+    .top-pill {
+      position: relative; z-index: 3;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: var(--surface-glass);
       border: var(--border-w) solid var(--border);
       box-shadow: var(--card-shadow);
-      padding: clamp(16px, 3vmin, 28px);
-      display: flex; flex-direction: column; gap: clamp(14px, 2.4vmin, 22px);
-    }
-
-    .fft-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      flex-wrap: wrap;
-    }
-    .fft-title-grp { display: flex; align-items: center; gap: 10px; }
-    #pulse-orb {
-      width: 14px; height: 14px; border-radius: 999px;
-      background: linear-gradient(135deg, #38bdf8, #ec4899);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
-      will-change: transform;
-    }
-    .fft-title {
-      font-family: var(--font-display);
-      font-size: clamp(16px, 2.6vmin, 22px); font-weight: 900; letter-spacing: -0.02em;
-    }
-    .fft-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; color: var(--ink-3);
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; letter-spacing: 0.1em;
+      color: var(--ink-2);
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
     }
 
-    /* 24-Band Mirrored Spectrum Arena */
-    .eq-arena {
-      position: relative;
-      height: clamp(136px, 27vmin, 214px);
-      border-radius: 14px;
-      background:
-        linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px) 0 0 / 100% 25%,
-        var(--stage-base);
-      border: 1px solid var(--border);
-      padding: clamp(12px, 2vmin, 18px) clamp(10px, 2vmin, 20px);
-      display: grid; grid-template-columns: repeat(24, 1fr);
-      gap: clamp(3px, 0.7vmin, 7px);
-      align-items: end;
-    }
-
-    .band-col {
-      position: relative; height: 100%;
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .band-bar {
-      width: 100%; height: 100%;
-      border-radius: 999px 999px 3px 3px;
-      transform-origin: bottom center;
-      will-change: transform;
-    }
-    .band-cap {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      height: 3.5px; border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
-      will-change: transform;
-    }
-    :root[data-theme="studio-paper"] .band-cap,
-    :root[data-theme="warm-editorial"] .band-cap,
-    :root[data-theme="dopamine-pop"] .band-cap {
-      background: var(--ink);
-      box-shadow: none;
-    }
-
-    /* Bass / Mid / Treble Live Telemetry Meters */
-    .meters {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: clamp(8px, 1.6vmin, 14px);
-    }
-    .meter {
-      padding: clamp(9px, 1.6vmin, 13px);
-      border-radius: 12px;
-      background: var(--stage-base);
-      border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .m-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 900;
-    }
-    .m-k { color: var(--ink-3); }
-    .m-v { color: var(--ink); }
-    .m-track {
-      height: 6px; border-radius: 999px; background: var(--track-bg); overflow: hidden;
-    }
-    .m-fill {
-      height: 100%; width: 100%; border-radius: 999px;
-      transform-origin: left center; will-change: transform;
-    }
-
-    .foot-note {
+    .reactor-stage {
       position: relative; z-index: 2;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 700; color: var(--ink-3);
-      text-align: center; letter-spacing: 0.06em;
+      width: min(86vw, 66vmin); height: min(86vw, 66vmin);
+      max-width: 390px; max-height: 390px;
+      display: flex; align-items: center; justify-content: center;
     }
+
+    #reactor-svg {
+      width: 100%; height: 100%; overflow: visible;
+    }
+
+    /* Core Disc Typography */
+    .core-bpm {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+      fill: #94a3b8;
+    }
+    .core-db {
+      font-family: var(--font-display);
+      font-size: 24px; font-weight: 900; letter-spacing: -0.03em;
+      fill: #ffffff;
+    }
+    .core-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em;
+      fill: #7dd3fc;
+    }
+
+    /* Ultra-clean Minimalist Hi-Fi Telemetry Strip */
+    .telemetry-strip {
+      position: relative; z-index: 3;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: clamp(8px, 1.8vmin, 16px);
+      padding: clamp(7px, 1.3vmin, 10px) clamp(14px, 2.4vmin, 22px);
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800;
+    }
+    .t-item { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+    .t-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+    .t-val { color: var(--ink); font-weight: 900; min-width: 3.1em; text-align: right; }
+    .t-sep { color: var(--border); opacity: 0.8; }
 
     @media (max-aspect-ratio: 1/1) {
-      .eq-arena { gap: 2.5px; padding: 12px 8px; }
-      .meters { grid-template-columns: 1fr; }
+      .reactor-stage { width: 84vw; height: 84vw; max-width: 310px; max-height: 310px; }
+      .t-sep { display: none; }
     }
   </style>
 </head>
 <body>
-  <div id="bass-halo"></div>
+  <div id="bass-aura"></div>
 
-  <div class="fft-card">
-    <div class="fft-top">
-      <div class="fft-title-grp">
-        <div id="pulse-orb"></div>
-        <h1 class="fft-title">FFT 真实音频频谱律动</h1>
-      </div>
-      <span class="fft-tag" id="fft-mode">24 BANDS · 120 BPM · 60 FPS</span>
-    </div>
-
-    <div class="eq-arena" id="eq-arena"></div>
-
-    <div class="meters">
-      <div class="meter">
-        <div class="m-head"><span class="m-k">BASS · 40–250Hz</span><span class="m-v" id="v-bass">00%</span></div>
-        <div class="m-track"><div class="m-fill" id="f-bass" style="background:linear-gradient(90deg,#38bdf8,#6366f1)"></div></div>
-      </div>
-      <div class="meter">
-        <div class="m-head"><span class="m-k">MID · 250–2.5kHz</span><span class="m-v" id="v-mid">00%</span></div>
-        <div class="m-track"><div class="m-fill" id="f-mid" style="background:linear-gradient(90deg,#818cf8,#c084fc)"></div></div>
-      </div>
-      <div class="meter">
-        <div class="m-head"><span class="m-k">TREBLE · 2.5–14kHz</span><span class="m-v" id="v-treble">00%</span></div>
-        <div class="m-track"><div class="m-fill" id="f-treble" style="background:linear-gradient(90deg,#ec4899,#f97316)"></div></div>
-      </div>
-    </div>
+  <div class="top-pill">
+    <span class="live-dot" id="live-dot"></span>
+    <span>RADIAL FFT REACTOR · 48 CHANNELS</span>
   </div>
 
-  <div class="foot-note">DRIVEN BY audio_synth.py --write-fft · VibeMotion.sampleFFT()</div>
+  <div class="reactor-stage">
+    <svg id="reactor-svg" viewBox="-210 -210 420 420">
+      <defs>
+        <linearGradient id="ring-grad" x1="-180" y1="-180" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="35%" stop-color="#818cf8"/>
+          <stop offset="70%" stop-color="#ec4899"/>
+          <stop offset="100%" stop-color="#f97316"/>
+        </linearGradient>
+        <radialGradient id="fluid-fill" cx="50%" cy="50%" r="55%">
+          <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.06"/>
+          <stop offset="72%" stop-color="#818cf8" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0.34"/>
+        </radialGradient>
+        <radialGradient id="core-disc-grad" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#262c42"/>
+          <stop offset="58%" stop-color="#131726"/>
+          <stop offset="100%" stop-color="#090c14"/>
+        </radialGradient>
+        <filter id="neon35" x="-35%" y="-35%" width="170%" height="170%">
+          <feGaussianBlur stdDeviation="4.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Polar Precision Reference Rings -->
+      <circle r="100" fill="none" stroke="var(--caliper)" stroke-opacity="0.24" stroke-width="1"/>
+      <circle r="142" fill="none" stroke="var(--caliper)" stroke-opacity="0.20" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle r="184" fill="none" stroke="var(--caliper)" stroke-opacity="0.16" stroke-width="1"/>
+
+      <!-- Kick-Driven Expanding Beat Shockwave Ring -->
+      <circle id="shock-ring" r="76" fill="none" stroke="url(#ring-grad)" stroke-width="2.2" opacity="0"/>
+
+      <!-- Organic 360° Liquid FFT Spectrum Ribbon -->
+      <path id="fluid-outer" fill="url(#fluid-fill)" stroke="url(#ring-grad)" stroke-width="2" stroke-opacity="0.72" filter="url(#neon35)"/>
+      <path id="fluid-inner" fill="none" stroke="#67e8f9" stroke-width="1.4" stroke-opacity="0.45"/>
+
+      <!-- 48 Symmetrical Radial Spectrum Needles + Floating Peak Sparks -->
+      <g id="rays-group"></g>
+      <g id="sparks-group"></g>
+
+      <!-- Center Tactile Acoustic Core Disc -->
+      <g id="core-group">
+        <circle r="72" fill="url(#core-disc-grad)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+        <circle r="66" fill="none" stroke="url(#ring-grad)" stroke-opacity="0.48" stroke-width="1.2"/>
+        <!-- Mini live center oscillograph waveform -->
+        <path id="mini-wave" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+        <text class="core-bpm" x="0" y="-28" text-anchor="middle">120 BPM</text>
+        <text class="core-db" id="core-db" x="0" y="2" text-anchor="middle">−4.2 dB</text>
+        <text class="core-sub" x="0" y="44" text-anchor="middle">FFT · 60FPS</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="telemetry-strip">
+    <span class="t-item"><i class="t-dot" style="background:#38bdf8"></i>BASS<span class="t-val" id="v-bass">00%</span></span>
+    <span class="t-sep">|</span>
+    <span class="t-item"><i class="t-dot" style="background:#818cf8"></i>MID<span class="t-val" id="v-mid">00%</span></span>
+    <span class="t-sep">|</span>
+    <span class="t-item"><i class="t-dot" style="background:#ec4899"></i>TREBLE<span class="t-val" id="v-treble">00%</span></span>
+  </div>
 
   <script>
     const { sampleFFT, synthBeatSpectrum, interpolateColors } = window.VibeMotion;
     const BANDS = 24;
-    const DUR = 3.6;
-    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const RAYS = 48; // 24 mirrored smoothly across left & right hemispheres
+    const DUR = 4.0; // Exact 8 beats (2 bars @ 120 BPM) for seamless rhythmic loop
+    const wrapTime = (t) => ((t % DUR) + DUR) % DUR;
+    const SVG_NS = "http://www.w3.org/2000/svg";
 
-    const arena = document.getElementById("eq-arena");
-    const bassHalo = document.getElementById("bass-halo");
-    const pulseOrb = document.getElementById("pulse-orb");
+    const raysGroup = document.getElementById("rays-group");
+    const sparksGroup = document.getElementById("sparks-group");
+    const fluidOuter = document.getElementById("fluid-outer");
+    const fluidInner = document.getElementById("fluid-inner");
+    const miniWave = document.getElementById("mini-wave");
+    const coreGroup = document.getElementById("core-group");
+    const coreDb = document.getElementById("core-db");
+    const shockRing = document.getElementById("shock-ring");
+    const bassAura = document.getElementById("bass-aura");
+    const liveDot = document.getElementById("live-dot");
     const vBass = document.getElementById("v-bass");
     const vMid = document.getElementById("v-mid");
     const vTreble = document.getElementById("v-treble");
-    const fBass = document.getElementById("f-bass");
-    const fMid = document.getElementById("f-mid");
-    const fTreble = document.getElementById("f-treble");
 
-    const cols = [];
-    for (let i = 0; i < BANDS; i++) {
-      const u = i / (BANDS - 1);
-      const colTop = interpolateColors(u, [0, 0.5, 1], ["#38bdf8", "#818cf8", "#ec4899"]);
-      const colBot = interpolateColors(u, [0, 0.5, 1], ["#0284c7", "#4f46e5", "#be185d"]);
-      const col = document.createElement("div");
-      col.className = "band-col";
-      col.innerHTML = `
-        <div class="band-bar" style="background:linear-gradient(180deg, ${colTop}, ${colBot})"></div>
-        <div class="band-cap"></div>
-      `;
-      arena.appendChild(col);
-      cols.push({
-        col,
-        bar: col.querySelector(".band-bar"),
-        cap: col.querySelector(".band-cap"),
-      });
+    // Pre-create 48 radial rays & peak-hold sparks with smooth cyclic OKLCH colors
+    const rayEls = [];
+    const sparkEls = [];
+    const rayDirs = [];
+    for (let i = 0; i < RAYS; i++) {
+      // Symmetrical mapping: top = sub-bass (0), bottom = sparkling treble (23), mirrored left/right
+      const halfIdx = i < BANDS ? i : (RAYS - 1 - i);
+      const uColor = halfIdx / (BANDS - 1);
+      const col = interpolateColors(uColor, [0, 0.38, 0.72, 1], ["#38bdf8", "#818cf8", "#ec4899", "#fb923c"]);
+      const theta = (i / RAYS) * Math.PI * 2 - Math.PI / 2;
+      const cos = Math.cos(theta), sin = Math.sin(theta);
+      rayDirs.push({ cos, sin, bandIdx: halfIdx });
+
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("stroke", col);
+      line.setAttribute("stroke-width", "3.4");
+      line.setAttribute("stroke-linecap", "round");
+      raysGroup.appendChild(line);
+      rayEls.push(line);
+
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("r", "2.4");
+      dot.setAttribute("fill", col);
+      sparksGroup.appendChild(dot);
+      sparkEls.push(dot);
     }
 
     function readSpectrum(t) {
@@ -214,31 +223,91 @@
       return synthBeatSpectrum(t, 120, BANDS);
     }
 
+    function buildSmoothClosedRing(pts) {
+      const n = pts.length;
+      let d = "";
+      for (let i = 0; i < n; i++) {
+        const cur = pts[i];
+        const nxt = pts[(i + 1) % n];
+        const mx = (cur[0] + nxt[0]) * 0.5;
+        const my = (cur[1] + nxt[1]) * 0.5;
+        if (i === 0) {
+          const prev = pts[n - 1];
+          d += `M ${((prev[0] + cur[0]) * 0.5).toFixed(1)} ${((prev[1] + cur[1]) * 0.5).toFixed(1)} `;
+        }
+        d += `Q ${cur[0].toFixed(1)} ${cur[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
     window.__renderTime = function (t) {
       const time = wrapTime(t);
       const spec = readSpectrum(time);
-      // Peak-hold lookback across prior 0.14s (100% deterministic — no stateful decay bugs!)
-      const prev1 = readSpectrum(Math.max(0, time - 0.05));
-      const prev2 = readSpectrum(Math.max(0, time - 0.11));
+      const prev1 = readSpectrum(wrapTime(time - 0.055));
+      const prev2 = readSpectrum(wrapTime(time - 0.115));
 
-      const colH = cols[0].col.clientHeight || 160;
-      for (let i = 0; i < BANDS; i++) {
-        const v = Math.max(0.06, spec.bands[i] || 0);
-        const peak = Math.max(v, (prev1.bands[i] || 0) * 0.94, (prev2.bands[i] || 0) * 0.86);
-        cols[i].bar.style.transform = `scaleY(${v.toFixed(4)})`;
-        const capY = -(peak * (colH - 6));
-        cols[i].cap.style.transform = `translate3d(0, ${capY.toFixed(1)}px, 0)`;
+      const baseR = 84;
+      const maxLen = 92;
+      const outerPts = [];
+      const innerPts = [];
+
+      for (let i = 0; i < RAYS; i++) {
+        const { cos, sin, bandIdx } = rayDirs[i];
+        const v = Math.max(0.05, spec.bands[bandIdx] || 0);
+        const peak = Math.max(v, (prev1.bands[bandIdx] || 0) * 0.94, (prev2.bands[bandIdx] || 0) * 0.85);
+
+        const r0 = baseR;
+        const r1 = baseR + 10 + v * maxLen;
+        const rPeak = baseR + 18 + peak * maxLen;
+
+        rayEls[i].setAttribute("x1", (cos * r0).toFixed(1));
+        rayEls[i].setAttribute("y1", (sin * r0).toFixed(1));
+        rayEls[i].setAttribute("x2", (cos * r1).toFixed(1));
+        rayEls[i].setAttribute("y2", (sin * r1).toFixed(1));
+        rayEls[i].setAttribute("stroke-opacity", (0.45 + v * 0.55).toFixed(3));
+
+        sparkEls[i].setAttribute("cx", (cos * rPeak).toFixed(1));
+        sparkEls[i].setAttribute("cy", (sin * rPeak).toFixed(1));
+        sparkEls[i].setAttribute("opacity", (0.35 + peak * 0.65).toFixed(3));
+
+        const rRibbon = baseR + 8 + v * (maxLen * 0.84);
+        const rRibbonIn = baseR + 2 + v * (maxLen * 0.36);
+        outerPts.push([cos * rRibbon, sin * rRibbon]);
+        innerPts.push([cos * rRibbonIn, sin * rRibbonIn]);
       }
 
-      // Bass energy drives ambient halo & status orb thump
-      const haloScale = 0.82 + spec.bass * 0.42;
-      bassHalo.style.transform = `translate(-50%, -50%) scale(${haloScale.toFixed(3)})`;
-      bassHalo.style.opacity = (0.35 + spec.bass * 0.55).toFixed(3);
-      pulseOrb.style.transform = `scale(${(0.88 + spec.bass * 0.46).toFixed(3)})`;
+      fluidOuter.setAttribute("d", buildSmoothClosedRing(outerPts));
+      fluidInner.setAttribute("d", buildSmoothClosedRing(innerPts));
 
-      fBass.style.transform = `scaleX(${Math.max(0.04, spec.bass).toFixed(3)})`;
-      fMid.style.transform = `scaleX(${Math.max(0.04, spec.mid).toFixed(3)})`;
-      fTreble.style.transform = `scaleX(${Math.max(0.04, spec.treble).toFixed(3)})`;
+      // Center core physical bass thump + concentric beat shockwave ring (120 BPM = 0.5s beat)
+      const coreScale = 1 + spec.bass * 0.095;
+      coreGroup.setAttribute("transform", `scale(${coreScale.toFixed(4)})`);
+
+      const beatPhase = ((time % 0.5) + 0.5) % 0.5 / 0.5;
+      const shockR = 72 + beatPhase * 124;
+      const shockOp = Math.pow(1 - beatPhase, 1.8) * (0.28 + spec.bass * 0.52);
+      shockRing.setAttribute("r", shockR.toFixed(1));
+      shockRing.setAttribute("opacity", shockOp.toFixed(3));
+
+      // Mini oscillograph ribbon inside core disc
+      let wd = "";
+      for (let k = 0; k <= 24; k++) {
+        const u = k / 24;
+        const x = -46 + u * 92;
+        const env = Math.sin(u * Math.PI);
+        const bVal = spec.bands[Math.min(BANDS - 1, k)] || 0;
+        const y = 22 + Math.sin(u * Math.PI * 5 + (time / DUR) * Math.PI * 2 * 8) * (3 + bVal * 7.5) * env;
+        wd += `${k === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)} `;
+      }
+      miniWave.setAttribute("d", wd);
+
+      // Ambient halo & dB telemetry
+      const db = (-22 + spec.energy * 19.5).toFixed(1);
+      coreDb.textContent = `${db} dB`;
+      bassAura.style.transform = `translate(-50%, -50%) scale(${(0.84 + spec.bass * 0.36).toFixed(3)})`;
+      bassAura.style.opacity = (0.35 + spec.bass * 0.55).toFixed(3);
+      liveDot.style.transform = `scale(${(0.85 + spec.bass * 0.55).toFixed(3)})`;
+
       vBass.textContent = `${String(Math.round(spec.bass * 100)).padStart(2, "0")}%`;
       vMid.textContent = `${String(Math.round(spec.mid * 100)).padStart(2, "0")}%`;
       vTreble.textContent = `${String(Math.round(spec.treble * 100)).padStart(2, "0")}%`;

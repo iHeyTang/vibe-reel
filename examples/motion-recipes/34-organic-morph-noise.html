@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 34: Organic Simplex Noise Field + Perceptual OKLCH SVG Shape Morph + Handheld Drift (0.0 - 4.0s) -->
+<!-- Recipe 34: Organic Simplex Noise Field + Perceptual OKLCH SVG Shape Morph + Handheld Drift (Seamless 4.0s Loop) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -94,10 +94,10 @@
             <stop id="g-stop-b" offset="100%" stop-color="#6366f1"/>
           </linearGradient>
         </defs>
-        <!-- Outer subtle organic ring -->
+        <!-- Outer subtle organic counter-rotating ring -->
         <path id="morph-halo" fill="none" stroke="url(#m-grad)" stroke-width="2" opacity="0.45"/>
         <!-- Main morphing SVG sculpture -->
-        <path id="morph-shape" fill="url(#m-grad)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+        <path id="morph-shape" fill="url(#m-grad)" stroke="rgba(255,255,255,0.48)" stroke-width="2.5"/>
         <!-- Center geometric core -->
         <circle cx="0" cy="0" r="18" fill="rgba(255,255,255,0.24)"/>
         <circle cx="0" cy="0" r="7" fill="#ffffff"/>
@@ -107,7 +107,7 @@
     <div class="hud-stack">
       <div class="morph-pill">
         <span id="color-dot"></span>
-        <span id="shape-read">CIRCLE → STAR</span>
+        <span id="shape-read">CIRCLE</span>
         <span>·</span>
         <span id="hex-read">OKLCH #38BDF8</span>
       </div>
@@ -116,7 +116,7 @@
     </div>
   </div>
 
-  <!-- Offscreen template SVG shapes resampled into 72 equal-arc-length points -->
+  <!-- All 4 shapes start strictly at 12 o'clock (0, -R) going clockwise for zero-twist morphing -->
   <svg width="0" height="0" style="position:absolute">
     <path id="tpl-circle"   d="M 0 -92 A 92 92 0 1 1 0 92 A 92 92 0 1 1 0 -92 Z"/>
     <path id="tpl-star"     d="M 0 -106 L 30 -30 L 106 0 L 30 30 L 0 106 L -30 30 L -106 0 L -30 -30 Z"/>
@@ -131,13 +131,13 @@
     } = window.VibeMotion;
 
     const DUR = 4.0;
-    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const wrapTime = (t) => ((t % DUR) + DUR) % DUR;
 
     const SHAPES = [
-      { name: "CIRCLE",   pts: samplePathPoints(document.getElementById("tpl-circle"), 72),   cA: "#38bdf8", cB: "#6366f1" },
-      { name: "STAR",     pts: samplePathPoints(document.getElementById("tpl-star"), 72),     cA: "#fb7185", cB: "#f97316" },
-      { name: "SQUIRCLE", pts: samplePathPoints(document.getElementById("tpl-squircle"), 72), cA: "#34d399", cB: "#0ea5e9" },
-      { name: "HEXAGON",  pts: samplePathPoints(document.getElementById("tpl-hex"), 72),      cA: "#c084fc", cB: "#ec4899" },
+      { name: "CIRCLE",   pts: samplePathPoints(document.getElementById("tpl-circle"), 96),   cA: "#38bdf8", cB: "#6366f1" },
+      { name: "STAR",     pts: samplePathPoints(document.getElementById("tpl-star"), 96),     cA: "#fb7185", cB: "#f97316" },
+      { name: "SQUIRCLE", pts: samplePathPoints(document.getElementById("tpl-squircle"), 96), cA: "#34d399", cB: "#0ea5e9" },
+      { name: "HEXAGON",  pts: samplePathPoints(document.getElementById("tpl-hex"), 96),      cA: "#c084fc", cB: "#ec4899" },
     ];
 
     const camStage = document.getElementById("cam-stage");
@@ -166,20 +166,21 @@
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
-      const seg = Math.floor(time) % SHAPES.length; // 1.0s per shape transition
-      const local = time - seg;
-      // Hold 0.00..0.32s, morph cleanly 0.32..0.94s
-      const u = Easing.easeInOutQuart(clamp01((local - 0.32) / 0.62));
+      const seg = Math.floor(time) % SHAPES.length; // 1.0s per morph cycle
+      const local = time - Math.floor(time);
+      // Hold 0.00..0.28s, silky morph 0.28..0.92s, hold 0.92..1.00s
+      const u = Easing.easeInOutQuart(clamp01((local - 0.28) / 0.64));
       const cur = SHAPES[seg];
       const nxt = SHAPES[(seg + 1) % SHAPES.length];
 
-      // 1. True arc-length SVG shape morphing + gentle organic rotation
+      // 1. Strictly C1-continuous, 360-degree closed-loop rotation:
+      // At every integer second boundary (t = 1, 2, 3, 4), (seg + u) * 90 is exact and never snaps!
+      const totalSpin = (seg + u) * 90; // 0 -> 90 -> 180 -> 270 -> 360 (= 0 mod 360)
       const d = morphPointsToPath(cur.pts, nxt.pts, u, true);
-      const rot = (time / DUR) * 360 * 0.25 + u * 22;
       morphShape.setAttribute("d", d);
-      morphShape.setAttribute("transform", `rotate(${rot.toFixed(2)})`);
+      morphShape.setAttribute("transform", `rotate(${totalSpin.toFixed(2)})`);
       morphHalo.setAttribute("d", d);
-      morphHalo.setAttribute("transform", `rotate(${(-rot * 0.6).toFixed(2)}) scale(1.16)`);
+      morphHalo.setAttribute("transform", `rotate(${(-totalSpin).toFixed(2)}) scale(1.16)`);
 
       // 2. Perceptually uniform OKLCH color ramp (zero muddy gray midtones!)
       const hexA = interpolateOKLCH(u, cur.cA, nxt.cA);
@@ -188,7 +189,10 @@
       stopB.setAttribute("stop-color", hexB);
       glow.style.background = `radial-gradient(circle, ${hexA} 0%, ${hexB} 45%, transparent 72%)`;
       colorDot.style.background = hexA;
-      shapeRead.textContent = u < 0.05 ? `${cur.name}` : `${cur.name} → ${nxt.name}`;
+
+      if (u < 0.06) shapeRead.textContent = cur.name;
+      else if (u > 0.94) shapeRead.textContent = nxt.name;
+      else shapeRead.textContent = `${cur.name} → ${nxt.name}`;
       hexRead.textContent = `OKLCH ${hexA.toUpperCase()}`;
 
       // 3. Deterministic closed-loop organic Simplex noise particles
@@ -204,7 +208,7 @@
         el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
       });
 
-      // 4. Subtle documentary handheld camera breathing
+      // 4. Seamless closed-loop handheld camera breathing
       const cam = handheldCamera(time, { loopDur: DUR, ampX: 7, ampY: 5, ampRot: 0.55 });
       camStage.style.transform = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) rotate(${cam.rot.toFixed(3)}deg)`;
     };

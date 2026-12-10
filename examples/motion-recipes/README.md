@@ -42,7 +42,7 @@
 | ![32-spring-physics-lab](./previews/32-spring-physics-lab.gif) | [32-spring-physics-lab.html](./32-spring-physics-lab.html)<br/>物理弹簧手感实验室 | 交互体验 · `3.6s` | `VibeMotion.spring()` 二阶谐振解析解、临界阻尼零过冲与 `measureSpring()` | [▶ 演示](https://iheytang.github.io/vibe-reel/#32-spring-physics-lab) |
 | ![33-svg-path-flight](./previews/33-svg-path-flight.gif) | [33-svg-path-flight.html](./33-svg-path-flight.html)<br/>SVG 曲线切线流光飞行 | 镜头叙事 · `3.6s` | `evolvePath()` 轨迹描边/彗尾 + `followPath()` 贝塞尔切线自动转向飞行 | [▶ 演示](https://iheytang.github.io/vibe-reel/#33-svg-path-flight) |
 | ![34-organic-morph-noise](./previews/34-organic-morph-noise.gif) | [34-organic-morph-noise.html](./34-organic-morph-noise.html)<br/>有机噪点与矢量形态变形 | 矩阵演示 · `4.0s` | 等弧长 SVG 形态变形 + OKLCH 色彩插值 + `noise2D()` 粒子与手持微呼吸运镜 | [▶ 演示](https://iheytang.github.io/vibe-reel/#34-organic-morph-noise) |
-| ![35-audio-fft-reactive](./previews/35-audio-fft-reactive.gif) | [35-audio-fft-reactive.html](./35-audio-fft-reactive.html)<br/>真实 FFT 频谱声浪律动 | 数据与代码 · `3.6s` | 消费 `audio_synth.py --write-fft` 60fps 频谱 JSON、确定性峰值帽与低频光环 | [▶ 演示](https://iheytang.github.io/vibe-reel/#35-audio-fft-reactive) |
+| ![35-audio-fft-reactive](./previews/35-audio-fft-reactive.gif) | [35-audio-fft-reactive.html](./35-audio-fft-reactive.html)<br/>环形 FFT 声场律动球 | 数据与代码 · `4.0s` | 48 束环形对称放射声场、360° 流体频谱波形环、确定性峰值星点与低频脉冲核 | [▶ 演示](https://iheytang.github.io/vibe-reel/#35-audio-fft-reactive) |
 
 ## 如何沉淀新动效配方（自动接入演示馆）
 

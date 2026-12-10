@@ -414,13 +414,13 @@
       "id": "35-audio-fft-reactive",
       "file": "35-audio-fft-reactive.html",
       "preview": "previews/35-audio-fft-reactive.gif",
-      "title": "真实 FFT 频谱声浪律动",
-      "enTitle": "Audio-Reactive FFT Spectrum",
+      "title": "环形 FFT 声场律动球",
+      "enTitle": "Radial Acoustic FFT Reactor",
       "category": "数据与代码",
-      "duration": 3.6,
+      "duration": 4.0,
       "bpm": 120,
-      "bestFor": "音频可视化、播客/音乐产品与节拍高潮幕：直接消费 audio_synth.py --write-fft 60fps 频谱 JSON，驱动 24 段声柱、峰值帽与低频光环",
-      "techniques": ["60fps FFT JSON", "Lookback Peak Caps", "OKLCH EQ Ramp", "Bass Halo Pulse"]
+      "bestFor": "音频可视化、播客/音乐产品与节拍高潮幕：直接消费 audio_synth.py --write-fft 60fps 频谱 JSON，驱动 48 束环形放射声场、流体波形环与低频脉冲核",
+      "techniques": ["360° Radial FFT", "Fluid Spectrum Ribbon", "Lookback Peak Sparks", "Bass Core Shockwave"]
     }
   ]
 }
