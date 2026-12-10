@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- Recipe 22: Full-Screen Staggered Louver / Venetian Blinds Wipe Transition (7 Precision Strips, 0.0 - 3.2s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 22 · Staggered Louver Wipe</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      background: var(--bg-base);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .scene {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: clamp(20px, 5vmin, 56px);
+      gap: clamp(12px, 2.4vmin, 22px);
+    }
+
+    /* Scene A base layer */
+    .scene-a {
+      background: var(--bg-canvas);
+      color: var(--ink);
+      z-index: 1;
+    }
+    .a-pill {
+      padding: 5px 13px; border-radius: 999px;
+      background: var(--surface-glass); border: var(--border-w) solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; letter-spacing: 0.14em;
+      color: var(--ink-2);
+    }
+    .scene-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 5.6vmin, 56px); font-weight: 900; letter-spacing: -0.03em;
+      text-align: center; line-height: 1.1;
+    }
+    .scene-sub {
+      font-size: clamp(12px, 1.8vmin, 16px); text-align: center;
+      max-width: 500px; line-height: 1.5; opacity: 0.78;
+    }
+    .a-art {
+      display: flex; gap: clamp(10px, 2vmin, 18px); margin-top: 6px;
+    }
+    .a-swatch {
+      width: clamp(44px, 7.5vmin, 72px); height: clamp(44px, 7.5vmin, 72px);
+      border-radius: clamp(12px, 2vmin, 18px);
+      background: var(--surface); border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Scene B Louver Strips Layer */
+    #louver-host {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    }
+    .louver-strip {
+      position: absolute; inset: 0;
+      will-change: clip-path;
+    }
+
+    .scene-b-content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: clamp(20px, 5vmin, 56px);
+      gap: clamp(12px, 2.4vmin, 22px);
+      background:
+        radial-gradient(circle at 24% 26%, rgba(250, 204, 21, 0.20), transparent 48%),
+        radial-gradient(circle at 76% 74%, rgba(52, 211, 153, 0.22), transparent 50%),
+        linear-gradient(146deg, #0d1c19 0%, #112b26 52%, #081210 100%);
+      color: #f8fafc;
+    }
+    :root[data-theme="obsidian-tech"] .scene-b-content {
+      background:
+        radial-gradient(circle at 26% 24%, rgba(245, 158, 11, 0.22), transparent 50%),
+        linear-gradient(148deg, #fffbeb 0%, #fef3c7 52%, #fde68a 100%);
+      color: #1c1917;
+    }
+    .b-pill {
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.18); border: 1px solid rgba(52, 211, 153, 0.48);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 900; letter-spacing: 0.14em;
+      color: #6ee7b7;
+    }
+    :root[data-theme="obsidian-tech"] .b-pill {
+      background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.45); color: #92400e;
+    }
+
+    /* Leading gleam bars at bottom/top edge of moving louvers */
+    #gleam-host {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    }
+    .gleam-bar {
+      position: absolute; height: 2.5px;
+      background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.95), transparent);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+      will-change: transform, opacity;
+    }
+
+    .hud {
+      position: absolute; top: clamp(12px, 2.2vmin, 22px); left: 50%; z-index: 10;
+      transform: translateX(-50%);
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.80); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 11.5px); font-weight: 800; letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" id="hud">LOUVER WIPE · 7 STRIPS</div>
+
+  <section class="scene scene-a">
+    <span class="a-pill">EDITION 01 · PAPER GRID</span>
+    <h1 class="scene-h1">节拍百叶窗划屏</h1>
+    <p class="scene-sub">7 条等宽条带错峰阶梯掀起，用建筑感几何节奏干净切换视觉章节。</p>
+    <div class="a-art">
+      <div class="a-swatch"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="20" height="20" rx="5" stroke="var(--accent-1)" stroke-width="2.5"/></svg></div>
+      <div class="a-swatch"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="var(--accent-2)" stroke-width="2.5"/></svg></div>
+      <div class="a-swatch"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><polygon points="14,3 25,23 3,23" stroke="var(--accent-3)" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+    </div>
+  </section>
+
+  <!-- Template for Scene B cloned cleanly into 7 vertical louvers -->
+  <template id="scene-b-tpl">
+    <div class="scene-b-content">
+      <span class="b-pill">EDITION 02 · EMERALD DEPTH</span>
+      <h2 class="scene-h1">错峰掀幕 · 秩序换景</h2>
+      <p class="scene-sub">零接缝微重叠裁剪与边缘流光条同步扫过，横屏竖屏均保持丝滑 60fps。</p>
+      <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+        <circle cx="42" cy="42" r="34" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
+        <circle cx="42" cy="42" r="22" stroke="#34d399" stroke-width="2.5"/>
+        <polygon points="42,18 58,42 42,66 26,42" fill="#34d399" fill-opacity="0.24" stroke="#34d399" stroke-width="2"/>
+        <circle cx="42" cy="42" r="5" fill="#fbbf24"/>
+      </svg>
+    </div>
+  </template>
+
+  <div id="louver-host"></div>
+  <div id="gleam-host"></div>
+
+  <script>
+    const STRIPS = 7;
+    const DUR = 3.2;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeInOutQuart = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+    };
+
+    const host = document.getElementById("louver-host");
+    const gleamHost = document.getElementById("gleam-host");
+    const tpl = document.getElementById("scene-b-tpl");
+    const hud = document.getElementById("hud");
+
+    const stripEls = [];
+    const gleamEls = [];
+    for (let i = 0; i < STRIPS; i++) {
+      const s = document.createElement("div");
+      s.className = "louver-strip";
+      s.appendChild(tpl.content.cloneNode(true));
+      host.appendChild(s);
+      stripEls.push(s);
+
+      const g = document.createElement("div");
+      g.className = "gleam-bar";
+      gleamHost.appendChild(g);
+      gleamEls.push(g);
+    }
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const colW = 100 / STRIPS;
+      const overlap = 0.25; // prevents subpixel vertical seam hairlines
+      const vh = window.innerHeight || 540;
+
+      let avgOpen = 0;
+      let phase = "SCENE 01 · READY";
+
+      for (let i = 0; i < STRIPS; i++) {
+        // Staggered enter (0.50 -> 1.48s) and faster reverse exit (2.30 -> 3.06s)
+        const inDelay = 0.50 + i * 0.065;
+        const inU = easeInOutQuart((time - inDelay) / 0.54);
+
+        const outDelay = 2.30 + (STRIPS - 1 - i) * 0.05;
+        const outU = time >= 2.30 ? easeInOutQuart((time - outDelay) / 0.44) : 0;
+
+        const open = clamp01(inU - outU);
+        avgOpen += open / STRIPS;
+
+        const leftPct = Math.max(0, i * colW - (i > 0 ? overlap : 0));
+        const rightPct = Math.max(0, 100 - (i + 1) * colW - (i < STRIPS - 1 ? overlap : 0));
+        const topCut = (1 - open) * 100;
+
+        stripEls[i].style.clipPath = `inset(${topCut.toFixed(2)}% ${rightPct.toFixed(2)}% 0% ${leftPct.toFixed(2)}%)`;
+
+        // Frontier gleam indicator during active sweep
+        const moving = open > 0.02 && open < 0.98 ? Math.sin(open * Math.PI) : 0;
+        gleamEls[i].style.left = `${(i * colW).toFixed(2)}%`;
+        gleamEls[i].style.width = `${colW.toFixed(2)}%`;
+        gleamEls[i].style.transform = `translate3d(0, ${(topCut / 100 * vh).toFixed(1)}px, 0)`;
+        gleamEls[i].style.opacity = moving.toFixed(3);
+      }
+
+      if (avgOpen < 0.02) phase = "EDITION 01 · SCENE A";
+      else if (avgOpen > 0.98) phase = "EDITION 02 · SCENE B";
+      else phase = `LOUVER CASCADE · ${Math.round(avgOpen * 100)}%`;
+
+      hud.textContent = phase;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

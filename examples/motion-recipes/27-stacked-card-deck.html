@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- Recipe 27: 3D Stacked Card Deck / Coverflow Continuous Shuffle (4 Cards Seamless Loop, 0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 27 · 3D Stacked Card Deck Shuffle</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(16px, 4vmin, 48px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(18px, 3.6vmin, 32px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .deck-head {
+      display: flex; align-items: center; gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; letter-spacing: 0.12em;
+      color: var(--ink-2);
+      padding: 5px 13px; border-radius: 999px;
+      background: var(--surface-glass); border: var(--border-w) solid var(--border);
+    }
+
+    .deck-stage {
+      position: relative;
+      width: clamp(230px, 44vmin, 380px);
+      height: clamp(190px, 38vmin, 270px);
+      margin-top: clamp(20px, 3.6vmin, 34px);
+      perspective: 1100px;
+    }
+
+    .deck-card {
+      position: absolute; inset: 0;
+      border-radius: clamp(18px, 3vmin, 26px);
+      padding: clamp(18px, 3.2vmin, 28px);
+      color: #ffffff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.24);
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    .dc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 900; letter-spacing: 0.1em;
+      opacity: 0.9;
+    }
+    .dc-badge {
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    .dc-body { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+    .dc-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3.8vmin, 32px); font-weight: 900; letter-spacing: -0.025em;
+    }
+    .dc-sub {
+      font-size: clamp(11px, 1.65vmin, 14px); opacity: 0.86; line-height: 1.45;
+    }
+
+    .dc-orb {
+      position: absolute; right: -24px; top: -24px;
+      width: clamp(96px, 18vmin, 150px); height: clamp(96px, 18vmin, 150px);
+      border-radius: 999px; opacity: 0.30; pointer-events: none;
+      background: radial-gradient(circle, #ffffff 0%, transparent 72%);
+    }
+
+    .dock {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dock i {
+      display: block; height: 7px; border-radius: 999px;
+      background: var(--step-off); transition: none;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .deck-stage {
+        width: clamp(188px, 64vw, 260px);
+        height: clamp(220px, 38vh, 300px);
+        margin-top: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-head" id="deck-hud">CARD STACK · 01 / 04</div>
+  <div class="deck-stage" id="deck-stage"></div>
+  <div class="dock" id="dock"><i></i><i></i><i></i><i></i></div>
+
+  <script>
+    const CARDS = [
+      {
+        num: "01", tag: "ENGINE", title: "确定性 60fps 锁帧",
+        sub: "虚拟时间轴逐帧采样，零掉帧渲染广播级视频。",
+        bg: "linear-gradient(140deg, #0ea5e9 0%, #4f46e5 100%)",
+      },
+      {
+        num: "02", tag: "AUDIO", title: "节拍驱动侧链混音",
+        sub: "人声旁白自动压低 BGM，重拍与画面精准同步。",
+        bg: "linear-gradient(140deg, #f97316 0%, #e11d48 100%)",
+      },
+      {
+        num: "03", tag: "TOKENS", title: "四套美术皮肤一键换",
+        sub: "运动数学与视觉变量解耦，同一骨架复用多风格。",
+        bg: "linear-gradient(140deg, #10b981 0%, #0d9488 100%)",
+      },
+      {
+        num: "04", tag: "LAYOUT", title: "横竖屏自适应构图",
+        sub: "16:9 B站横版与 9:16 竖屏短视频一套代码双出。",
+        bg: "linear-gradient(140deg, #8b5cf6 0%, #ec4899 100%)",
+      },
+    ];
+
+    const N = CARDS.length;
+    const STEP = 0.90; // 4 steps x 0.90s = 3.60s exact loop
+    const DUR = N * STEP;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const stage = document.getElementById("deck-stage");
+    const hud = document.getElementById("deck-hud");
+    const dots = Array.from(document.querySelectorAll("#dock i"));
+
+    const cardEls = CARDS.map((c) => {
+      const el = document.createElement("div");
+      el.className = "deck-card";
+      el.style.background = c.bg;
+      el.innerHTML = `
+        <div class="dc-orb"></div>
+        <div class="dc-top"><span>CARD ${c.num}</span><span class="dc-badge">${c.tag}</span></div>
+        <div class="dc-body">
+          <div class="dc-title">${c.title}</div>
+          <div class="dc-sub">${c.sub}</div>
+        </div>
+      `;
+      stage.appendChild(el);
+      return el;
+    });
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const stepIdx = Math.floor(time / STEP) % N;
+      const localT = time - stepIdx * STEP;
+
+      // Hold 0.00..0.32s, shuffle 0.32..0.86s
+      const shufU = easeInOutCubic((localT - 0.32) / 0.54);
+      const stackY = isPortrait ? 12 : 16;
+      const arcX = isPortrait ? 52 : 70;
+      const arcY = isPortrait ? -16 : -24;
+
+      for (let i = 0; i < N; i++) {
+        // Logical slot depth: 0 = front, 1 = second, 2 = third, 3 = back
+        const slot = (i - stepIdx + N) % N;
+        const el = cardEls[i];
+
+        if (slot === 0) {
+          // Front card arcs right-up then tucks cleanly to back (slot 3)
+          if (shufU < 0.5) {
+            const p = shufU * 2; // 0 -> 1 fly out
+            const x = lerp(0, arcX, p);
+            const y = lerp(0, arcY, p);
+            const rot = lerp(0, 10, p);
+            const sc = lerp(1, 0.93, p);
+            el.style.zIndex = "10";
+            el.style.opacity = "1";
+            el.style.filter = "brightness(1)";
+            el.style.transform = `translate3d(${x.toFixed(1)}%, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+          } else {
+            const p = (shufU - 0.5) * 2; // 0 -> 1 tuck behind deck
+            const x = lerp(arcX, 0, p);
+            const y = lerp(arcY, -3 * stackY, p);
+            const rot = lerp(10, 0, p);
+            const sc = lerp(0.93, 1 - 3 * 0.065, p);
+            el.style.zIndex = "1";
+            el.style.opacity = "1";
+            el.style.filter = `brightness(${lerp(0.96, 0.78, p).toFixed(3)})`;
+            el.style.transform = `translate3d(${x.toFixed(1)}%, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+          }
+        } else {
+          // Remaining cards smoothly glide forward 1 slot: solid opacity + brightness depth cue (no text bleed-through)
+          const curSlot = lerp(slot, slot - 1, shufU);
+          const y = -curSlot * stackY;
+          const sc = 1 - curSlot * 0.065;
+          const br = 1 - curSlot * 0.075;
+          el.style.zIndex = String(10 - slot);
+          el.style.opacity = "1";
+          el.style.filter = `brightness(${br.toFixed(3)})`;
+          el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+        }
+      }
+
+      const activeDisplay = (stepIdx + (shufU > 0.5 ? 1 : 0)) % N;
+      hud.textContent = `CARD STACK · 0${activeDisplay + 1} / 0${N}`;
+      dots.forEach((d, idx) => {
+        const isAct = idx === activeDisplay;
+        d.style.width = isAct ? "26px" : "8px";
+        d.style.background = isAct ? "var(--ink)" : "var(--step-off)";
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

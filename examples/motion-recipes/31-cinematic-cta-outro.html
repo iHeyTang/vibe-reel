@@ -1,0 +1,232 @@
+<!doctype html>
+<!-- Recipe 31: Cinematic Commercial End-Card & Glowing CTA Command Lockup (0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 31 · Cinematic CTA End-Card</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      padding: clamp(20px, 5vmin, 56px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(14px, 2.8vmin, 26px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    #aura {
+      position: absolute; left: 50%; top: 44%;
+      width: clamp(260px, 56vmin, 540px); height: clamp(260px, 56vmin, 540px);
+      border-radius: 999px;
+      background: var(--aura-grad);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    #logo-mark {
+      position: relative; z-index: 2;
+      width: clamp(68px, 12.5vmin, 108px); height: clamp(68px, 12.5vmin, 108px);
+      border-radius: clamp(18px, 3vmin, 26px);
+      background: var(--hero-bg);
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
+      display: flex; align-items: center; justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    .lockup {
+      position: relative; z-index: 2;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .mask { overflow: hidden; padding: 2px 6px; }
+    #brand-name {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6.2vmin, 60px); font-weight: 900; letter-spacing: -0.035em;
+      background: var(--title-grad);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      line-height: 1.08;
+      will-change: transform, opacity;
+    }
+    #tagline {
+      font-size: clamp(12.5px, 2vmin, 18px); font-weight: 600;
+      color: var(--ink-2); letter-spacing: 0.02em;
+      will-change: transform, opacity;
+    }
+
+    /* Glowing CTA Command Pill */
+    #cta-pill {
+      position: relative; z-index: 2; overflow: hidden;
+      display: inline-flex; align-items: center; gap: clamp(10px, 1.8vmin, 14px);
+      padding: clamp(11px, 2vmin, 15px) clamp(18px, 3.2vmin, 28px);
+      border-radius: 999px;
+      background: var(--pill-bg); color: var(--pill-ink);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(11.5px, 1.85vmin, 16px); font-weight: 800;
+      will-change: transform, opacity;
+    }
+    .cta-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.9);
+      flex-shrink: 0;
+    }
+    .cta-badge {
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+      font-size: 0.78em; letter-spacing: 0.06em;
+    }
+    :root[data-theme="obsidian-tech"] .cta-badge {
+      background: rgba(7, 16, 25, 0.22); color: #071019;
+    }
+    :root[data-theme="dopamine-pop"] .cta-badge {
+      background: #ff2e7a; color: #ffffff;
+    }
+
+    #cta-sheen {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 46%;
+      background: linear-gradient(108deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    #meta-row {
+      position: relative; z-index: 2;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.6vmin, 14px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; color: var(--ink-3);
+      letter-spacing: 0.08em;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body>
+  <div id="aura"></div>
+
+  <div id="logo-mark">
+    <svg width="54%" height="54%" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="22" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+      <polygon points="26,20 46,32 26,44" fill="url(#g31)"/>
+      <defs>
+        <linearGradient id="g31" x1="24" y1="20" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="lockup">
+    <div class="mask"><h1 id="brand-name">vibe-reel</h1></div>
+    <div class="mask"><p id="tagline">代码即视频 · 每一帧精准可控</p></div>
+  </div>
+
+  <div id="cta-pill">
+    <span class="cta-dot"></span>
+    <span>github.com/iHeyTang/vibe-reel</span>
+    <span class="cta-badge" id="cta-badge">OPEN SOURCE</span>
+    <div id="cta-sheen"></div>
+  </div>
+
+  <div id="meta-row">
+    <span>16:9 MASTER</span>
+    <span>·</span>
+    <span>9:16 VERTICAL</span>
+    <span>·</span>
+    <span>60 FPS BT.709</span>
+  </div>
+
+  <script>
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeOutQuint = (u) => 1 - Math.pow(1 - clamp01(u), 5);
+    const easeOutBack = (u) => {
+      const x = clamp01(u), c1 = 1.45, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    const aura = document.getElementById("aura");
+    const logo = document.getElementById("logo-mark");
+    const brand = document.getElementById("brand-name");
+    const tagline = document.getElementById("tagline");
+    const ctaPill = document.getElementById("cta-pill");
+    const ctaSheen = document.getElementById("cta-sheen");
+    const ctaBadge = document.getElementById("cta-badge");
+    const metaRow = document.getElementById("meta-row");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+
+      // 1. Aura bloom & subtle breathing
+      const auraIn = easeOutCubic(time / 0.70);
+      const breathe = 1 + 0.04 * Math.sin(time * Math.PI * 1.1);
+      aura.style.opacity = auraIn.toFixed(3);
+      aura.style.transform = `translate(-50%, -50%) scale(${(lerp(0.6, 1, auraIn) * breathe).toFixed(4)})`;
+
+      // 2. Emblem spring pop (0.06 -> 0.56s)
+      const logoU = easeOutBack((time - 0.06) / 0.50);
+      const logoOp = clamp01((time - 0.04) / 0.22);
+      logo.style.opacity = logoOp.toFixed(3);
+      logo.style.transform = `scale(${lerp(0.55, 1, logoU).toFixed(4)}) translate3d(0, ${lerp(16, 0, clamp01(logoU)).toFixed(1)}px, 0)`;
+
+      // 3. Brand & Tagline clean mask slice (0.34 -> 0.92s)
+      const bU = easeOutQuint((time - 0.34) / 0.50);
+      const tU = easeOutQuint((time - 0.48) / 0.48);
+      brand.style.transform = `translate3d(0, ${lerp(115, 0, bU).toFixed(1)}%, 0)`;
+      brand.style.opacity = clamp01(bU * 1.4).toFixed(3);
+      tagline.style.transform = `translate3d(0, ${lerp(115, 0, tU).toFixed(1)}%, 0)`;
+      tagline.style.opacity = clamp01(tU * 1.4).toFixed(3);
+
+      // 4. CTA Pill spring enter (0.78 -> 1.30s) + Dual Specular Sheen Sweep
+      const cU = easeOutBack((time - 0.78) / 0.50);
+      const cOp = clamp01((time - 0.76) / 0.24);
+      const pulse = time >= 2.20 && time <= 2.55 ? 1 + 0.03 * Math.sin(((time - 2.20) / 0.35) * Math.PI) : 1;
+      ctaPill.style.opacity = cOp.toFixed(3);
+      ctaPill.style.transform = `translate3d(0, ${lerp(18, 0, clamp01(cU)).toFixed(1)}px, 0) scale(${(lerp(0.88, 1, cU) * pulse).toFixed(4)})`;
+
+      let sheenX = -140, sheenOp = 0;
+      if (time >= 1.45 && time <= 2.15) {
+        const su = (time - 1.45) / 0.70;
+        sheenX = lerp(-120, 320, su);
+        sheenOp = Math.sin(su * Math.PI);
+      } else if (time >= 2.50 && time <= 3.15) {
+        const su = (time - 2.50) / 0.65;
+        sheenX = lerp(-120, 320, su);
+        sheenOp = Math.sin(su * Math.PI) * 0.8;
+      }
+      ctaSheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, 0, 0)`;
+      ctaSheen.style.opacity = sheenOp.toFixed(3);
+      ctaBadge.textContent = time >= 2.30 ? "TRY NOW →" : "OPEN SOURCE";
+
+      // 5. Meta footer fade
+      const mU = easeOutCubic((time - 1.05) / 0.42);
+      metaRow.style.opacity = mU.toFixed(3);
+      metaRow.style.transform = `translate3d(0, ${lerp(10, 0, mU).toFixed(1)}px, 0)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 > **在线交互演示馆（GitHub Pages）**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)
 > 支持直接在线播放、时间轴逐帧拖拽、`0.5× / 1× / 1.5×` 倍速、**`16:9 横屏 ↔ 9:16 竖屏`** 一键切换，以及 **4 套美术皮肤（浅纸工坊 / 暗黑极客 / 暖调杂志 / 潮流多巴胺）实时换肤**，直观验证「动效骨架与视觉风格完全解耦」。
 
-## 动效模版预览（18 套独立原子动效 · Motion Recipes Gallery）
+## 动效模版预览（31 套独立原子动效与整屏转场 · Motion Recipes Gallery）
 
 > **原子独立性 & 动效皮肤解耦原则**：每一个动效模版只专注做好**一种**独立动效，且全部接入 [theme.js](./examples/motion-recipes/theme.js) 支持 4 套截然不同的美术皮肤实时切换，不绑死任何单一风格。
 
@@ -31,6 +31,19 @@
 | <img src="./examples/motion-recipes/previews/16-dual-marquee-wall.gif" width="240" alt="16 Dual Marquee Wall" /> | **16 · 双排反向无限跑马灯**（`4.0s`）<br/>12 张能力卡双排反向精准无缝循环，边缘渐隐遮罩拉满信息密度。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#16-dual-marquee-wall)<br/>[查看源码](./examples/motion-recipes/16-dual-marquee-wall.html) |
 | <img src="./examples/motion-recipes/previews/17-magic-code-stream.gif" width="240" alt="17 Magic Code Stream" /> | **17 · 代码演进与终端流**（`4.0s`）<br/>类 `shiki-magic-move` 行间丝滑推开插入新代码 + 底部终端 60fps 渲染进度流。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#17-magic-code-stream)<br/>[查看源码](./examples/motion-recipes/17-magic-code-stream.html) |
 | <img src="./examples/motion-recipes/previews/18-karaoke-captions.gif" width="240" alt="18 Karaoke Captions" /> | **18 · 节拍卡拉 OK 字幕**（`3.6s`）<br/>直接消费 `tts_generate.py` 词级时间戳 JSON，渐变高亮胶囊丝滑逐词滑移。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#18-karaoke-captions)<br/>[查看源码](./examples/motion-recipes/18-karaoke-captions.html) |
+| <img src="./examples/motion-recipes/previews/19-iris-portal-wipe.gif" width="240" alt="19 Iris Portal Wipe" /> | **19 · 光圈传送门转场**（`3.2s`）<br/>整屏 A→B 转场：点击焦点瞬间发射 `clip-path: circle()` 圆形传送门 + 发光前沿环。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#19-iris-portal-wipe)<br/>[查看源码](./examples/motion-recipes/19-iris-portal-wipe.html) |
+| <img src="./examples/motion-recipes/previews/20-match-cut-zoom.gif" width="240" alt="20 Match-Cut Portal Zoom" /> | **20 · 一镜到底穿屏转场**（`3.4s`）<br/>整屏 A→B 转场：锁定焦点卡片同步推进放大，圆角归零直接展开为满屏下一幕。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#20-match-cut-zoom)<br/>[查看源码](./examples/motion-recipes/20-match-cut-zoom.html) |
+| <img src="./examples/motion-recipes/previews/21-whip-pan-blur.gif" width="240" alt="21 Whip-Pan Directional Blur" /> | **21 · 高速甩镜动态模糊**（`3.0s`）<br/>整屏 A→B 转场：速度曲线实时驱动 SVG 水平动态模糊 + 动量拉伸过冲定格。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#21-whip-pan-blur)<br/>[查看源码](./examples/motion-recipes/21-whip-pan-blur.html) |
+| <img src="./examples/motion-recipes/previews/22-louver-blinds-wipe.gif" width="240" alt="22 Staggered Louver Wipe" /> | **22 · 错峰百叶窗划屏**（`3.2s`）<br/>整屏 A→B 转场：7 条微重叠等宽条带错峰阶梯掀幕 + 边缘金属流光同步扫过。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#22-louver-blinds-wipe)<br/>[查看源码](./examples/motion-recipes/22-louver-blinds-wipe.html) |
+| <img src="./examples/motion-recipes/previews/23-cube-prism-flip.gif" width="240" alt="23 3D Cube Prism Flip" /> | **23 · 3D 立方体空间翻转**（`3.2s`）<br/>整屏 A→B 转场：真 3D 立方体 90° 旋转与物理面光衰减，竖屏自动切为上下翻折。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#23-cube-prism-flip)<br/>[查看源码](./examples/motion-recipes/23-cube-prism-flip.html) |
+| <img src="./examples/motion-recipes/previews/24-glitch-rgb-cut.gif" width="240" alt="24 Glitch Slice RGB Cut" /> | **24 · 故障切片色散快切**（`3.0s`）<br/>整屏 A→B 转场：确定性伪随机 6 切片错位 + RGB 红青色散脉冲 + 2 帧闪白硬切。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#24-glitch-rgb-cut)<br/>[查看源码](./examples/motion-recipes/24-glitch-rgb-cut.html) |
+| <img src="./examples/motion-recipes/previews/25-camera-zoom-pan.gif" width="240" alt="25 Screen Studio Camera Zoom & Pan" /> | **25 · 电影感局部推拉聚焦**（`4.2s`）<br/>Screen Studio 风虚拟镜头推进 `1.85×` 锁定点击操作，横移扫过时间轴波形再拉远归位。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#25-camera-zoom-pan)<br/>[查看源码](./examples/motion-recipes/25-camera-zoom-pan.html) |
+| <img src="./examples/motion-recipes/previews/26-ai-prompt-stream.gif" width="240" alt="26 AI Prompt Stream" /> | **26 · AI 提示词流式生成**（`4.4s`）<br/>真实打字机输入 → 发送脉冲 → 思考微光骨架 → 逐字流式输出与成果卡片弹出。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#26-ai-prompt-stream)<br/>[查看源码](./examples/motion-recipes/26-ai-prompt-stream.html) |
+| <img src="./examples/motion-recipes/previews/27-stacked-card-deck.gif" width="240" alt="27 3D Stacked Card Deck" /> | **27 · 3D 牌堆洗牌切换**（`3.6s`）<br/>顶层卡片弧线旋转落回牌底、后方景深卡组顺滑顶上无缝循环，竖屏观感拉满。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#27-stacked-card-deck)<br/>[查看源码](./examples/motion-recipes/27-stacked-card-deck.html) |
+| <img src="./examples/motion-recipes/previews/28-milestone-timeline.gif" width="240" alt="28 Glowing Milestone Timeline" /> | **28 · 发光流程时间轴漫游**（`4.0s`）<br/>发光能量头沿进度轨推进依次点亮 4 步里程碑卡片（竖屏自动转为纵向时间轴）。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#28-milestone-timeline)<br/>[查看源码](./examples/motion-recipes/28-milestone-timeline.html) |
+| <img src="./examples/motion-recipes/previews/29-masked-slot-headline.gif" width="240" alt="29 Masked Slot Headline" /> | **29 · 遮罩切出与滚轮标题**（`3.6s`）<br/>瑞士平面风硬切基线遮罩拉出 + 行内关键词老虎机纵列轮播变色。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#29-masked-slot-headline)<br/>[查看源码](./examples/motion-recipes/29-masked-slot-headline.html) |
+| <img src="./examples/motion-recipes/previews/30-aurora-grain-backdrop.gif" width="240" alt="30 Aurora Grain Backdrop" /> | **30 · 流体极光与电影颗粒底纹**（`4.0s`）<br/>四重闭合利萨如轨道极光渐变 + SVG 胶片颗粒抗 H.264 压制色带，万能氛围垫底。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#30-aurora-grain-backdrop)<br/>[查看源码](./examples/motion-recipes/30-aurora-grain-backdrop.html) |
+| <img src="./examples/motion-recipes/previews/31-cinematic-cta-outro.gif" width="240" alt="31 Cinematic CTA Outro" /> | **31 · 商业收口与指令尾板**（`3.6s`）<br/>柔光晕绽放 + 品牌徽标与标题锁版 + 双重扫光 CTA 命令条，商业宣传片终幕收口。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#31-cinematic-cta-outro)<br/>[查看源码](./examples/motion-recipes/31-cinematic-cta-outro.html) |
 
 ## 核心能力
 
@@ -38,8 +51,8 @@
   - 支持 `edge-tts`（神经网络多语种人声）、macOS `say` 离线兜底，并预留 Gemini TTS / ElevenLabs / CosyVoice 等扩展接口；
   - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
   - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
-- **动效系统（真引擎 + 数学曲线 + 实景 UI 锁帧录制）**
-  - 内置 18 套独立原子动效范式（覆盖开场、文字、数据、流光、对比、跑马灯、代码、字幕与收束），全部支持 4 套美术皮肤实时解耦预览与离线 60fps 直出；
+- **动效系统（真引擎 + 数学曲线 + 整屏转场 + 实景 UI 锁帧录制）**
+  - 内置 31 套独立原子动效与整屏转场范式（含 6 套真双幕整屏转场、虚拟推拉聚焦运镜、AI 流式对话、极光电影颗粒与商业收口尾板），全部支持 4 套美术皮肤实时解耦预览与离线 60fps 直出；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；
   - 解决无头 Chrome 软件 WebGL2 渲染与安全上下文（`127.0.0.1` 本地路由拦截）等工程坑点。
 - **编配与多端排版（16:9 / 9:16 / 3:4）**
@@ -54,14 +67,15 @@ vibe-reel/
 ├── SKILL.md                          # Agent 入口总纲（渐进式披露索引）
 ├── README.md                         # 仓库说明、动效预览画廊与扩展规范
 ├── .github/workflows/pages.yml       # GitHub Pages 自动部署工作流
-├── references/                       # 7 份专题参考手册（按需加载）
+├── references/                       # 8 份专题参考手册（按需加载）
 │   ├── 01-pipeline-architecture.md   # 总体流水线架构与设计原则
-│   ├── 02-audio-voiceover.md         # 配音方案、文案节奏与人声精修
+│   ├── 02-audio-voiceover.md         # 配音方案、词级时间戳与人声精修
 │   ├── 03-audio-bgm-sfx.md           # 程序化 BGM 编曲、SFX 合成与混音闪避
-│   ├── 04-motion-design-system.md    # 缓动/弹簧物理、黄金前 3 秒与动效编导
+│   ├── 04-motion-design-system.md    # 缓动/弹簧物理、动效红线与多幕编导
 │   ├── 05-layout-and-composition.md  # 多比例构图、安全区、字幕与排版系统
 │   ├── 06-ui-capture-and-webgl.md    # 实景 UI 虚拟时钟录制与无头 WebGL2
-│   └── 07-publishing-and-qa.md       # 编码标准、视觉核验、封面与社媒发布包
+│   ├── 07-publishing-and-qa.md       # 编码标准、视觉核验、封面与社媒发布包
+│   └── 08-scene-transitions.md       # 6 套整屏转场选型与多幕合成器范式
 ├── scripts/                          # 参数化可直接运行的核心脚本
 │   ├── tts_generate.py               # 分段配音生成 + 去静音 + 时长测量
 │   ├── audio_synth.py                # 120 BPM 分轨 BGM + SFX + 自动闪避混音器

@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- Recipe 25: Screen Studio Style Camera Zoom & Pan over Product UI (0.0 - 4.2s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 25 · Screen Studio Camera Zoom & Pan</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    /* Camera Rig transforms the entire product stage smoothly */
+    #cam-rig {
+      width: min(88vw, 760px);
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .app-win {
+      border-radius: clamp(14px, 2.4vmin, 22px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .win-bar {
+      height: clamp(30px, 4.6vmin, 40px);
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 999px; display: block; }
+    .win-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 11.5px); font-weight: 800; color: var(--ink-2);
+    }
+    .win-stat {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.2vmin, 10.5px); font-weight: 800;
+      color: var(--accent-3);
+    }
+
+    .win-body {
+      display: grid; grid-template-columns: 1.35fr 0.95fr;
+      gap: clamp(10px, 2vmin, 18px);
+      padding: clamp(12px, 2.2vmin, 20px);
+    }
+
+    .pane {
+      border-radius: clamp(10px, 1.6vmin, 14px);
+      background: var(--stage-base);
+      border: 1px solid var(--border);
+      padding: clamp(10px, 1.8vmin, 16px);
+      display: flex; flex-direction: column; gap: clamp(8px, 1.4vmin, 12px);
+      position: relative;
+    }
+    .pane-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.15vmin, 10.5px); font-weight: 800;
+      letter-spacing: 0.08em; color: var(--ink-3);
+      display: flex; justify-content: space-between;
+    }
+
+    /* Timeline Wave Pane */
+    .wave-box {
+      position: relative; height: clamp(86px, 16vmin, 134px);
+      border-radius: 10px;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px) 0 0 / 100% 24px,
+        var(--surface);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around;
+      padding: 12px 10px;
+      overflow: hidden;
+    }
+    .w-bar {
+      width: 6px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
+      opacity: 0.85;
+    }
+    #playhead {
+      position: absolute; top: 0; bottom: 0; left: 16%;
+      width: 2px; background: #f43f5e;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.8);
+      will-change: transform;
+    }
+    .track-pills { display: flex; gap: 6px; }
+    .t-pill {
+      flex: 1; padding: 6px 8px; border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.15vmin, 10px); font-weight: 800;
+      background: var(--surface-2); color: var(--ink-2);
+      border: 1px solid var(--border); text-align: center;
+    }
+
+    /* Inspector Render Pane */
+    .metric-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 8px 10px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .m-k { font-size: clamp(9px, 1.25vmin, 11px); font-weight: 700; color: var(--ink-3); }
+    .m-v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(13px, 2.2vmin, 18px); font-weight: 900; color: var(--ink);
+    }
+
+    #export-btn {
+      margin-top: auto;
+      position: relative;
+      padding: clamp(9px, 1.6vmin, 13px) 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      font-size: clamp(10.5px, 1.5vmin, 13px); font-weight: 900;
+      text-align: center; letter-spacing: 0.02em;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+      will-change: transform, background;
+    }
+    #export-btn.done {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+    }
+
+    #click-ring {
+      position: absolute; inset: -6px; border-radius: 14px;
+      border: 2.5px solid #34d399; opacity: 0; pointer-events: none;
+    }
+
+    #cursor {
+      position: absolute; z-index: 6; pointer-events: none;
+      width: 24px; height: 24px;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.25));
+      will-change: transform, opacity;
+    }
+
+    /* Subtle cinematic vignette while zoomed in */
+    #vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 8; opacity: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(10, 12, 20, 0.42) 100%);
+    }
+
+    .hud {
+      position: fixed; top: clamp(12px, 2.2vmin, 20px); left: 50%; z-index: 10;
+      transform: translateX(-50%);
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 11.5px); font-weight: 800; letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      #cam-rig { width: 88vw; }
+      .win-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" id="hud">CAMERA · 1.00× OVERVIEW</div>
+
+  <div id="cam-rig">
+    <div class="app-win">
+      <div class="win-bar">
+        <div class="dots">
+          <i style="background:#f87171"></i>
+          <i style="background:#fbbf24"></i>
+          <i style="background:#34d399"></i>
+        </div>
+        <span class="win-title">vibe-studio.app — promo_master.vibe</span>
+        <span class="win-stat" id="win-stat">60 FPS READY</span>
+      </div>
+
+      <div class="win-body">
+        <div class="pane" id="pane-wave">
+          <div class="pane-label"><span>TIMELINE · 120 BPM</span><span id="tc-read">00:00.00</span></div>
+          <div class="wave-box" id="wave-box">
+            <div id="playhead"></div>
+          </div>
+          <div class="track-pills">
+            <div class="t-pill">VO · 语音轨</div>
+            <div class="t-pill">BGM · 侧链</div>
+            <div class="t-pill">SFX · 踩点</div>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-export">
+          <div class="pane-label"><span>EXPORT PRESET</span><span>BT.709</span></div>
+          <div class="metric-row"><span class="m-k">分辨率</span><span class="m-v">1920×1080</span></div>
+          <div class="metric-row"><span class="m-k">虚拟帧率</span><span class="m-v" id="fps-read">60.0 FPS</span></div>
+          <div id="export-btn">
+            <span id="btn-label">导出 60fps 母版</span>
+            <div id="click-ring"></div>
+          </div>
+          <svg id="cursor" viewBox="0 0 32 32" fill="none">
+            <path d="M6 4 L25 14.5 L16.2 17.4 L12.5 26.2 Z" fill="var(--ptr-fill)" stroke="var(--ptr-stroke)" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="vignette"></div>
+
+  <script>
+    const DUR = 4.2;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const waveBox = document.getElementById("wave-box");
+    const heights = [28, 52, 74, 40, 88, 62, 34, 92, 70, 48, 84, 58, 96, 44, 68, 78, 36, 60];
+    heights.forEach((h) => {
+      const b = document.createElement("div");
+      b.className = "w-bar";
+      b.style.height = `${h}%`;
+      waveBox.appendChild(b);
+    });
+
+    const rig = document.getElementById("cam-rig");
+    const paneExport = document.getElementById("pane-export");
+    const paneWave = document.getElementById("pane-wave");
+    const exportBtn = document.getElementById("export-btn");
+    const btnLabel = document.getElementById("btn-label");
+    const clickRing = document.getElementById("click-ring");
+    const cursor = document.getElementById("cursor");
+    const playhead = document.getElementById("playhead");
+    const tcRead = document.getElementById("tc-read");
+    const winStat = document.getElementById("win-stat");
+    const vignette = document.getElementById("vignette");
+    const hud = document.getElementById("hud");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const isPortrait = window.innerHeight > window.innerWidth;
+
+      // Measure neutral positions once per call without scale
+      rig.style.transform = "none";
+      const rigR = rig.getBoundingClientRect();
+      const expR = paneExport.getBoundingClientRect();
+      const wavR = paneWave.getBoundingClientRect();
+      const btnR = exportBtn.getBoundingClientRect();
+
+      const expDx = (rigR.left + rigR.width / 2) - (expR.left + expR.width / 2);
+      const expDy = (rigR.top + rigR.height / 2) - (expR.top + expR.height / 2);
+      const wavDx = (rigR.left + rigR.width / 2) - (wavR.left + wavR.width / 2);
+      const wavDy = (rigR.top + rigR.height / 2) - (wavR.top + wavR.height / 2);
+
+      // Camera Keyframes:
+      // 0.00 - 0.55: Overview (1.0x)
+      // 0.55 - 1.35: Zoom into Export Inspector (1.85x / 1.50x portrait)
+      // 1.35 - 2.05: Hold on Export + Click action at 1.55s
+      // 2.05 - 2.80: Smooth Pan over to Timeline Waveform (1.68x / 1.45x portrait)
+      // 2.80 - 3.35: Hold on Waveform scrub
+      // 3.35 - 4.05: Pull back to Overview (1.0x)
+      const zExp = isPortrait ? 1.48 : 1.85;
+      const zWav = isPortrait ? 1.42 : 1.68;
+
+      let scale = 1, tx = 0, ty = 0, label = "CAMERA · 1.00× OVERVIEW";
+      if (time < 0.55) {
+        scale = 1; tx = 0; ty = 0;
+      } else if (time < 1.35) {
+        const u = easeInOutCubic((time - 0.55) / 0.80);
+        scale = lerp(1, zExp, u);
+        tx = lerp(0, expDx * scale, u);
+        ty = lerp(0, expDy * scale, u);
+        label = `ZOOM IN · ${scale.toFixed(2)}× INSPECTOR`;
+      } else if (time < 2.05) {
+        scale = zExp;
+        tx = expDx * scale;
+        ty = expDy * scale;
+        label = `FOCUS LOCK · ${scale.toFixed(2)}× EXPORT`;
+      } else if (time < 2.80) {
+        const u = easeInOutCubic((time - 2.05) / 0.75);
+        scale = lerp(zExp, zWav, u);
+        tx = lerp(expDx * zExp, wavDx * zWav, u);
+        ty = lerp(expDy * zExp, wavDy * zWav, u);
+        label = `CAMERA PAN · ${scale.toFixed(2)}× TIMELINE`;
+      } else if (time < 3.35) {
+        scale = zWav;
+        tx = wavDx * scale;
+        ty = wavDy * scale;
+        label = `SCRUB LOCK · ${scale.toFixed(2)}× TIMELINE`;
+      } else if (time < 4.05) {
+        const u = easeInOutCubic((time - 3.35) / 0.70);
+        scale = lerp(zWav, 1, u);
+        tx = lerp(wavDx * zWav, 0, u);
+        ty = lerp(wavDy * zWav, 0, u);
+        label = `ZOOM OUT · ${scale.toFixed(2)}×`;
+      } else {
+        scale = 1; tx = 0; ty = 0;
+      }
+
+      rig.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      vignette.style.opacity = clamp01((scale - 1.05) / 0.75).toFixed(3);
+
+      // Cursor & Click inside Export Pane
+      const relBtnX = (btnR.left - expR.left) + btnR.width * 0.58;
+      const relBtnY = (btnR.top - expR.top) + btnR.height * 0.55;
+      const curU = easeInOutCubic((time - 1.00) / 0.48);
+      const cx = lerp(relBtnX + 54, relBtnX, curU);
+      const cy = lerp(relBtnY + 38, relBtnY, curU);
+      const press = time >= 1.50 && time <= 1.72 ? Math.sin(clamp01((time - 1.50) / 0.22) * Math.PI) : 0;
+      const curVis = clamp01((time - 0.90) / 0.20) * (1 - clamp01((time - 2.20) / 0.25));
+
+      cursor.style.left = `${cx.toFixed(1)}px`;
+      cursor.style.top = `${cy.toFixed(1)}px`;
+      cursor.style.opacity = curVis.toFixed(3);
+      cursor.style.transform = `scale(${(1 - 0.14 * press).toFixed(3)})`;
+
+      const clicked = time >= 1.60;
+      exportBtn.classList.toggle("done", clicked);
+      exportBtn.style.transform = `scale(${(1 - 0.05 * press).toFixed(3)})`;
+      btnLabel.textContent = clicked ? "✓ 已导出 1080p60" : "导出 60fps 母版";
+      winStat.textContent = clicked ? "EXPORTED ✓" : "60 FPS READY";
+
+      const ringU = clamp01((time - 1.58) / 0.42);
+      clickRing.style.opacity = (time >= 1.58 && time < 2.02) ? (1 - ringU).toFixed(3) : "0";
+      clickRing.style.transform = `scale(${lerp(0.95, 1.18, ringU).toFixed(3)})`;
+
+      // Playhead scrub smoothly across waveform
+      const phU = clamp01((time - 1.95) / 1.45);
+      playhead.style.left = `${lerp(12, 86, phU).toFixed(1)}%`;
+      tcRead.textContent = `00:0${(phU * 3.6).toFixed(2)}`;
+      hud.textContent = label;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

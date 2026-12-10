@@ -1,0 +1,214 @@
+<!doctype html>
+<!-- Recipe 29: Swiss Masked Split-Line Reveal & Slot-Machine Headline (0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 29 · Masked Split-Line & Slot Headline</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(20px, 5vmin, 60px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(16px, 3vmin, 28px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .eyebrow-mask { overflow: hidden; }
+    #eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12.5px); font-weight: 800; letter-spacing: 0.16em;
+      color: var(--ink-3);
+      will-change: transform, opacity;
+    }
+
+    .headline-stack {
+      display: flex; flex-direction: column; align-items: center;
+      gap: clamp(8px, 1.6vmin, 16px);
+      text-align: center;
+    }
+
+    .line-mask {
+      overflow: hidden;
+      padding: 4px 8px;
+    }
+
+    .line-inner {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6.2vmin, 62px);
+      font-weight: 900; letter-spacing: -0.03em; line-height: 1.16;
+      color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: clamp(8px, 1.4vmin, 14px);
+      will-change: transform, opacity;
+    }
+
+    /* Slot-Machine Rolling Keyword Window */
+    .slot-pill {
+      position: relative;
+      display: inline-flex; align-items: flex-start; justify-content: center;
+      height: 1.32em;
+      padding: 0 0.42em;
+      border-radius: 0.28em;
+      overflow: hidden;
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.28);
+      vertical-align: middle;
+    }
+
+    .slot-track {
+      display: flex; flex-direction: column; align-items: center;
+      will-change: transform;
+    }
+    .slot-item {
+      height: 1.32em;
+      display: flex; align-items: center; justify-content: center;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    #rule {
+      width: clamp(120px, 28vmin, 260px); height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--accent-1), var(--accent-2), transparent);
+      transform-origin: center;
+      will-change: transform, opacity;
+    }
+
+    .foot-mask { overflow: hidden; }
+    #foot {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 1.45vmin, 13px); font-weight: 700;
+      color: var(--ink-2); letter-spacing: 0.08em; text-align: center;
+      will-change: transform, opacity;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .line-inner { font-size: clamp(24px, 7.6vw, 40px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="eyebrow-mask">
+    <div id="eyebrow">SWISS KINETIC TYPOGRAPHY · HARD MASK</div>
+  </div>
+
+  <div class="headline-stack">
+    <div class="line-mask">
+      <div class="line-inner" id="line-1">用纯代码打造</div>
+    </div>
+    <div class="line-mask">
+      <div class="line-inner" id="line-2">
+        <span>你的下一支</span>
+        <span class="slot-pill" id="slot-pill">
+          <span class="slot-track" id="slot-track">
+            <span class="slot-item">产品宣传片</span>
+            <span class="slot-item">发布会大片</span>
+            <span class="slot-item">爆款短视频</span>
+            <span class="slot-item">交互演示录</span>
+            <span class="slot-item">产品宣传片</span>
+          </span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div id="rule"></div>
+
+  <div class="foot-mask">
+    <div id="foot">MASKED BASELINE SLICE · SLOT FLIP · ZERO BLUR</div>
+  </div>
+
+  <script>
+    const DUR = 3.6;
+    const GRADIENTS = [
+      "linear-gradient(135deg, #0ea5e9, #6366f1)",
+      "linear-gradient(135deg, #f97316, #ec4899)",
+      "linear-gradient(135deg, #10b981, #0d9488)",
+      "linear-gradient(135deg, #8b5cf6, #ec4899)",
+      "linear-gradient(135deg, #0ea5e9, #6366f1)",
+    ];
+
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutQuint = (u) => 1 - Math.pow(1 - clamp01(u), 5);
+    const easeInOutQuart = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+    };
+
+    const eyebrow = document.getElementById("eyebrow");
+    const line1 = document.getElementById("line-1");
+    const line2 = document.getElementById("line-2");
+    const slotPill = document.getElementById("slot-pill");
+    const slotTrack = document.getElementById("slot-track");
+    const rule = document.getElementById("rule");
+    const foot = document.getElementById("foot");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+
+      // Crisp masked baseline slice entrance (0.00 -> 0.72s)
+      const uEye = easeOutQuint((time - 0.02) / 0.42);
+      const u1 = easeOutQuint((time - 0.08) / 0.52);
+      const u2 = easeOutQuint((time - 0.20) / 0.54);
+      const uRule = easeOutQuint((time - 0.42) / 0.48);
+      const uFoot = easeOutQuint((time - 0.48) / 0.44);
+
+      eyebrow.style.transform = `translate3d(0, ${lerp(115, 0, uEye).toFixed(1)}%, 0)`;
+      eyebrow.style.opacity = clamp01(uEye * 1.4).toFixed(3);
+
+      line1.style.transform = `translate3d(0, ${lerp(118, 0, u1).toFixed(1)}%, 0) rotate(${lerp(2.5, 0, u1).toFixed(2)}deg)`;
+      line1.style.opacity = clamp01(u1 * 1.5).toFixed(3);
+
+      line2.style.transform = `translate3d(0, ${lerp(118, 0, u2).toFixed(1)}%, 0) rotate(${lerp(2.5, 0, u2).toFixed(2)}deg)`;
+      line2.style.opacity = clamp01(u2 * 1.5).toFixed(3);
+
+      rule.style.transform = `scaleX(${uRule.toFixed(4)})`;
+      rule.style.opacity = uRule.toFixed(3);
+
+      foot.style.transform = `translate3d(0, ${lerp(115, 0, uFoot).toFixed(1)}%, 0)`;
+      foot.style.opacity = clamp01(uFoot * 1.4).toFixed(3);
+
+      // Slot-machine keyword flip: 4 crisp steps across 0.85 -> 3.45s
+      const slotStart = 0.85;
+      const stepDur = 0.65; // 4 x 0.65 = 2.60s -> ends at 3.45s on index 4 (= index 0 text!)
+      let slotIdxFloat = 0;
+      if (time >= slotStart) {
+        const rel = time - slotStart;
+        const step = Math.min(3, Math.floor(rel / stepDur));
+        const local = rel - step * stepDur;
+        // 0.00..0.34s flip, 0.34..0.65s crisp hold
+        const flipU = easeInOutQuart(local / 0.34);
+        slotIdxFloat = step + flipU;
+      }
+
+      // Track has 5 items -> each item is 20% of total track height
+      const pct = -(slotIdxFloat * 20);
+      slotTrack.style.transform = `translate3d(0, ${pct.toFixed(3)}%, 0)`;
+      const gradIdx = Math.min(GRADIENTS.length - 1, Math.round(slotIdxFloat));
+      slotPill.style.background = GRADIENTS[gradIdx];
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

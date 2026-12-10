@@ -68,6 +68,7 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 | Multi-ratio layout & typography | [05-layout-and-composition.md](./references/05-layout-and-composition.md) | [resources/palettes.json](./resources/palettes.json), [resources/safe-zones.json](./resources/safe-zones.json) |
 | Real UI capture & WebGL2 | [06-ui-capture-and-webgl.md](./references/06-ui-capture-and-webgl.md) | [scripts/capture_webapp.mjs](./scripts/capture_webapp.mjs) |
 | QA, encoding & publishing | [07-publishing-and-qa.md](./references/07-publishing-and-qa.md) | [scripts/render_video.mjs](./scripts/render_video.mjs), [scripts/qa_inspect.sh](./scripts/qa_inspect.sh) |
+| Full-screen scene transitions | [08-scene-transitions.md](./references/08-scene-transitions.md) | `19`–`24` full-screen transitions + multi-act compositor |
 
 ---
 

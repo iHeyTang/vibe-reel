@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- Recipe 26: AI Prompt Typing -> Thinking Shimmer -> Streaming Answer & Result Chips (0.0 - 4.4s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 26 · AI Prompt Typing & Stream</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(16px, 4.5vmin, 52px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(12px, 2.4vmin, 22px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .ai-shell {
+      width: 100%; max-width: 680px;
+      display: flex; flex-direction: column; gap: clamp(12px, 2.2vmin, 18px);
+    }
+
+    /* Prompt Composer Box */
+    .composer {
+      display: flex; align-items: center; gap: 12px;
+      padding: clamp(11px, 2vmin, 16px) clamp(14px, 2.4vmin, 18px);
+      border-radius: clamp(14px, 2.4vmin, 20px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+    }
+    .ai-spark {
+      width: clamp(28px, 4.4vmin, 36px); height: clamp(28px, 4.4vmin, 36px);
+      border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .prompt-field {
+      flex: 1; min-width: 0;
+      font-size: clamp(13px, 2.1vmin, 17px); font-weight: 700;
+      color: var(--ink); line-height: 1.4;
+      min-height: 1.4em;
+    }
+    .caret {
+      display: inline-block; width: 2px; height: 1.05em;
+      background: var(--accent-1); vertical-align: -0.15em; margin-left: 2px;
+    }
+    #send-btn {
+      width: clamp(32px, 4.8vmin, 40px); height: clamp(32px, 4.8vmin, 40px);
+      border-radius: 11px; flex-shrink: 0;
+      background: var(--pill-bg); color: var(--pill-ink);
+      display: flex; align-items: center; justify-content: center;
+      will-change: transform;
+    }
+
+    /* Streaming Response Card */
+    #reply-card {
+      border-radius: clamp(16px, 2.6vmin, 22px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      padding: clamp(15px, 2.8vmin, 24px);
+      display: flex; flex-direction: column; gap: clamp(10px, 2vmin, 16px);
+      will-change: transform, opacity;
+    }
+    .reply-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; color: var(--ink-3);
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-2); color: var(--ink-2);
+    }
+    .s-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: var(--accent-1);
+    }
+    .s-dot.ready { background: var(--accent-3); }
+
+    /* Shimmer Skeleton during thinking */
+    #think-bars {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .shimmer-line {
+      height: 11px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--track-bg) 25%, rgba(56, 189, 248, 0.28) 50%, var(--track-bg) 75%);
+      background-size: 220% 100%;
+    }
+
+    #stream-text {
+      font-size: clamp(13px, 2vmin, 16.5px); font-weight: 600;
+      color: var(--ink); line-height: 1.55;
+      display: none;
+    }
+
+    .deliverables {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.5vmin, 12px);
+    }
+    .deliv-chip {
+      padding: clamp(9px, 1.6vmin, 13px);
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+      will-change: transform, opacity;
+    }
+    .dc-k {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.2vmin, 10.5px); font-weight: 800; color: var(--accent-3);
+    }
+    .dc-v {
+      font-size: clamp(11px, 1.6vmin, 13.5px); font-weight: 800; color: var(--ink);
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .deliverables { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ai-shell">
+    <div class="composer">
+      <div class="ai-spark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="prompt-field"><span id="typed"></span><span class="caret" id="caret"></span></div>
+      <div id="send-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 19V5M6 11L12 5L18 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div id="reply-card">
+      <div class="reply-head">
+        <span class="status-pill"><i class="s-dot" id="s-dot"></i><span id="status-txt">WAITING PROMPT</span></span>
+        <span id="tok-stat">0 TOKENS</span>
+      </div>
+
+      <div id="think-bars">
+        <div class="shimmer-line" style="width:92%"></div>
+        <div class="shimmer-line" style="width:68%"></div>
+      </div>
+
+      <div id="stream-text"></div>
+
+      <div class="deliverables">
+        <div class="deliv-chip" data-d="0"><span class="dc-k">✓ VIDEO MASTER</span><span class="dc-v">1080p 60fps MP4</span></div>
+        <div class="deliv-chip" data-d="1"><span class="dc-k">✓ AUDIO MIX</span><span class="dc-v">120 BPM 踩点配音</span></div>
+        <div class="deliv-chip" data-d="2"><span class="dc-k">✓ VERTICAL CUT</span><span class="dc-v">9:16 短视频封面</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROMPT = "把产品官网做成 30 秒高燃宣传片，配踩点旁白";
+    const REPLY = "已拆解 5 幕分镜时间轴，自动匹配 120 BPM 鼓点与词级高亮字幕，正在输出双比例成片：";
+    const DUR = 4.4;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeOutBack = (u) => {
+      const x = clamp01(u), c1 = 1.4, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    const typedEl = document.getElementById("typed");
+    const caretEl = document.getElementById("caret");
+    const sendBtn = document.getElementById("send-btn");
+    const replyCard = document.getElementById("reply-card");
+    const sDot = document.getElementById("s-dot");
+    const statusTxt = document.getElementById("status-txt");
+    const tokStat = document.getElementById("tok-stat");
+    const thinkBars = document.getElementById("think-bars");
+    const shimmerLines = Array.from(document.querySelectorAll(".shimmer-line"));
+    const streamText = document.getElementById("stream-text");
+    const chips = Array.from(document.querySelectorAll(".deliv-chip"));
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+
+      // 1. Prompt typing: 0.08 -> 1.32s
+      const typeU = clamp01((time - 0.08) / 1.24);
+      const nChars = Math.round(typeU * PROMPT.length);
+      typedEl.textContent = PROMPT.slice(0, nChars);
+      const caretBlink = time < 1.42 ? (Math.floor(time * 6) % 2 === 0 ? 1 : 0.2) : 0;
+      caretEl.style.opacity = caretBlink.toFixed(2);
+
+      // 2. Send click pulse at 1.36 -> 1.60s
+      const sendPress = time >= 1.36 && time <= 1.60 ? Math.sin(clamp01((time - 1.36) / 0.24) * Math.PI) : 0;
+      sendBtn.style.transform = `scale(${(1 - 0.14 * sendPress).toFixed(3)})`;
+
+      // 3. Reply card entrance at 1.50s
+      const cardIn = easeOutCubic((time - 1.48) / 0.34);
+      replyCard.style.opacity = cardIn.toFixed(3);
+      replyCard.style.transform = `translate3d(0, ${lerp(20, 0, cardIn).toFixed(1)}px, 0)`;
+
+      // 4. Thinking shimmer (1.50 -> 2.15s) -> Streaming tokens (2.15 -> 3.30s) -> Ready hold
+      if (time < 2.15) {
+        thinkBars.style.display = "flex";
+        streamText.style.display = "none";
+        sDot.classList.remove("ready");
+        statusTxt.textContent = time < 1.50 ? "COMPOSING..." : "PLANNING STORYBOARD...";
+        tokStat.textContent = "ANALYZING";
+        const bgPos = (1 - ((time * 1.4) % 1)) * 220;
+        shimmerLines.forEach((l) => { l.style.backgroundPosition = `${bgPos.toFixed(0)}% 0`; });
+      } else {
+        thinkBars.style.display = "none";
+        streamText.style.display = "block";
+        const streamU = clamp01((time - 2.15) / 1.05);
+        const rChars = Math.round(streamU * REPLY.length);
+        streamText.textContent = REPLY.slice(0, rChars) + (streamU < 1 ? "▍" : "");
+        const done = time >= 3.55;
+        sDot.classList.toggle("ready", done);
+        statusTxt.textContent = done ? "PIPELINE COMPLETE" : "STREAMING RESPONSE";
+        tokStat.textContent = `${Math.round(streamU * 148)} TOKENS`;
+      }
+
+      // 5. Deliverable result chips pop in cleanly (3.10 -> 3.65s)
+      chips.forEach((c, i) => {
+        const u = easeOutBack((time - (3.08 + i * 0.13)) / 0.36);
+        const op = clamp01((time - (3.06 + i * 0.13)) / 0.22);
+        c.style.opacity = op.toFixed(3);
+        c.style.transform = `translate3d(0, ${lerp(14, 0, clamp01(u)).toFixed(1)}px, 0) scale(${lerp(0.92, 1, u).toFixed(3)})`;
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<!-- Recipe 21: Full-Screen Whip-Pan Directional Blur Transition (Analytical Velocity SVG Motion Blur, 0.0 - 3.0s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 21 · Whip-Pan Directional Blur</title>
+  <script src="./theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      background: #0b0d14;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    #pan-stage {
+      position: absolute; inset: 0;
+      filter: url(#whip-blur);
+      will-change: filter;
+    }
+
+    .scene {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(14px, 2.8vmin, 24px);
+      padding: clamp(20px, 5vmin, 56px);
+      will-change: transform;
+    }
+
+    .scene-a {
+      background: var(--bg-canvas);
+      color: var(--ink);
+    }
+
+    .scene-b {
+      background:
+        radial-gradient(circle at 26% 24%, rgba(251, 146, 60, 0.36), transparent 50%),
+        radial-gradient(circle at 78% 76%, rgba(244, 63, 94, 0.36), transparent 52%),
+        linear-gradient(138deg, #1b0b1a 0%, #3a1026 52%, #180814 100%);
+      color: #ffffff;
+    }
+
+    .emblem-badge {
+      width: clamp(72px, 13vmin, 118px); height: clamp(72px, 13vmin, 118px);
+      border-radius: clamp(18px, 3vmin, 28px);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--card-shadow);
+    }
+    .scene-a .emblem-badge {
+      background: var(--surface); border: var(--border-w) solid var(--border);
+    }
+    .scene-b .emblem-badge {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 22px 48px rgba(244, 63, 94, 0.45);
+    }
+
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12.5px); font-weight: 800; letter-spacing: 0.14em;
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .scene-a .kicker {
+      background: var(--surface-glass); border: var(--border-w) solid var(--border); color: var(--ink-2);
+    }
+    .scene-b .kicker {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); color: #fed7aa;
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 5.8vmin, 58px); font-weight: 900; letter-spacing: -0.03em;
+      text-align: center; line-height: 1.1;
+    }
+    .sub {
+      font-size: clamp(12px, 1.8vmin, 16px); opacity: 0.78;
+      text-align: center; max-width: 500px; line-height: 1.5;
+    }
+
+    /* Speed Streak Overlay during peak whip */
+    #streaks {
+      position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 26px,
+          rgba(255, 255, 255, 0.14) 26px,
+          rgba(255, 255, 255, 0.14) 28px
+        );
+    }
+
+    .hud {
+      position: absolute; top: clamp(12px, 2.2vmin, 22px); left: 50%; z-index: 10;
+      transform: translateX(-50%);
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.80); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 11.5px); font-weight: 800; letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden SVG directional motion blur filter -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="whip-blur" x="-15%" y="-15%" width="130%" height="130%">
+        <feGaussianBlur id="blur-node" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="hud" id="hud">WHIP-PAN · BLUR 00px</div>
+
+  <div id="pan-stage">
+    <section class="scene scene-a" id="scene-a">
+      <span class="kicker">SCENE 01 · STUDIO CALM</span>
+      <div class="emblem-badge">
+        <svg width="52%" height="52%" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="20" stroke="var(--accent-1)" stroke-width="4.5"/>
+          <path d="M24 32 H40 M34 25 L41 32 L34 39" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="title">动量蓄势 · 准备甩镜</h1>
+      <p class="sub">速度曲线实时驱动 SVG 水平动态模糊，180ms 内高速横向切入下一高潮画面。</p>
+    </section>
+
+    <section class="scene scene-b" id="scene-b">
+      <span class="kicker">SCENE 02 · HIGH VELOCITY</span>
+      <div class="emblem-badge">
+        <svg width="52%" height="52%" viewBox="0 0 64 64" fill="none">
+          <path d="M36 6 L14 36 H30 L26 58 L50 28 H34 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <h2 class="title">高速惯性 · 过冲定格</h2>
+      <p class="sub">搭配 Whoosh 瞬态音效，适合副歌进场、高能切段与多视角连贯快剪。</p>
+    </section>
+  </div>
+
+  <div id="streaks"></div>
+
+  <script>
+    const DUR = 3.0;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+    // Whip curve with crisp overshoot brake
+    function whipCurve(u) {
+      const x = clamp01(u);
+      if (x < 0.78) {
+        const s = x / 0.78;
+        // S-curve with fast center spike
+        const base = s < 0.5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2;
+        return base * 1.032;
+      }
+      // Subtle damped settle from 1.032 -> 1.000
+      const b = (x - 0.78) / 0.22;
+      return 1.032 - 0.032 * (1 - Math.pow(1 - b, 2));
+    }
+
+    const sceneA = document.getElementById("scene-a");
+    const sceneB = document.getElementById("scene-b");
+    const blurNode = document.getElementById("blur-node");
+    const streaks = document.getElementById("streaks");
+    const hud = document.getElementById("hud");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const isPortrait = window.innerHeight > window.innerWidth;
+
+      // Segment 1 (0.72 -> 1.24s): Whip A -> B
+      // Segment 2 (2.22 -> 2.74s): Whip B -> A
+      let posA = 0;   // percent
+      let posB = 100; // percent
+      let vel = 0;    // 0..1 normalized whip speed
+      let label = "SCENE 01 · LOCKED";
+
+      if (time < 0.72) {
+        posA = 0; posB = 100; vel = 0;
+      } else if (time < 1.24) {
+        const u = (time - 0.72) / 0.52;
+        const w = whipCurve(u);
+        posA = -100 * w;
+        posB = 100 - 100 * w;
+        // Peak velocity bell during core travel (u in 0.08..0.72)
+        const vNorm = clamp01((u - 0.06) / 0.68);
+        vel = u < 0.74 ? Math.pow(Math.sin(vNorm * Math.PI), 1.5) : 0;
+        label = "WHIP-PAN → SCENE 02";
+      } else if (time < 2.22) {
+        posA = -100; posB = 0; vel = 0;
+        label = "SCENE 02 · LOCKED";
+      } else if (time < 2.74) {
+        const u = (time - 2.22) / 0.52;
+        const w = whipCurve(u);
+        posB = -100 * w;
+        posA = 100 - 100 * w;
+        const vNorm = clamp01((u - 0.06) / 0.68);
+        vel = u < 0.74 ? Math.pow(Math.sin(vNorm * Math.PI), 1.5) : 0;
+        label = "WHIP-PAN → SCENE 01";
+      } else {
+        posA = 0; posB = 100; vel = 0;
+      }
+
+      const blurPx = vel * (isPortrait ? 28 : 42);
+      blurNode.setAttribute("stdDeviation", `${blurPx.toFixed(1)} 0`);
+      streaks.style.opacity = (vel * 0.72).toFixed(3);
+
+      // Slight horizontal stretch at peak whip amplifies cinematic feel
+      const stretch = 1 + vel * 0.065;
+      sceneA.style.transform = `translate3d(${posA.toFixed(2)}%, 0, 0) scaleX(${stretch.toFixed(4)})`;
+      sceneB.style.transform = `translate3d(${posB.toFixed(2)}%, 0, 0) scaleX(${stretch.toFixed(4)})`;
+
+      hud.textContent = `${label} · BLUR ${String(Math.round(blurPx)).padStart(2, "0")}px`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>
