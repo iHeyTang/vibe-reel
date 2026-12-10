@@ -38,7 +38,7 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 
 ### Step 3: Synthesize Beat-Locked BGM, SFX & Master Mix
 - Follow [references/03-audio-bgm-sfx.md](./references/03-audio-bgm-sfx.md) and choose a musical style from [resources/chord-progressions.json](./resources/chord-progressions.json).
-- Run [scripts/audio_synth.py](./scripts/audio_synth.py) to synthesize drums, bass, chords, arpeggios, risers, frame-exact SFX (`boing`, `pop`, `click`, `whoosh`, `sparkle`), automatic voiceover sidechain ducking, and `-14 LUFS` mastering.
+- Run [scripts/audio_synth.py](./scripts/audio_synth.py) (optionally with `--write-fft audio_fft.json` for 60fps audio-reactive visuals) to synthesize drums, bass, chords, arpeggios, risers, frame-exact SFX (`boing`, `pop`, `click`, `whoosh`, `sparkle`), automatic voiceover sidechain ducking, and `-14 LUFS` mastering.
 - **Verify audio** before rendering video (listen or inspect `volumedetect` for zero clipping and crisp vocal clarity).
 
 ### Step 4: Capture Real Web App UI (If Applicable)
@@ -46,12 +46,12 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 - Use [scripts/capture_webapp.mjs](./scripts/capture_webapp.mjs) to serve the target app's static `dist/` via Playwright `page.route` (on `127.0.0.1` for secure-context APIs like `crypto.randomUUID()`), lock `requestAnimationFrame` to a virtual clock, inject cursor/touch indicators, and capture jitter-free 60fps UI frames.
 
 ### Step 5: Assemble Stage & Inspect Preview Keyframes
-- Copy or adapt [examples/project-starter/](./examples/project-starter/) and pick animation building blocks from [examples/motion-recipes/](./examples/motion-recipes/).
+- Copy or adapt [examples/project-starter/](./examples/project-starter/), load [examples/motion-recipes/motion-core.js](./examples/motion-recipes/motion-core.js) for zero-dependency 2nd-order `spring()`, OKLCH colors, `noise2D()`, SVG `evolvePath()/followPath()/morphPointsToPath()`, and `sampleFFT()`, and pick animation building blocks from [examples/motion-recipes/](./examples/motion-recipes/).
 - Run [scripts/render_video.mjs](./scripts/render_video.mjs) with `--preview` to capture representative keyframes across all acts in ~2–3 seconds.
 - Visually inspect every preview image. Fix any text wrapping, safe-zone collisions, card spacing, or contrast issues before full rendering.
 
 ### Step 6: Render 60fps Master MP4, Covers & QA
-- Run [scripts/render_video.mjs](./scripts/render_video.mjs) with `--fps 60` to pipe frames directly into FFmpeg (no temp frame clutter).
+- Run [scripts/render_video.mjs](./scripts/render_video.mjs) with `--fps 60` (and optional `--motion-blur 4 --shutter-angle 180` for true temporal optical shutter blur) to pipe frames directly into FFmpeg (no temp frame clutter).
 - Run [scripts/qa_inspect.sh](./scripts/qa_inspect.sh) to verify codec, `yuv420p` BT.709 color metadata, exact A/V duration match, and extract a contact sheet for final visual sign-off.
 - Follow [references/07-publishing-and-qa.md](./references/07-publishing-and-qa.md) to render platform covers (`3:4`, `9:16`, `16:9`) and craft platform-tailored titles, captions, and tags.
 

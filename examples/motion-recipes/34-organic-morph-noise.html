@@ -1,0 +1,228 @@
+<!doctype html>
+<!-- Recipe 34: Organic Simplex Noise Field + Perceptual OKLCH SVG Shape Morph + Handheld Drift (0.0 - 4.0s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 34 · Organic Noise & OKLCH SVG Morph</title>
+  <script src="./theme.js"></script>
+  <script src="./motion-core.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    #cam-stage {
+      position: relative;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(14px, 2.8vmin, 26px);
+      padding: clamp(20px, 5vmin, 52px);
+      will-change: transform;
+    }
+
+    #ambient-glow {
+      position: absolute; left: 50%; top: 47%;
+      width: clamp(240px, 52vmin, 480px); height: clamp(240px, 52vmin, 480px);
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      filter: blur(clamp(36px, 6vmin, 70px));
+      opacity: 0.30; pointer-events: none;
+    }
+
+    #particles {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .p-dot {
+      position: absolute; border-radius: 999px;
+      will-change: transform, opacity;
+    }
+
+    .sculpture-wrap {
+      position: relative; z-index: 2;
+      width: clamp(170px, 34vmin, 290px); height: clamp(170px, 34vmin, 290px);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #morph-svg {
+      width: 100%; height: 100%; overflow: visible;
+      filter: drop-shadow(0 24px 44px rgba(15, 23, 42, 0.22));
+    }
+
+    .hud-stack {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      text-align: center;
+    }
+    .morph-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; color: var(--ink-2);
+    }
+    #color-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+    }
+    .morph-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 4vmin, 36px); font-weight: 900; letter-spacing: -0.025em;
+    }
+    .morph-sub {
+      font-size: clamp(11px, 1.65vmin, 14px); color: var(--ink-2); max-width: 460px; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="cam-stage">
+    <div id="ambient-glow"></div>
+    <div id="particles"></div>
+
+    <div class="sculpture-wrap">
+      <svg id="morph-svg" viewBox="-120 -120 240 240">
+        <defs>
+          <linearGradient id="m-grad" x1="-100" y1="-100" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop id="g-stop-a" offset="0%" stop-color="#38bdf8"/>
+            <stop id="g-stop-b" offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer subtle organic ring -->
+        <path id="morph-halo" fill="none" stroke="url(#m-grad)" stroke-width="2" opacity="0.45"/>
+        <!-- Main morphing SVG sculpture -->
+        <path id="morph-shape" fill="url(#m-grad)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+        <!-- Center geometric core -->
+        <circle cx="0" cy="0" r="18" fill="rgba(255,255,255,0.24)"/>
+        <circle cx="0" cy="0" r="7" fill="#ffffff"/>
+      </svg>
+    </div>
+
+    <div class="hud-stack">
+      <div class="morph-pill">
+        <span id="color-dot"></span>
+        <span id="shape-read">CIRCLE → STAR</span>
+        <span>·</span>
+        <span id="hex-read">OKLCH #38BDF8</span>
+      </div>
+      <h1 class="morph-title">矢量形态变形与有机噪点</h1>
+      <p class="morph-sub">等弧长重采样平滑变形 + OKLCH 感知色域恒亮过渡 + 确定性噪声微粒与手持呼吸运镜。</p>
+    </div>
+  </div>
+
+  <!-- Offscreen template SVG shapes resampled into 72 equal-arc-length points -->
+  <svg width="0" height="0" style="position:absolute">
+    <path id="tpl-circle"   d="M 0 -92 A 92 92 0 1 1 0 92 A 92 92 0 1 1 0 -92 Z"/>
+    <path id="tpl-star"     d="M 0 -106 L 30 -30 L 106 0 L 30 30 L 0 106 L -30 30 L -106 0 L -30 -30 Z"/>
+    <path id="tpl-squircle" d="M 0 -90 C 66 -90, 90 -66, 90 0 C 90 66, 66 90, 0 90 C -66 90, -90 66, -90 0 C -90 -66, -66 -90, 0 -90 Z"/>
+    <path id="tpl-hex"      d="M 0 -98 L 85 -49 L 85 49 L 0 98 L -85 49 L -85 -49 Z"/>
+  </svg>
+
+  <script>
+    const {
+      Easing, samplePathPoints, morphPointsToPath,
+      interpolateOKLCH, noise2D, handheldCamera, clamp01,
+    } = window.VibeMotion;
+
+    const DUR = 4.0;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    const SHAPES = [
+      { name: "CIRCLE",   pts: samplePathPoints(document.getElementById("tpl-circle"), 72),   cA: "#38bdf8", cB: "#6366f1" },
+      { name: "STAR",     pts: samplePathPoints(document.getElementById("tpl-star"), 72),     cA: "#fb7185", cB: "#f97316" },
+      { name: "SQUIRCLE", pts: samplePathPoints(document.getElementById("tpl-squircle"), 72), cA: "#34d399", cB: "#0ea5e9" },
+      { name: "HEXAGON",  pts: samplePathPoints(document.getElementById("tpl-hex"), 72),      cA: "#c084fc", cB: "#ec4899" },
+    ];
+
+    const camStage = document.getElementById("cam-stage");
+    const glow = document.getElementById("ambient-glow");
+    const morphShape = document.getElementById("morph-shape");
+    const morphHalo = document.getElementById("morph-halo");
+    const stopA = document.getElementById("g-stop-a");
+    const stopB = document.getElementById("g-stop-b");
+    const colorDot = document.getElementById("color-dot");
+    const shapeRead = document.getElementById("shape-read");
+    const hexRead = document.getElementById("hex-read");
+    const pHost = document.getElementById("particles");
+
+    // 14 deterministic organic noise floating motes
+    const motes = Array.from({ length: 14 }, (_, i) => {
+      const d = document.createElement("div");
+      d.className = "p-dot";
+      const size = 4 + (i % 4) * 2.5;
+      d.style.width = `${size}px`;
+      d.style.height = `${size}px`;
+      d.style.left = `${12 + ((i * 37) % 76)}%`;
+      d.style.top = `${14 + ((i * 53) % 72)}%`;
+      pHost.appendChild(d);
+      return { el: d, i };
+    });
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const seg = Math.floor(time) % SHAPES.length; // 1.0s per shape transition
+      const local = time - seg;
+      // Hold 0.00..0.32s, morph cleanly 0.32..0.94s
+      const u = Easing.easeInOutQuart(clamp01((local - 0.32) / 0.62));
+      const cur = SHAPES[seg];
+      const nxt = SHAPES[(seg + 1) % SHAPES.length];
+
+      // 1. True arc-length SVG shape morphing + gentle organic rotation
+      const d = morphPointsToPath(cur.pts, nxt.pts, u, true);
+      const rot = (time / DUR) * 360 * 0.25 + u * 22;
+      morphShape.setAttribute("d", d);
+      morphShape.setAttribute("transform", `rotate(${rot.toFixed(2)})`);
+      morphHalo.setAttribute("d", d);
+      morphHalo.setAttribute("transform", `rotate(${(-rot * 0.6).toFixed(2)}) scale(1.16)`);
+
+      // 2. Perceptually uniform OKLCH color ramp (zero muddy gray midtones!)
+      const hexA = interpolateOKLCH(u, cur.cA, nxt.cA);
+      const hexB = interpolateOKLCH(u, cur.cB, nxt.cB);
+      stopA.setAttribute("stop-color", hexA);
+      stopB.setAttribute("stop-color", hexB);
+      glow.style.background = `radial-gradient(circle, ${hexA} 0%, ${hexB} 45%, transparent 72%)`;
+      colorDot.style.background = hexA;
+      shapeRead.textContent = u < 0.05 ? `${cur.name}` : `${cur.name} → ${nxt.name}`;
+      hexRead.textContent = `OKLCH ${hexA.toUpperCase()}`;
+
+      // 3. Deterministic closed-loop organic Simplex noise particles
+      const ang = (time / DUR) * Math.PI * 2;
+      const nx = Math.cos(ang) * 0.85;
+      const ny = Math.sin(ang) * 0.85;
+      motes.forEach(({ el, i }) => {
+        const dx = noise2D(nx + i * 2.1, ny + 0.7, 101 + i) * 34;
+        const dy = noise2D(nx - 1.3, ny + i * 2.7, 211 + i) * 28;
+        const op = 0.22 + 0.42 * (0.5 + 0.5 * noise2D(nx + i, ny - i, 307));
+        el.style.background = i % 2 === 0 ? hexA : hexB;
+        el.style.opacity = op.toFixed(3);
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+
+      // 4. Subtle documentary handheld camera breathing
+      const cam = handheldCamera(time, { loopDur: DUR, ampX: 7, ampY: 5, ampRot: 0.55 });
+      camStage.style.transform = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) rotate(${cam.rot.toFixed(3)}deg)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

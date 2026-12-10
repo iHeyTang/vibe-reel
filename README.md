@@ -7,7 +7,7 @@
 > **在线交互演示馆（GitHub Pages）**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)
 > 支持直接在线播放、时间轴逐帧拖拽、`0.5× / 1× / 1.5×` 倍速、**`16:9 横屏 ↔ 9:16 竖屏`** 一键切换，以及 **4 套美术皮肤（浅纸工坊 / 暗黑极客 / 暖调杂志 / 潮流多巴胺）实时换肤**，直观验证「动效骨架与视觉风格完全解耦」。
 
-## 动效模版预览（31 套独立原子动效与整屏转场 · Motion Recipes Gallery）
+## 动效模版预览（35 套独立原子动效、整屏转场与物理内核示范 · Motion Recipes Gallery）
 
 > **原子独立性 & 动效皮肤解耦原则**：每一个动效模版只专注做好**一种**独立动效，且全部接入 [theme.js](./examples/motion-recipes/theme.js) 支持 4 套截然不同的美术皮肤实时切换，不绑死任何单一风格。
 
@@ -44,6 +44,10 @@
 | <img src="./examples/motion-recipes/previews/29-masked-slot-headline.gif" width="240" alt="29 Masked Slot Headline" /> | **29 · 遮罩切出与滚轮标题**（`3.6s`）<br/>瑞士平面风硬切基线遮罩拉出 + 行内关键词老虎机纵列轮播变色。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#29-masked-slot-headline)<br/>[查看源码](./examples/motion-recipes/29-masked-slot-headline.html) |
 | <img src="./examples/motion-recipes/previews/30-aurora-grain-backdrop.gif" width="240" alt="30 Aurora Grain Backdrop" /> | **30 · 流体极光与电影颗粒底纹**（`4.0s`）<br/>四重闭合利萨如轨道极光渐变 + SVG 胶片颗粒抗 H.264 压制色带，万能氛围垫底。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#30-aurora-grain-backdrop)<br/>[查看源码](./examples/motion-recipes/30-aurora-grain-backdrop.html) |
 | <img src="./examples/motion-recipes/previews/31-cinematic-cta-outro.gif" width="240" alt="31 Cinematic CTA Outro" /> | **31 · 商业收口与指令尾板**（`3.6s`）<br/>柔光晕绽放 + 品牌徽标与标题锁版 + 双重扫光 CTA 命令条，商业宣传片终幕收口。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#31-cinematic-cta-outro)<br/>[查看源码](./examples/motion-recipes/31-cinematic-cta-outro.html) |
+| <img src="./examples/motion-recipes/previews/32-spring-physics-lab.gif" width="240" alt="32 Physical Spring Solver Lab" /> | **32 · 物理弹簧手感实验室**（`3.6s`）<br/>`motion-core.js` 真二阶弹簧求解器对照：临界阻尼（零过冲）/ 微回弹 / 活力弹 / 过阻尼。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#32-spring-physics-lab)<br/>[查看源码](./examples/motion-recipes/32-spring-physics-lab.html) |
+| <img src="./examples/motion-recipes/previews/33-svg-path-flight.gif" width="240" alt="33 SVG Path Flight" /> | **33 · SVG 曲线切线流光飞行**（`3.6s`）<br/>`evolvePath()` 实时描边与彗尾 + `followPath()` 沿贝塞尔曲线自动对齐切线角飞行。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#33-svg-path-flight)<br/>[查看源码](./examples/motion-recipes/33-svg-path-flight.html) |
+| <img src="./examples/motion-recipes/previews/34-organic-morph-noise.gif" width="240" alt="34 Organic Noise & OKLCH Morph" /> | **34 · 有机噪点与矢量形态变形**（`4.0s`）<br/>等弧长 SVG 形态变形 + OKLCH 感知色域恒亮过渡 + 确定性噪声粒子与手持微呼吸运镜。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#34-organic-morph-noise)<br/>[查看源码](./examples/motion-recipes/34-organic-morph-noise.html) |
+| <img src="./examples/motion-recipes/previews/35-audio-fft-reactive.gif" width="240" alt="35 Audio-Reactive FFT Spectrum" /> | **35 · 真实 FFT 频谱声浪律动**（`3.6s`）<br/>直接消费 `audio_synth.py --write-fft` 60fps 频谱 JSON，驱动 24 段声柱与低频脉冲环。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#35-audio-fft-reactive)<br/>[查看源码](./examples/motion-recipes/35-audio-fft-reactive.html) |
 
 ## 核心能力
 
@@ -51,8 +55,8 @@
   - 支持 `edge-tts`（神经网络多语种人声）、macOS `say` 离线兜底，并预留 Gemini TTS / ElevenLabs / CosyVoice 等扩展接口；
   - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
   - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
-- **动效系统（真引擎 + 数学曲线 + 整屏转场 + 实景 UI 锁帧录制）**
-  - 内置 31 套独立原子动效与整屏转场范式（含 6 套真双幕整屏转场、虚拟推拉聚焦运镜、AI 流式对话、极光电影颗粒与商业收口尾板），全部支持 4 套美术皮肤实时解耦预览与离线 60fps 直出；
+- **动效系统（零依赖物理内核 + 整屏转场 + 光学动态模糊 + 实景 UI 锁帧录制）**
+  - 内置 35 套独立原子动效、6 套真双幕整屏转场与零依赖物理算法内核 [motion-core.js](./examples/motion-recipes/motion-core.js)（真二阶物理弹簧、OKLCH 感知色域、确定性噪声、SVG 路径切线飞行/变形、FFT 音频频谱），并支持 `render_video.mjs --motion-blur` 电影光学快门动态模糊；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；
   - 解决无头 Chrome 软件 WebGL2 渲染与安全上下文（`127.0.0.1` 本地路由拦截）等工程坑点。
 - **编配与多端排版（16:9 / 9:16 / 3:4）**

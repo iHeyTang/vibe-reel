@@ -43,6 +43,8 @@ const outMp4 = getArg("--out", null);
 const previewDir = getArg("--preview-dir", null);
 const previewTimesRaw = getArg("--preview-times", null);
 const pwRoot = getArg("--playwright-root", path.join(process.cwd(), "package.json"));
+const motionBlur = Math.max(1, Math.min(16, Number(getArg("--motion-blur", "1")) || 1));
+const shutterAngle = Math.max(10, Math.min(360, Number(getArg("--shutter-angle", "180")) || 180));
 
 // Parse extra virtual route mounts: --mount /packages=/abs/path/packages
 const mounts = getAllArgs("--mount").map((spec) => {
@@ -146,14 +148,21 @@ if (!outMp4) {
 fs.mkdirSync(path.dirname(path.resolve(outMp4)), { recursive: true });
 
 const totalFrames = Math.round(duration * fps);
+const shutterFrac = shutterAngle / 360;
+const baseColorVf = "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p";
+const vfChain = motionBlur > 1
+  ? `tmix=frames=${motionBlur},select='eq(mod(n\\,${motionBlur})\\,${motionBlur - 1})',setpts=N/(${fps}*TB),${baseColorVf}`
+  : baseColorVf;
+
 const ffArgs = [
   "-y",
   "-f", "image2pipe",
   "-vcodec", "mjpeg",
-  "-framerate", String(fps),
+  "-framerate", String(fps * motionBlur),
   "-i", "-",
   ...(audioPath ? ["-i", path.resolve(audioPath)] : []),
-  "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
+  "-vf", vfChain,
+  ...(motionBlur > 1 ? ["-r", String(fps)] : []),
   "-c:v", "libx264",
   "-preset", "medium",
   "-crf", "17",
@@ -175,17 +184,23 @@ ff.stderr.on("data", (d) => { ffErr += d.toString(); });
 
 const startMs = Date.now();
 for (let f = 0; f < totalFrames; f++) {
-  const t = f / fps;
-  await page.evaluate((sec) => window.__renderTime(sec), t);
-  const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 96 });
-  if (!ff.stdin.write(Buffer.from(data, "base64"))) {
-    await new Promise((r) => ff.stdin.once("drain", r));
+  for (let s = 0; s < motionBlur; s++) {
+    const subOffset = motionBlur > 1
+      ? (shutterFrac * (motionBlur - 1 - s)) / (motionBlur - 1)
+      : 0;
+    const t = Math.max(0, (f - subOffset) / fps);
+    await page.evaluate((sec) => window.__renderTime(sec), t);
+    const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 96 });
+    if (!ff.stdin.write(Buffer.from(data, "base64"))) {
+      await new Promise((r) => ff.stdin.once("drain", r));
+    }
   }
   if ((f + 1) % (fps * 4) === 0 || f === totalFrames - 1) {
     const elapsed = (Date.now() - startMs) / 1000;
     const rate = (f + 1) / elapsed;
     const eta = ((totalFrames - f - 1) / Math.max(0.1, rate)).toFixed(0);
-    console.log(`Progress: ${f + 1}/${totalFrames} (${(((f + 1) / totalFrames) * 100).toFixed(1)}%) | ${rate.toFixed(1)} fps | ETA ${eta}s`);
+    const mbTag = motionBlur > 1 ? ` [shutter ${motionBlur}x/${shutterAngle}°]` : "";
+    console.log(`Progress: ${f + 1}/${totalFrames} (${(((f + 1) / totalFrames) * 100).toFixed(1)}%) | ${rate.toFixed(1)} fps${mbTag} | ETA ${eta}s`);
   }
 }
 

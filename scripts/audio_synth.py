@@ -241,6 +241,60 @@ def section_for_bar(bar: int, sections: list[dict]) -> str:
     return "groove"
 
 
+def export_fft_json(mix: np.ndarray, dur: float, out_path: str, fps: int = 60, bands: int = 24):
+    """Extract log-spaced 60fps FFT spectrum bands for audio-reactive visuals (VibeMotion.sampleFFT)."""
+    mono = 0.5 * (mix[0] + mix[1])
+    total_frames = max(1, int(round(dur * fps)))
+    n_fft = 2048
+    half = n_fft // 2
+    window = np.hanning(n_fft)
+    freqs = np.fft.rfftfreq(n_fft, d=1.0 / SR)
+    edges = np.geomspace(40.0, 14000.0, bands + 1)
+
+    band_slices = []
+    for b in range(bands):
+        idx = np.where((freqs >= edges[b]) & (freqs < edges[b + 1]))[0]
+        if len(idx) == 0:
+            nearest = int(np.argmin(np.abs(freqs - 0.5 * (edges[b] + edges[b + 1]))))
+            idx = np.array([nearest])
+        band_slices.append(idx)
+
+    raw = np.zeros((total_frames, bands), dtype=np.float64)
+    padded = np.pad(mono, (half, half), mode="constant")
+    for f in range(total_frames):
+        center = int(round((f / fps) * SR)) + half
+        seg = padded[center - half : center + half]
+        if len(seg) < n_fft:
+            seg = np.pad(seg, (0, n_fft - len(seg)))
+        mag = np.abs(np.fft.rfft(seg * window)) / (n_fft * 0.25)
+        for b, idx in enumerate(band_slices):
+            raw[f, b] = float(np.sqrt(np.mean(mag[idx] ** 2)))
+
+    # Perceptual log compression + smooth attack/release envelope + peak normalization
+    comp = np.log1p(raw * 18.0)
+    peak = float(np.percentile(comp, 99.5)) if comp.size else 1.0
+    norm = np.clip(comp / max(peak, 1e-6), 0.0, 1.0)
+    smoothed = np.zeros_like(norm)
+    for f in range(total_frames):
+        if f == 0:
+            smoothed[f] = norm[f]
+        else:
+            prev = smoothed[f - 1]
+            cur = norm[f]
+            smoothed[f] = np.where(cur > prev, 0.65 * cur + 0.35 * prev, 0.28 * cur + 0.72 * prev)
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    payload = {
+        "fps": fps,
+        "bands": bands,
+        "duration": round(dur, 4),
+        "frames": [[round(float(v), 3) for v in row] for row in smoothed],
+    }
+    with open(out_path, "w", encoding="utf-8") as fp:
+        json.dump(payload, fp, separators=(",", ":"))
+    print(f"Audio FFT spectrum written: {out_path} ({total_frames} frames x {bands} bands @ {fps}fps)")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Synthesize beat-locked BGM, SFX, and ducked VO master WAV")
     parser.add_argument("--timeline", required=True, help="Path to timeline.json")
@@ -248,6 +302,9 @@ def main():
     parser.add_argument("--presets", default=DEFAULT_PRESETS_PATH, help="Path to chord-progressions.json")
     parser.add_argument("--out", required=True, help="Output master WAV path")
     parser.add_argument("--seed", type=int, default=42, help="Deterministic RNG seed")
+    parser.add_argument("--write-fft", default=None, help="Optional JSON path to export 60fps FFT spectrum bands")
+    parser.add_argument("--fft-fps", type=int, default=60, help="Frame rate for exported FFT spectrum (default 60)")
+    parser.add_argument("--fft-bands", type=int, default=24, help="Number of log-spaced FFT bands (default 24)")
     args = parser.parse_args()
 
     tl = json.load(open(args.timeline, "r", encoding="utf-8"))
@@ -476,6 +533,8 @@ def main():
     )
     os.remove(raw_wav)
     print(f"Master audio created: {args.out} ({dur:.3f}s @ {bpm} BPM, preset={preset_id})")
+    if args.write_fft:
+        export_fft_json(mix, dur, args.write_fft, fps=args.fft_fps, bands=args.fft_bands)
 
 
 if __name__ == "__main__":

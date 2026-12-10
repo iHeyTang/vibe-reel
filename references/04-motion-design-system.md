@@ -36,6 +36,19 @@ const beatBump = (t, bpm = 120, offset = 0) => {
 };
 ```
 
+### 进阶物理与图形内核：`motion-core.js`（零依赖 Remotion 级算法库）
+
+当需要超越基础缓动曲线的高级手感与矢量物理能力时，直接引入 [examples/motion-recipes/motion-core.js](../examples/motion-recipes/motion-core.js)（暴露 `window.VibeMotion`）：
+
+| 原语接口 | 核心能力 | 典型演示配方 |
+| :--- | :--- | :--- |
+| `spring()` / `measureSpring()` | 真二阶谐振微分方程解析解，支持 `critical`（Apple 零过冲）/ `snappy` / `bouncy` / `heavy` 与精确静止时长计算 | `32-spring-physics-lab` |
+| `interpolate()` / `interpolateOKLCH()` | 声明式多段关键帧映射 + **OKLCH 感知色域恒亮色彩插值**（告别 RGB 中间段发灰） | `34-organic-morph-noise` |
+| `evolvePath()` / `followPath()` | SVG 路径精准描边、激光彗尾，以及沿任意三次贝塞尔曲线**自动对齐切线角飞行** | `33-svg-path-flight` |
+| `samplePathPoints()` / `morphPointsToPath()` | 任意闭合矢量路径等弧长重采样 + 平滑二次样条形态变形（SVG Morphing） | `34-organic-morph-noise` |
+| `noise2D()` / `handheldCamera()` | 确定性有机梯度噪声，实现自然飘浮微粒与纪录片级**手持摄影机微呼吸运镜** | `34-organic-morph-noise` |
+| `sampleFFT()` / `synthBeatSpectrum()` | 消费 `audio_synth.py --write-fft` 导出的 60fps 真音频频谱 JSON（含 `bass/mid/treble`） | `35-audio-fft-reactive` |
+
 ## 二、高留存宣传片的“黄金 6 幕叙事曲线”
 
 无论是做交互组件、AI 工具还是创意网站，这套结构在 30–55 秒内完播率最高：
@@ -92,4 +105,4 @@ const beatBump = (t, bpm = 120, offset = 0) => {
 
 ## 七、直接查阅可运行原子动效配方
 
-前往 [examples/motion-recipes/README.md](../examples/motion-recipes/README.md)，全部 **31 个独立原子动效与整屏转场**都支持在线切换 4 套美术皮肤、`16:9 / 9:16` 画幅与拖动时间轴实时预览。多幕整屏转场编排规范见 [08-scene-transitions.md](./08-scene-transitions.md)。
+前往 [examples/motion-recipes/README.md](../examples/motion-recipes/README.md)，全部 **35 个独立原子动效、整屏转场与物理算法示范**都支持在线切换 4 套美术皮肤、`16:9 / 9:16` 画幅与拖动时间轴实时预览。多幕整屏转场编排规范见 [08-scene-transitions.md](./08-scene-transitions.md)。

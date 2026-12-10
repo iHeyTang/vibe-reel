@@ -1,0 +1,263 @@
+<!doctype html>
+<!-- Recipe 35: Audio-Reactive 24-Band FFT Spectrum Visualizer (Compatible with audio_synth.py --write-fft, 0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 35 · Audio-Reactive FFT Spectrum</title>
+  <script src="./theme.js"></script>
+  <script src="./motion-core.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      padding: clamp(16px, 4.2vmin, 48px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(14px, 2.6vmin, 24px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    #bass-halo {
+      position: absolute; left: 50%; top: 50%;
+      width: clamp(220px, 50vmin, 520px); height: clamp(220px, 50vmin, 520px);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(168, 85, 247, 0.16) 46%, transparent 72%);
+      transform: translate(-50%, -50%);
+      pointer-events: none; will-change: transform, opacity;
+    }
+
+    .fft-card {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 780px;
+      border-radius: clamp(16px, 2.8vmin, 26px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      padding: clamp(16px, 3vmin, 28px);
+      display: flex; flex-direction: column; gap: clamp(14px, 2.4vmin, 22px);
+    }
+
+    .fft-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fft-title-grp { display: flex; align-items: center; gap: 10px; }
+    #pulse-orb {
+      width: 14px; height: 14px; border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #ec4899);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      will-change: transform;
+    }
+    .fft-title {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 2.6vmin, 22px); font-weight: 900; letter-spacing: -0.02em;
+    }
+    .fft-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; color: var(--ink-3);
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+
+    /* 24-Band Mirrored Spectrum Arena */
+    .eq-arena {
+      position: relative;
+      height: clamp(136px, 27vmin, 214px);
+      border-radius: 14px;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px) 0 0 / 100% 25%,
+        var(--stage-base);
+      border: 1px solid var(--border);
+      padding: clamp(12px, 2vmin, 18px) clamp(10px, 2vmin, 20px);
+      display: grid; grid-template-columns: repeat(24, 1fr);
+      gap: clamp(3px, 0.7vmin, 7px);
+      align-items: end;
+    }
+
+    .band-col {
+      position: relative; height: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .band-bar {
+      width: 100%; height: 100%;
+      border-radius: 999px 999px 3px 3px;
+      transform-origin: bottom center;
+      will-change: transform;
+    }
+    .band-cap {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      height: 3.5px; border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+      will-change: transform;
+    }
+    :root[data-theme="studio-paper"] .band-cap,
+    :root[data-theme="warm-editorial"] .band-cap,
+    :root[data-theme="dopamine-pop"] .band-cap {
+      background: var(--ink);
+      box-shadow: none;
+    }
+
+    /* Bass / Mid / Treble Live Telemetry Meters */
+    .meters {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.6vmin, 14px);
+    }
+    .meter {
+      padding: clamp(9px, 1.6vmin, 13px);
+      border-radius: 12px;
+      background: var(--stage-base);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .m-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 900;
+    }
+    .m-k { color: var(--ink-3); }
+    .m-v { color: var(--ink); }
+    .m-track {
+      height: 6px; border-radius: 999px; background: var(--track-bg); overflow: hidden;
+    }
+    .m-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      transform-origin: left center; will-change: transform;
+    }
+
+    .foot-note {
+      position: relative; z-index: 2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 700; color: var(--ink-3);
+      text-align: center; letter-spacing: 0.06em;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .eq-arena { gap: 2.5px; padding: 12px 8px; }
+      .meters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bass-halo"></div>
+
+  <div class="fft-card">
+    <div class="fft-top">
+      <div class="fft-title-grp">
+        <div id="pulse-orb"></div>
+        <h1 class="fft-title">FFT 真实音频频谱律动</h1>
+      </div>
+      <span class="fft-tag" id="fft-mode">24 BANDS · 120 BPM · 60 FPS</span>
+    </div>
+
+    <div class="eq-arena" id="eq-arena"></div>
+
+    <div class="meters">
+      <div class="meter">
+        <div class="m-head"><span class="m-k">BASS · 40–250Hz</span><span class="m-v" id="v-bass">00%</span></div>
+        <div class="m-track"><div class="m-fill" id="f-bass" style="background:linear-gradient(90deg,#38bdf8,#6366f1)"></div></div>
+      </div>
+      <div class="meter">
+        <div class="m-head"><span class="m-k">MID · 250–2.5kHz</span><span class="m-v" id="v-mid">00%</span></div>
+        <div class="m-track"><div class="m-fill" id="f-mid" style="background:linear-gradient(90deg,#818cf8,#c084fc)"></div></div>
+      </div>
+      <div class="meter">
+        <div class="m-head"><span class="m-k">TREBLE · 2.5–14kHz</span><span class="m-v" id="v-treble">00%</span></div>
+        <div class="m-track"><div class="m-fill" id="f-treble" style="background:linear-gradient(90deg,#ec4899,#f97316)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">DRIVEN BY audio_synth.py --write-fft · VibeMotion.sampleFFT()</div>
+
+  <script>
+    const { sampleFFT, synthBeatSpectrum, interpolateColors } = window.VibeMotion;
+    const BANDS = 24;
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    const arena = document.getElementById("eq-arena");
+    const bassHalo = document.getElementById("bass-halo");
+    const pulseOrb = document.getElementById("pulse-orb");
+    const vBass = document.getElementById("v-bass");
+    const vMid = document.getElementById("v-mid");
+    const vTreble = document.getElementById("v-treble");
+    const fBass = document.getElementById("f-bass");
+    const fMid = document.getElementById("f-mid");
+    const fTreble = document.getElementById("f-treble");
+
+    const cols = [];
+    for (let i = 0; i < BANDS; i++) {
+      const u = i / (BANDS - 1);
+      const colTop = interpolateColors(u, [0, 0.5, 1], ["#38bdf8", "#818cf8", "#ec4899"]);
+      const colBot = interpolateColors(u, [0, 0.5, 1], ["#0284c7", "#4f46e5", "#be185d"]);
+      const col = document.createElement("div");
+      col.className = "band-col";
+      col.innerHTML = `
+        <div class="band-bar" style="background:linear-gradient(180deg, ${colTop}, ${colBot})"></div>
+        <div class="band-cap"></div>
+      `;
+      arena.appendChild(col);
+      cols.push({
+        col,
+        bar: col.querySelector(".band-bar"),
+        cap: col.querySelector(".band-cap"),
+      });
+    }
+
+    function readSpectrum(t) {
+      if (window.__fftData && Array.isArray(window.__fftData.frames)) {
+        return sampleFFT(window.__fftData, t);
+      }
+      return synthBeatSpectrum(t, 120, BANDS);
+    }
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const spec = readSpectrum(time);
+      // Peak-hold lookback across prior 0.14s (100% deterministic — no stateful decay bugs!)
+      const prev1 = readSpectrum(Math.max(0, time - 0.05));
+      const prev2 = readSpectrum(Math.max(0, time - 0.11));
+
+      const colH = cols[0].col.clientHeight || 160;
+      for (let i = 0; i < BANDS; i++) {
+        const v = Math.max(0.06, spec.bands[i] || 0);
+        const peak = Math.max(v, (prev1.bands[i] || 0) * 0.94, (prev2.bands[i] || 0) * 0.86);
+        cols[i].bar.style.transform = `scaleY(${v.toFixed(4)})`;
+        const capY = -(peak * (colH - 6));
+        cols[i].cap.style.transform = `translate3d(0, ${capY.toFixed(1)}px, 0)`;
+      }
+
+      // Bass energy drives ambient halo & status orb thump
+      const haloScale = 0.82 + spec.bass * 0.42;
+      bassHalo.style.transform = `translate(-50%, -50%) scale(${haloScale.toFixed(3)})`;
+      bassHalo.style.opacity = (0.35 + spec.bass * 0.55).toFixed(3);
+      pulseOrb.style.transform = `scale(${(0.88 + spec.bass * 0.46).toFixed(3)})`;
+
+      fBass.style.transform = `scaleX(${Math.max(0.04, spec.bass).toFixed(3)})`;
+      fMid.style.transform = `scaleX(${Math.max(0.04, spec.mid).toFixed(3)})`;
+      fTreble.style.transform = `scaleX(${Math.max(0.04, spec.treble).toFixed(3)})`;
+      vBass.textContent = `${String(Math.round(spec.bass * 100)).padStart(2, "0")}%`;
+      vMid.textContent = `${String(Math.round(spec.mid * 100)).padStart(2, "0")}%`;
+      vTreble.textContent = `${String(Math.round(spec.treble * 100)).padStart(2, "0")}%`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

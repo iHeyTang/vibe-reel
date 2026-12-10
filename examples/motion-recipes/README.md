@@ -39,6 +39,10 @@
 | ![29-masked-slot-headline](./previews/29-masked-slot-headline.gif) | [29-masked-slot-headline.html](./29-masked-slot-headline.html)<br/>遮罩切出与滚轮标题 | 文字排版 · `3.6s` | 瑞士平面风硬切基线遮罩、行内关键词老虎机纵列轮播变色 | [▶ 演示](https://iheytang.github.io/vibe-reel/#29-masked-slot-headline) |
 | ![30-aurora-grain-backdrop](./previews/30-aurora-grain-backdrop.gif) | [30-aurora-grain-backdrop.html](./30-aurora-grain-backdrop.html)<br/>流体极光与电影颗粒底纹 | 合集收尾 · `4.0s` | 闭合利萨如轨道极光渐变 + SVG 胶片噪点抗色带 + 磨砂样张 | [▶ 演示](https://iheytang.github.io/vibe-reel/#30-aurora-grain-backdrop) |
 | ![31-cinematic-cta-outro](./previews/31-cinematic-cta-outro.gif) | [31-cinematic-cta-outro.html](./31-cinematic-cta-outro.html)<br/>商业收口与指令尾板 | 合集收尾 · `3.6s` | 柔光晕绽放、遮罩品牌锁版与双重斜向扫光 CTA 胶囊命令条 | [▶ 演示](https://iheytang.github.io/vibe-reel/#31-cinematic-cta-outro) |
+| ![32-spring-physics-lab](./previews/32-spring-physics-lab.gif) | [32-spring-physics-lab.html](./32-spring-physics-lab.html)<br/>物理弹簧手感实验室 | 交互体验 · `3.6s` | `VibeMotion.spring()` 二阶谐振解析解、临界阻尼零过冲与 `measureSpring()` | [▶ 演示](https://iheytang.github.io/vibe-reel/#32-spring-physics-lab) |
+| ![33-svg-path-flight](./previews/33-svg-path-flight.gif) | [33-svg-path-flight.html](./33-svg-path-flight.html)<br/>SVG 曲线切线流光飞行 | 镜头叙事 · `3.6s` | `evolvePath()` 轨迹描边/彗尾 + `followPath()` 贝塞尔切线自动转向飞行 | [▶ 演示](https://iheytang.github.io/vibe-reel/#33-svg-path-flight) |
+| ![34-organic-morph-noise](./previews/34-organic-morph-noise.gif) | [34-organic-morph-noise.html](./34-organic-morph-noise.html)<br/>有机噪点与矢量形态变形 | 矩阵演示 · `4.0s` | 等弧长 SVG 形态变形 + OKLCH 色彩插值 + `noise2D()` 粒子与手持微呼吸运镜 | [▶ 演示](https://iheytang.github.io/vibe-reel/#34-organic-morph-noise) |
+| ![35-audio-fft-reactive](./previews/35-audio-fft-reactive.gif) | [35-audio-fft-reactive.html](./35-audio-fft-reactive.html)<br/>真实 FFT 频谱声浪律动 | 数据与代码 · `3.6s` | 消费 `audio_synth.py --write-fft` 60fps 频谱 JSON、确定性峰值帽与低频光环 | [▶ 演示](https://iheytang.github.io/vibe-reel/#35-audio-fft-reactive) |
 
 ## 如何沉淀新动效配方（自动接入演示馆）
 

@@ -373,6 +373,54 @@
       "bpm": 120,
       "bestFor": "旗舰发布会商业片尾转化收口：柔光晕绽放 + 品牌徽标与标题锁版 + 双重扫光 CTA 胶囊命令条",
       "techniques": ["Aura Bloom Lockup", "Masked Wordmark", "Dual Specular Sheen", "CTA Pulse Badge"]
+    },
+    {
+      "id": "32-spring-physics-lab",
+      "file": "32-spring-physics-lab.html",
+      "preview": "previews/32-spring-physics-lab.gif",
+      "title": "物理弹簧手感实验室",
+      "enTitle": "Physical Spring Solver Lab",
+      "category": "交互体验",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "motion-core.js 二阶谐振弹簧求解器对照：同步演示 Apple 临界阻尼（零过冲）、微回弹、活力弹与过阻尼曲线与精确静止耗时",
+      "techniques": ["2nd-Order Spring ODE", "Critical Damping", "measureSpring()", "Live Curve Trace"]
+    },
+    {
+      "id": "33-svg-path-flight",
+      "file": "33-svg-path-flight.html",
+      "preview": "previews/33-svg-path-flight.gif",
+      "title": "SVG 曲线切线流光飞行",
+      "enTitle": "SVG Path Evolve & Tangent Flight",
+      "category": "镜头叙事",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "产品路线图、物流/AI 航迹与手写轨迹动画：evolvePath() 描边与激光彗尾 + followPath() 沿任意贝塞尔曲线自动对齐切线角飞行",
+      "techniques": ["evolvePath() Trail", "followPath() Tangent", "Laser Comet Tail", "Waypoint Spring Pop"]
+    },
+    {
+      "id": "34-organic-morph-noise",
+      "file": "34-organic-morph-noise.html",
+      "preview": "previews/34-organic-morph-noise.gif",
+      "title": "有机噪点与矢量形态变形",
+      "enTitle": "Organic Noise & OKLCH SVG Morph",
+      "category": "矩阵演示",
+      "duration": 4.0,
+      "bpm": 120,
+      "bestFor": "品牌图形百变演化与高阶视觉主幕：等弧长 SVG 形态变形 + OKLCH 感知色域恒亮插值 + 确定性 2D 噪声粒子与手持微呼吸运镜",
+      "techniques": ["Arc-Length SVG Morph", "OKLCH Color Ramp", "Deterministic Noise2D", "Handheld Camera Drift"]
+    },
+    {
+      "id": "35-audio-fft-reactive",
+      "file": "35-audio-fft-reactive.html",
+      "preview": "previews/35-audio-fft-reactive.gif",
+      "title": "真实 FFT 频谱声浪律动",
+      "enTitle": "Audio-Reactive FFT Spectrum",
+      "category": "数据与代码",
+      "duration": 3.6,
+      "bpm": 120,
+      "bestFor": "音频可视化、播客/音乐产品与节拍高潮幕：直接消费 audio_synth.py --write-fft 60fps 频谱 JSON，驱动 24 段声柱、峰值帽与低频光环",
+      "techniques": ["60fps FFT JSON", "Lookback Peak Caps", "OKLCH EQ Ramp", "Bass Halo Pulse"]
     }
   ]
 }

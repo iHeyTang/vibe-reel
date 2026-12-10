@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- Recipe 33: SVG Path Draw (evolvePath) & Tangent-Aligned Craft Flight (followPath) (0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 33 · SVG Path Evolve & Tangent Flight</title>
+  <script src="./theme.js"></script>
+  <script src="./motion-core.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(14px, 4vmin, 44px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(12px, 2vmin, 20px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .hud-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 5px 14px; border-radius: 999px;
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; color: var(--ink-2);
+    }
+    .hud-accent { color: var(--accent-1); }
+
+    .route-card {
+      position: relative;
+      width: 100%; max-width: 820px; flex: 1; min-height: 0;
+      border-radius: clamp(16px, 2.8vmin, 26px);
+      background: var(--stage-bg);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: clamp(12px, 2.5vmin, 28px);
+    }
+
+    #flight-svg {
+      width: 100%; height: 100%; overflow: visible;
+    }
+
+    .wp-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; font-weight: 900; fill: var(--ink-2);
+      letter-spacing: 0.08em;
+    }
+    .wp-sub {
+      font-family: var(--font-sans);
+      font-size: 12px; font-weight: 700; fill: var(--ink-3);
+    }
+
+    .foot-caption {
+      font-size: clamp(11px, 1.65vmin, 14px); font-weight: 600;
+      color: var(--ink-2); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-bar">
+    <span>FOLLOWPATH()</span>
+    <span>·</span>
+    <span class="hud-accent" id="prog-read">00%</span>
+    <span>·</span>
+    <span id="ang-read">HDG +00.0°</span>
+  </div>
+
+  <div class="route-card">
+    <svg id="flight-svg" viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="route-grad" x1="50" y1="280" x2="710" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="52%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <filter id="glow33" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Ghost Blueprint Guide Path -->
+      <path id="guide-path"
+            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
+            fill="none" stroke="var(--caliper)" stroke-width="2" stroke-dasharray="6 8" opacity="0.55"/>
+
+      <!-- Drawn Solid Trail (evolvePath) -->
+      <path id="drawn-path"
+            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
+            fill="none" stroke="url(#route-grad)" stroke-width="4.5" stroke-linecap="round"/>
+
+      <!-- Hot Traveling Laser Comet Tail (evolvePath with tail) -->
+      <path id="comet-path"
+            d="M 66 274 C 165 274, 185 88, 316 108 C 430 125, 444 268, 560 226 C 632 200, 654 114, 704 82"
+            fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" filter="url(#glow33)" opacity="0.9"/>
+
+      <!-- Waypoint Nodes along exact path ratios -->
+      <g id="wp-0" transform="translate(66, 274)">
+        <circle class="wp-ring" r="18" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0"/>
+        <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#38bdf8" stroke-width="3"/>
+        <text class="wp-label" x="0" y="34" text-anchor="middle">01 · ORIGIN</text>
+        <text class="wp-sub" x="0" y="50" text-anchor="middle">脚本起飞</text>
+      </g>
+      <g id="wp-1" transform="translate(316, 108)">
+        <circle class="wp-ring" r="18" fill="none" stroke="#818cf8" stroke-width="2" opacity="0"/>
+        <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#818cf8" stroke-width="3"/>
+        <text class="wp-label" x="0" y="-26" text-anchor="middle">02 · APEX</text>
+        <text class="wp-sub" x="0" y="-12" text-anchor="middle">切线自转</text>
+      </g>
+      <g id="wp-2" transform="translate(560, 226)">
+        <circle class="wp-ring" r="18" fill="none" stroke="#c084fc" stroke-width="2" opacity="0"/>
+        <circle class="wp-core" r="7.5" fill="var(--surface)" stroke="#c084fc" stroke-width="3"/>
+        <text class="wp-label" x="0" y="34" text-anchor="middle">03 · BOOST</text>
+        <text class="wp-sub" x="0" y="50" text-anchor="middle">彗尾加速</text>
+      </g>
+      <g id="wp-3" transform="translate(704, 82)">
+        <circle class="wp-ring" r="20" fill="none" stroke="#ec4899" stroke-width="2.5" opacity="0"/>
+        <circle class="wp-core" r="8.5" fill="var(--surface)" stroke="#ec4899" stroke-width="3"/>
+        <text class="wp-label" x="-10" y="-26" text-anchor="middle">04 · SHIP</text>
+        <text class="wp-sub" x="-10" y="-12" text-anchor="middle">60fps 抵达</text>
+      </g>
+
+      <!-- Tangent-Aligned Delta Craft -->
+      <g id="craft" filter="url(#glow33)">
+        <polygon points="22,0 -13,-12 -6,0 -13,12" fill="url(#route-grad)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="-4" cy="0" r="3" fill="#ffffff"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="foot-caption">任意三次贝塞尔曲线自动对齐切线角飞行 + 实时轨迹描边与激光彗尾</div>
+
+  <script>
+    const { Easing, evolvePath, followPath, spring, clamp01 } = window.VibeMotion;
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    const guidePath = document.getElementById("guide-path");
+    const drawnPath = document.getElementById("drawn-path");
+    const cometPath = document.getElementById("comet-path");
+    const craft = document.getElementById("craft");
+    const progRead = document.getElementById("prog-read");
+    const angRead = document.getElementById("ang-read");
+
+    const wpThresholds = [0.005, 0.385, 0.745, 0.985];
+    const wpNodes = [0, 1, 2, 3].map((i) => ({
+      ring: document.querySelector(`#wp-${i} .wp-ring`),
+      core: document.querySelector(`#wp-${i} .wp-core`),
+      th: wpThresholds[i],
+    }));
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      // Smooth flight 0.18 -> 2.78s (2.60s), crisp hold 2.78 -> 3.60s
+      const rawU = clamp01((time - 0.18) / 2.60);
+      const u = Easing.easeInOutCubic(rawU);
+
+      evolvePath(drawnPath, u);
+      evolvePath(cometPath, u, { tail: 0.15 });
+      const pose = followPath(guidePath, u);
+
+      const fadeComet = rawU > 0.01 && rawU < 0.99 ? 0.92 : 0;
+      cometPath.style.opacity = fadeComet.toFixed(3);
+
+      const scale = 0.85 + 0.15 * spring({ t: Math.max(0, time - 0.10), preset: "snappy" });
+      craft.setAttribute(
+        "transform",
+        `translate(${pose.x.toFixed(1)}, ${pose.y.toFixed(1)}) rotate(${pose.angleDeg.toFixed(2)}) scale(${scale.toFixed(3)})`
+      );
+
+      // Pop each waypoint halo ring right when the craft passes it
+      wpNodes.forEach((wp) => {
+        const passed = u >= wp.th;
+        if (!passed) {
+          wp.ring.setAttribute("opacity", "0");
+          wp.core.setAttribute("r", "7");
+          return;
+        }
+        const age = clamp01((u - wp.th) / 0.16);
+        const rPulse = 10 + age * 20;
+        wp.ring.setAttribute("r", rPulse.toFixed(1));
+        wp.ring.setAttribute("opacity", (1 - age).toFixed(3));
+        wp.core.setAttribute("r", (7.5 + 2.5 * Math.sin(age * Math.PI)).toFixed(2));
+      });
+
+      progRead.textContent = `${String(Math.round(u * 100)).padStart(2, "0")}%`;
+      const sign = pose.angleDeg >= 0 ? "+" : "";
+      angRead.textContent = `HDG ${sign}${pose.angleDeg.toFixed(1)}°`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

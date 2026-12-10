@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- Recipe 32: Physical 2nd-Order Spring Solver Lab (Critical / Snappy / Bouncy / Heavy, 0.0 - 3.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 32 · Physical Spring Solver Lab</title>
+  <script src="./theme.js"></script>
+  <script src="./motion-core.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(14px, 3.8vmin, 44px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(12px, 2.2vmin, 22px);
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-feature-settings: "tnum";
+    }
+
+    .head { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.35vmin, 11.5px); font-weight: 800; letter-spacing: 0.14em;
+      color: var(--ink-3);
+    }
+    .title {
+      font-family: var(--font-display);
+      font-size: clamp(19px, 3.5vmin, 32px); font-weight: 900; letter-spacing: -0.025em;
+    }
+
+    .lab-card {
+      width: 100%; max-width: 780px;
+      border-radius: clamp(16px, 2.6vmin, 24px);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
+      padding: clamp(12px, 2.4vmin, 24px);
+      display: flex; flex-direction: column; gap: clamp(10px, 1.9vmin, 16px);
+    }
+
+    .lane {
+      display: grid; grid-template-columns: minmax(110px, 152px) 1fr 78px;
+      align-items: center; gap: clamp(10px, 2vmin, 18px);
+      padding: clamp(8px, 1.5vmin, 12px) clamp(10px, 1.8vmin, 14px);
+      border-radius: 13px;
+      background: var(--stage-base);
+      border: 1px solid var(--border);
+    }
+
+    .lane-meta { display: flex; flex-direction: column; gap: 2px; }
+    .lane-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10.5px, 1.55vmin, 13px); font-weight: 900; letter-spacing: 0.04em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .lane-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .lane-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.15vmin, 10.5px); font-weight: 700; color: var(--ink-3);
+    }
+
+    /* Slider track with target line at x=82% so overshoot beyond 1.00 is visibly clear! */
+    .track {
+      position: relative; height: clamp(28px, 4.4vmin, 38px);
+      display: flex; align-items: center;
+    }
+    .track-rail {
+      position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+      transform: translateY(-50%); border-radius: 999px;
+      background: var(--track-bg);
+    }
+    .target-mark {
+      position: absolute; left: 82%; top: 3px; bottom: 3px;
+      width: 2px; border-radius: 999px;
+      background: var(--caliper);
+    }
+    .track-fill {
+      position: absolute; left: 0; top: 50%; height: 4px;
+      transform: translateY(-50%); border-radius: 999px;
+    }
+    .orb {
+      position: absolute; left: 0; top: 50%;
+      width: clamp(20px, 3.2vmin, 28px); height: clamp(20px, 3.2vmin, 28px);
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      will-change: left;
+    }
+
+    .spark-wrap {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+    }
+    .spark-svg { width: 72px; height: 24px; overflow: visible; }
+    .val-read {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.2vmin, 11px); font-weight: 800; color: var(--ink-2);
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .lane {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 6px 10px;
+      }
+      .track { grid-column: 1 / -1; order: 3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <span class="kicker">VIBEMOTION.SPRING() · EXACT 2ND-ORDER HARMONIC ODE</span>
+    <h1 class="title">物理弹簧四种阻尼手感对照</h1>
+  </div>
+
+  <div class="lab-card" id="lab-card"></div>
+
+  <script>
+    const { spring, measureSpring, clamp01 } = window.VibeMotion;
+
+    const LANES = [
+      { id: "critical", label: "CRITICAL", sub: "ζ=1.00 零过冲", color: "#0ea5e9", glow: "rgba(14,165,233,0.45)", cfg: { preset: "critical" } },
+      { id: "snappy",   label: "SNAPPY",   sub: "ζ=0.78 微回弹", color: "#6366f1", glow: "rgba(99,102,241,0.45)", cfg: { preset: "snappy" } },
+      { id: "bouncy",   label: "BOUNCY",   sub: "ζ=0.45 活力弹", color: "#f97316", glow: "rgba(249,115,22,0.45)", cfg: { preset: "bouncy" } },
+      { id: "heavy",    label: "HEAVY",    sub: "ζ=1.21 过阻尼", color: "#10b981", glow: "rgba(16,185,129,0.45)", cfg: { preset: "heavy" } },
+    ];
+
+    const lab = document.getElementById("lab-card");
+
+    function buildCurvePath(cfg) {
+      const pts = [];
+      for (let i = 0; i <= 48; i++) {
+        const ts = (i / 48) * 1.45;
+        const v = spring({ t: ts, ...cfg });
+        const x = (i / 48) * 72;
+        const y = 21 - v * 15;
+        pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
+      }
+      return pts.join(" ");
+    }
+
+    const els = LANES.map((lane) => {
+      const settle = measureSpring(lane.cfg);
+      const row = document.createElement("div");
+      row.className = "lane";
+      row.innerHTML = `
+        <div class="lane-meta">
+          <div class="lane-name"><span class="lane-dot" style="background:${lane.color}"></span>${lane.label}</div>
+          <div class="lane-sub">${lane.sub} · ${settle.toFixed(2)}s</div>
+        </div>
+        <div class="track">
+          <div class="track-rail"></div>
+          <div class="target-mark"></div>
+          <div class="track-fill" style="background:${lane.color}"></div>
+          <div class="orb" style="background:${lane.color};box-shadow:0 6px 18px ${lane.glow}"></div>
+        </div>
+        <div class="spark-wrap">
+          <svg class="spark-svg" viewBox="0 0 72 24" fill="none">
+            <line x1="0" y1="6" x2="72" y2="6" stroke="var(--caliper)" stroke-dasharray="2 2" stroke-width="1"/>
+            <path d="${buildCurvePath(lane.cfg)}" stroke="${lane.color}" stroke-width="2" stroke-linecap="round"/>
+            <circle class="spark-dot" cx="0" cy="21" r="2.8" fill="${lane.color}"/>
+          </svg>
+          <span class="val-read">0.000</span>
+        </div>
+      `;
+      lab.appendChild(row);
+      return {
+        lane,
+        fill: row.querySelector(".track-fill"),
+        orb: row.querySelector(".orb"),
+        sdot: row.querySelector(".spark-dot"),
+        val: row.querySelector(".val-read"),
+      };
+    });
+
+    const DUR = 3.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      // Forward impulse 0.16 -> 2.35s, crisp return spring 2.35 -> 3.60s
+      const isReturn = time >= 2.35;
+      const localT = isReturn ? (time - 2.35) : Math.max(0, time - 0.16);
+
+      els.forEach(({ lane, fill, orb, sdot, val }) => {
+        const raw = isReturn
+          ? 1 - spring({ t: localT, preset: "critical" })
+          : spring({ t: localT, ...lane.cfg });
+
+        const pct = Math.max(2, Math.min(97, raw * 82));
+        orb.style.left = `${pct.toFixed(2)}%`;
+        fill.style.width = `${Math.max(0, pct).toFixed(2)}%`;
+
+        const plotT = isReturn ? 0 : Math.min(1.45, localT);
+        const sx = (plotT / 1.45) * 72;
+        const sy = 21 - raw * 15;
+        sdot.setAttribute("cx", sx.toFixed(1));
+        sdot.setAttribute("cy", sy.toFixed(1));
+        val.textContent = raw.toFixed(3);
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

@@ -57,3 +57,18 @@
 ## 六、扩展新曲风
 
 打开 [resources/chord-progressions.json](../resources/chord-progressions.json)，复制一份预设修改 `bpm`、`chords`（MIDI 音高数组）、`bassRoots`、`arps` 即可无缝生效；在 `scripts/audio_synth.py` 中还可继续扩展 808 Sub Bass、Trap Hi-Hat Rolls、Lofi Vinyl Crackle 等新乐器函数。
+
+## 六、导出 60fps 真音频 FFT 频谱（驱动声浪与光环律动）
+
+在混音命令后追加 `--write-fft`，`scripts/audio_synth.py` 会在混音完成后用 NumPy 对最终立体声主轨跑 2048 点 Hann 窗对数分频 FFT（`40Hz – 14kHz`，默认 `24` 频段、`60fps`），带起音/释音平滑包络，直接输出轻量 JSON：
+
+```sh
+python3 scripts/audio_synth.py \
+  --timeline ./work/timeline.json \
+  --vo-dir ./work/vo \
+  --out ./work/master_audio.wav \
+  --write-fft ./work/audio_fft.json \
+  --fft-fps 60 --fft-bands 24
+```
+
+舞台页面引入 [motion-core.js](../examples/motion-recipes/motion-core.js) 后，只需调用 `VibeMotion.sampleFFT(fftData, t)` 即可拿到当前秒数的 24 段频谱及 `bass / mid / treble / energy` 标量（参考示例 [35-audio-fft-reactive.html](../examples/motion-recipes/35-audio-fft-reactive.html)）。

@@ -19,6 +19,17 @@ ffmpeg -y \
   -shortest output.mp4
 ```
 
+### 可选增强：电影光学快门动态模糊（`--motion-blur`）
+当影片包含高速旋转、弧线飞牌或大幅 3D 翻镜时，可给 `render_video.mjs` 传入 `--motion-blur 4`（或 `8`）与 `--shutter-angle 180`（经典电影 180° 快门角）：渲染器会在每一帧的快门窗口内采集多个确定性子帧，经由 FFmpeg 原生 `tmix` 光学均值混合后输出标准 60fps，获得真正物理准确的旋转/弧线/缩放运动模糊（不限于直线方向）。
+
+```sh
+node scripts/render_video.mjs \
+  --stage-dir ./work --stage stage.html \
+  --fps 60 --duration 12.0 \
+  --motion-blur 4 --shutter-angle 180 \
+  --audio ./work/master_audio.wav --out ./out/promo_blur.mp4
+```
+
 ## 二、发布前必跑 QA 质检清单
 
 使用 [scripts/qa_inspect.sh](../scripts/qa_inspect.sh) 一键完成：
