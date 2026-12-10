@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 06: 15-Tile Kaleidoscope Mosaic Wall -> Diagonal Wave -> Radial Zoom Exit -->
+<!-- Recipe 06: 15-Tile Designed Poster Mosaic Wall -> Diagonal Wave -> Beat Pulse -> Radial Zoom Hero Finale -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -7,26 +7,74 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 100vw; height: 100vh; overflow: hidden; padding: clamp(14px, 3.8vmin, 46px);
-      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 26px 26px;
-      font-family: "PingFang SC", Inter, -apple-system, sans-serif;
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(12px, 3.2vmin, 40px);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08), transparent 60%),
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
+        #f7f7f4;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
     #grid {
       width: 100%; height: 100%; display: grid;
       grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
-      gap: clamp(8px, 1.8vmin, 18px);
+      gap: clamp(8px, 1.6vmin, 16px);
     }
+
     .tile {
-      border-radius: clamp(12px, 2.4vmin, 26px); background: #fff;
-      border: 1.5px solid rgba(24,24,24,.08); box-shadow: 0 12px 28px rgba(0,0,0,.06);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(4px, 1vmin, 10px); opacity: 0; min-width: 0; min-height: 0;
+      position: relative; overflow: hidden;
+      border-radius: clamp(12px, 2.2vmin, 24px);
+      background: #ffffff;
+      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: clamp(4px, 0.9vmin, 9px);
+      padding: clamp(6px, 1.2vmin, 14px);
+      opacity: 0; min-width: 0; min-height: 0;
     }
-    .dot {
-      width: clamp(28px, 8.2vmin, 76px); height: clamp(28px, 8.2vmin, 76px);
-      border-radius: clamp(10px, 2.6vmin, 26px);
+
+    .tile::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 18%, var(--tint), transparent 72%);
+      pointer-events: none;
     }
-    .tile strong { font-size: clamp(10px, 1.7vmin, 16px); color: #525252; }
+
+    .tile.hero {
+      background: linear-gradient(148deg, #22242e 0%, #111217 60%, #09090d 100%);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.24);
+      z-index: 3;
+    }
+    .tile.hero::before {
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.28), rgba(139, 92, 246, 0.14) 55%, transparent 78%);
+    }
+
+    .icon-badge {
+      position: relative; z-index: 1;
+      width: clamp(32px, 8.2vmin, 74px); height: clamp(32px, 8.2vmin, 74px);
+      border-radius: clamp(10px, 2.4vmin, 22px);
+      background: linear-gradient(138deg, var(--c1), var(--c2));
+      box-shadow: 0 8px 18px var(--glow), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-badge svg { width: 68%; height: 68%; display: block; }
+
+    .tile.hero .icon-badge {
+      background: linear-gradient(138deg, #38bdf8, #818cf8 52%, #f472b6);
+      box-shadow: 0 0 26px rgba(129, 140, 248, 0.55);
+    }
+
+    .tile strong {
+      position: relative; z-index: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.45vmin, 13px); font-weight: 800;
+      letter-spacing: 0.08em; color: #3f3f46; white-space: nowrap;
+    }
+    .tile.hero strong { color: #ffffff; letter-spacing: 0.12em; }
+
     @media (max-aspect-ratio: 1/1) {
       #grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); }
     }
@@ -34,21 +82,58 @@
 </head>
 <body>
   <div id="grid"></div>
+
   <script>
-    const COLORS = [
-      "#20231f","#8c6cc9","#4492d6","#db6795","#e0824a",
-      "#d85c5c","#556ec7","#181818","#a87654","#6e7b8a",
-      "#dfa547","#db6795","#3caea6","#4ab370","#8c6cc9"
+    const ITEMS = [
+      { label: "PRISM", c1: "#6366f1", c2: "#38bdf8", tint: "rgba(99,102,241,0.13)", glow: "rgba(99,102,241,0.24)",
+        svg: `<polygon points="32,8 54,32 32,56 10,32" fill="rgba(255,255,255,0.28)" stroke="#fff" stroke-width="2.5"/><polygon points="32,18 44,32 32,46 20,32" fill="#fff"/>` },
+      { label: "WAVE", c1: "#0284c7", c2: "#2dd4bf", tint: "rgba(14,165,233,0.12)", glow: "rgba(2,132,199,0.24)",
+        svg: `<path d="M8 34 Q18 14 32 32 T56 30" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M8 44 Q20 26 34 42 T56 40" stroke="rgba(255,255,255,0.5)" stroke-width="2.6" stroke-linecap="round" fill="none"/>` },
+      { label: "GRID", c1: "#27272a", c2: "#52525b", tint: "rgba(39,39,42,0.09)", glow: "rgba(24,24,27,0.22)",
+        svg: `<rect x="12" y="12" width="16" height="16" rx="4" fill="#fff"/><rect x="36" y="12" width="16" height="16" rx="4" fill="rgba(255,255,255,0.45)"/><rect x="12" y="36" width="16" height="16" rx="4" fill="rgba(255,255,255,0.45)"/><rect x="36" y="36" width="16" height="16" rx="8" fill="#38bdf8"/>` },
+      { label: "BLOOM", c1: "#f43f5e", c2: "#fb7185", tint: "rgba(244,63,94,0.12)", glow: "rgba(244,63,94,0.24)",
+        svg: `<circle cx="32" cy="21" r="11" fill="rgba(255,255,255,0.75)"/><circle cx="32" cy="43" r="11" fill="rgba(255,255,255,0.75)"/><circle cx="21" cy="32" r="11" fill="rgba(255,255,255,0.45)"/><circle cx="43" cy="32" r="11" fill="rgba(255,255,255,0.45)"/>` },
+      { label: "ORBIT", c1: "#ea580c", c2: "#fbbf24", tint: "rgba(234,88,12,0.12)", glow: "rgba(234,88,12,0.24)",
+        svg: `<ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-24 32 32)" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="32" cy="32" r="10" fill="#fff"/><circle cx="51" cy="24" r="4" fill="#fff"/>` },
+      { label: "PULSE", c1: "#db2777", c2: "#a855f7", tint: "rgba(219,39,119,0.12)", glow: "rgba(219,39,119,0.24)",
+        svg: `<circle cx="32" cy="32" r="22" stroke="rgba(255,255,255,0.45)" stroke-width="2.2"/><circle cx="32" cy="32" r="14" stroke="rgba(255,255,255,0.78)" stroke-width="2.4"/><circle cx="32" cy="32" r="6" fill="#fff"/>` },
+      { label: "SHIFT", c1: "#2563eb", c2: "#60a5fa", tint: "rgba(37,99,235,0.12)", glow: "rgba(37,99,235,0.24)",
+        svg: `<rect x="10" y="16" width="28" height="8" rx="4" fill="#fff"/><rect x="20" y="28" width="34" height="8" rx="4" fill="rgba(255,255,255,0.78)"/><rect x="14" y="40" width="24" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>` },
+      { label: "VIBE REEL", hero: true, c1: "#38bdf8", c2: "#818cf8", tint: "rgba(56,189,248,0.25)", glow: "rgba(129,140,248,0.45)",
+        svg: `<path d="M32 8 C37 24 40 27 56 32 C40 37 37 40 32 56 C27 40 24 37 8 32 C24 27 27 24 32 8 Z" fill="#fff"/><circle cx="32" cy="32" r="6" fill="#0d0e13"/>` },
+      { label: "LENS", c1: "#0d9488", c2: "#34d399", tint: "rgba(13,148,136,0.12)", glow: "rgba(13,148,136,0.24)",
+        svg: `<circle cx="32" cy="32" r="20" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="#fff"/><circle cx="39" cy="24" r="3" fill="rgba(255,255,255,0.8)"/>` },
+      { label: "CURVE", c1: "#7c3aed", c2: "#c084fc", tint: "rgba(124,58,237,0.12)", glow: "rgba(124,58,237,0.24)",
+        svg: `<path d="M12 48 C16 14 48 50 52 16" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="12" cy="48" r="4.5" fill="#fff"/><circle cx="52" cy="16" r="4.5" fill="#fff"/>` },
+      { label: "LAYER", c1: "#d97706", c2: "#facc15", tint: "rgba(217,119,6,0.12)", glow: "rgba(217,119,6,0.24)",
+        svg: `<polygon points="32,12 52,22 32,32 12,22" fill="#fff"/><polyline points="12,32 32,42 52,32" stroke="rgba(255,255,255,0.8)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12,42 32,52 52,42" stroke="rgba(255,255,255,0.48)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+      { label: "SPARK", c1: "#e11d48", c2: "#f97316", tint: "rgba(225,29,72,0.12)", glow: "rgba(225,29,72,0.24)",
+        svg: `<path d="M28 12 L32 24 L44 28 L32 32 L28 44 L24 32 L12 28 L24 24 Z" fill="#fff"/><path d="M46 36 L48 42 L54 44 L48 46 L46 52 L44 46 L38 44 L44 42 Z" fill="rgba(255,255,255,0.75)"/>` },
+      { label: "SYNC", c1: "#059669", c2: "#22d3ee", tint: "rgba(5,150,105,0.12)", glow: "rgba(5,150,105,0.24)",
+        svg: `<rect x="14" y="28" width="6" height="18" rx="3" fill="rgba(255,255,255,0.7)"/><rect x="24" y="18" width="6" height="32" rx="3" fill="#fff"/><rect x="34" y="12" width="6" height="40" rx="3" fill="#fff"/><rect x="44" y="24" width="6" height="24" rx="3" fill="rgba(255,255,255,0.8)"/>` },
+      { label: "FRAME", c1: "#4f46e5", c2: "#ec4899", tint: "rgba(79,70,229,0.12)", glow: "rgba(79,70,229,0.24)",
+        svg: `<path d="M12 24 V14 H24 M40 14 H52 V24 M52 40 V50 H40 M24 50 H12 V40" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="24" width="20" height="16" rx="4" fill="rgba(255,255,255,0.85)"/>` },
+      { label: "COLOR", c1: "#0ea5e9", c2: "#8b5cf6", tint: "rgba(14,165,233,0.12)", glow: "rgba(14,165,233,0.24)",
+        svg: `<circle cx="25" cy="28" r="13" fill="rgba(255,255,255,0.85)"/><circle cx="39" cy="28" r="13" fill="rgba(255,255,255,0.5)"/><circle cx="32" cy="40" r="13" fill="rgba(255,255,255,0.35)"/>` },
     ];
+
     const DUR = 5.0;
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
-    const easeOutBack = (u) => { const x = clamp01(u), c = 1.70158; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+    const easeOutBack = (u) => { const x = clamp01(u), c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
-    const tiles = COLORS.map((c, idx) => {
-      const el = document.createElement("div"); el.className = "tile";
-      el.innerHTML = `<div class="dot" style="background:${c}"></div><strong>Item ${String(idx+1).padStart(2,"0")}</strong>`;
+    const tiles = ITEMS.map((item, idx) => {
+      const el = document.createElement("div");
+      el.className = `tile${item.hero ? " hero" : ""}`;
+      el.style.setProperty("--c1", item.c1);
+      el.style.setProperty("--c2", item.c2);
+      el.style.setProperty("--tint", item.tint);
+      el.style.setProperty("--glow", item.glow);
+      el.innerHTML = `
+        <div class="icon-badge"><svg viewBox="0 0 64 64" fill="none">${item.svg}</svg></div>
+        <strong>${item.label}</strong>
+      `;
       document.getElementById("grid").appendChild(el);
       return { el, idx };
     });
@@ -76,7 +161,7 @@
 
         if (exitU > 0) {
           const e = easeOutCubic(exitU);
-          if (idx === 7) sc *= 1 + 0.38 * e;
+          if (idx === 7) sc *= 1 + 0.42 * e;
           else {
             dx = (col - centerCol) * (window.innerWidth * 0.14) * e;
             dy = (row - centerRow) * (window.innerHeight * 0.14) * e;

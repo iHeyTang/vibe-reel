@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 03: Live Parameter-Driven Morphing + Synchronized Inspector HUD Sliders -->
+<!-- Recipe 03: Live Parameter-Driven Surface Morphing + Blueprint Calipers & Synchronized Inspector HUD -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -8,53 +8,188 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; display: grid;
-      grid-template-columns: 1.05fr 0.95fr; gap: clamp(14px, 3vmin, 38px);
-      padding: clamp(16px, 4.5vmin, 56px); align-items: stretch;
-      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 26px 26px;
-      font-family: "PingFang SC", Inter, -apple-system, sans-serif; font-feature-settings: "tnum";
-      color: #181818;
+      grid-template-columns: 1.08fr 0.92fr; gap: clamp(14px, 2.8vmin, 34px);
+      padding: clamp(16px, 4.2vmin, 52px); align-items: stretch;
+      background:
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
+        #f7f7f4;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "tnum";
+      color: #141418;
     }
+
     .card {
-      background: #fff; border: 1.5px solid rgba(24,24,24,.08);
-      border-radius: clamp(16px, 3vmin, 32px);
-      box-shadow: 0 18px 48px rgba(0,0,0,.06);
-      padding: clamp(16px, 3.2vmin, 36px);
-      display: flex; flex-direction: column; justify-content: center; min-height: 0;
+      background: #ffffff;
+      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      border-radius: clamp(16px, 3vmin, 30px);
+      box-shadow: 0 20px 52px rgba(15, 23, 42, 0.06);
+      padding: clamp(16px, 3vmin, 34px);
+      display: flex; flex-direction: column; justify-content: center;
+      min-height: 0; position: relative;
     }
-    .stage { align-items: center; position: relative; overflow: hidden; }
-    #shape { transition: none; box-shadow: 0 18px 42px rgba(0,0,0,.14); flex-shrink: 0; }
-    .hud-title { font-size: clamp(16px, 3.4vmin, 34px); font-weight: 900; letter-spacing: -0.02em; }
-    .chips { display: flex; gap: clamp(6px, 1vmin, 10px); flex-wrap: wrap; margin: clamp(10px, 2vmin, 22px) 0 clamp(12px, 2.4vmin, 26px); }
+
+    .stage {
+      align-items: center; overflow: hidden;
+      background:
+        linear-gradient(rgba(20, 20, 24, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(20, 20, 24, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+        #fcfcfb;
+    }
+
+    .stage-badge {
+      position: absolute; left: clamp(12px, 2vmin, 22px); top: clamp(12px, 2vmin, 22px);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(20, 20, 24, 0.08);
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; color: #52525b;
+      letter-spacing: 0.06em;
+    }
+    .stage-dot { width: 7px; height: 7px; border-radius: 999px; background: #10b981; }
+
+    #shape-wrap {
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Live Blueprint Calipers */
+    .cal-w {
+      position: absolute; left: 0; right: 0; top: -22px; height: 12px;
+      border-left: 1.5px solid rgba(20, 20, 24, 0.25);
+      border-right: 1.5px solid rgba(20, 20, 24, 0.25);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cal-w::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      border-top: 1px dashed rgba(20, 20, 24, 0.24);
+    }
+    .cal-label {
+      position: relative; z-index: 1;
+      background: #fcfcfb; padding: 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 700; color: #52525b;
+    }
+
+    #shape {
+      position: relative; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      overflow: hidden;
+    }
+    #shape::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(138deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.14) 100%);
+      pointer-events: none;
+    }
+
+    .shape-inner {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(4px, 0.9vmin, 8px); color: #fff; text-align: center;
+    }
+    .shape-glyph {
+      width: clamp(28px, 6.4vmin, 56px); height: clamp(28px, 6.4vmin, 56px);
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18));
+    }
+    .shape-token {
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.4vmin, 12px); font-weight: 800; color: #fff;
+      white-space: nowrap;
+    }
+
+    /* HUD Inspector */
+    .hud-kicker {
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800;
+      letter-spacing: 0.1em; color: #71717a; text-transform: uppercase;
+      margin-bottom: clamp(3px, 0.6vmin, 6px);
+    }
+    .hud-title {
+      font-size: clamp(16px, 3.2vmin, 30px); font-weight: 900; letter-spacing: -0.025em;
+    }
+    .chips {
+      display: flex; gap: clamp(5px, 0.9vmin, 8px); flex-wrap: wrap;
+      margin: clamp(10px, 2vmin, 20px) 0 clamp(12px, 2.2vmin, 22px);
+    }
     .chip {
-      padding: clamp(4px, 0.9vmin, 9px) clamp(9px, 1.6vmin, 18px);
-      border-radius: clamp(8px, 1.2vmin, 12px); background: #f2f2f0;
-      font-size: clamp(11px, 1.7vmin, 16px); font-weight: 700; color: #525252;
+      padding: clamp(4px, 0.85vmin, 8px) clamp(9px, 1.5vmin, 15px);
+      border-radius: clamp(8px, 1.1vmin, 11px);
+      background: #f3f3f0; font-size: clamp(10.5px, 1.6vmin, 14px);
+      font-weight: 700; color: #52525b;
+      border: 1px solid transparent;
     }
-    .chip.on { background: #181818; color: #fff; }
-    .row { margin-bottom: clamp(10px, 2vmin, 20px); }
-    .row:last-child { margin-bottom: 0; }
+    .chip.on {
+      background: #141418; color: #fff;
+      box-shadow: 0 6px 16px rgba(20, 20, 24, 0.16);
+    }
+
+    .row { margin-bottom: clamp(9px, 1.8vmin, 18px); }
     .head {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: clamp(5px, 0.9vmin, 8px); font-size: clamp(11px, 1.8vmin, 16px); font-weight: 700;
+      margin-bottom: clamp(4px, 0.8vmin, 7px);
+      font-size: clamp(11px, 1.65vmin, 14.5px); font-weight: 700; color: #27272a;
     }
-    .head code { background: #f2f2f0; padding: 2px 8px; border-radius: 6px; font-size: 0.92em; }
-    .track { position: relative; height: clamp(6px, 1vmin, 10px); border-radius: 999px; background: #e6e6e3; }
-    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #181818; }
+    .head code {
+      background: #f3f3f0; padding: 2px 8px; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em; color: #141418;
+    }
+    .track {
+      position: relative; height: clamp(6px, 0.95vmin, 9px);
+      border-radius: 999px; background: #e8e8e4;
+    }
+    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #141418; }
     .thumb {
       position: absolute; top: 50%;
-      width: clamp(14px, 2.2vmin, 22px); height: clamp(14px, 2.2vmin, 22px);
+      width: clamp(13px, 2vmin, 20px); height: clamp(13px, 2vmin, 20px);
       border-radius: 999px; background: #fff;
-      border: clamp(2.5px, 0.4vmin, 3.5px) solid #181818; transform: translate(-50%,-50%);
+      border: clamp(2.5px, 0.36vmin, 3.2px) solid #141418;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transform: translate(-50%, -50%);
     }
+
+    .token-bar {
+      margin-top: clamp(6px, 1.2vmin, 12px);
+      padding: clamp(7px, 1.2vmin, 11px) clamp(10px, 1.6vmin, 14px);
+      border-radius: 12px; background: #f6f6f3;
+      border: 1px solid rgba(20, 20, 24, 0.07);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); color: #52525b;
+    }
+    .swatch-inline {
+      display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #141418;
+    }
+    #swatch-dot {
+      width: clamp(12px, 1.8vmin, 16px); height: clamp(12px, 1.8vmin, 16px);
+      border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
     @media (max-aspect-ratio: 1/1) {
-      body { grid-template-columns: 1fr; grid-template-rows: 1.05fr 0.95fr; padding: clamp(16px, 5vw, 48px); }
-      .hud-title { font-size: clamp(18px, 5vw, 34px); }
+      body { grid-template-columns: 1fr; grid-template-rows: 1.02fr 0.98fr; padding: clamp(14px, 4.5vw, 42px); }
+      .hud-title { font-size: clamp(17px, 4.8vw, 30px); }
     }
   </style>
 </head>
 <body>
-  <div class="card stage" id="stage"><div id="shape"></div></div>
+  <div class="card stage" id="stage">
+    <div class="stage-badge"><span class="stage-dot" id="live-dot"></span><span>LIVE PARAMETRIC SURFACE</span></div>
+    <div id="shape-wrap">
+      <div class="cal-w"><span class="cal-label" id="cal-w-txt">240 × 240</span></div>
+      <div id="shape">
+        <div class="shape-inner">
+          <svg class="shape-glyph" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="8" width="48" height="48" rx="14" stroke="rgba(255,255,255,0.65)" stroke-width="2.2"/>
+            <path d="M32 16 L37 27 L48 32 L37 37 L32 48 L27 37 L16 32 L27 27 Z" fill="#ffffff"/>
+          </svg>
+          <span class="shape-token" id="shape-token">R 50%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
+    <div class="hud-kicker">PARAMETRIC INSPECTOR</div>
     <h2 class="hud-title">参数实时驱动形变</h2>
     <div class="chips" id="chips"></div>
     <div class="row">
@@ -69,30 +204,52 @@
       <div class="head"><span>圆角 Radius</span><code id="v-r">50%</code></div>
       <div class="track"><div class="fill" id="f-r"></div><div class="thumb" id="t-r"></div></div>
     </div>
+    <div class="token-bar">
+      <span class="swatch-inline"><span id="swatch-dot"></span><span id="hex-txt">#6366F1</span></span>
+      <span id="easing-txt">cubic-out · 60fps</span>
+    </div>
   </div>
 
   <script>
     const STEPS = [
-      { name: "圆形",   w: 240, h: 240, r: 50, color: "#20231f" },
-      { name: "胶囊",   w: 320, h: 170, r: 48, color: "#db6795" },
-      { name: "竖方",   w: 190, h: 290, r: 24, color: "#4492d6" },
-      { name: "软方",   w: 260, h: 240, r: 34, color: "#4ab370" },
-      { name: "圆角卡", w: 300, h: 210, r: 16, color: "#8c6cc9" },
+      { name: "星环圆", w: 236, h: 236, r: 50, rgb1: [99, 102, 241],  rgb2: [56, 189, 248]  },
+      { name: "横胶囊", w: 320, h: 162, r: 46, rgb1: [244, 63, 94],   rgb2: [251, 146, 60]  },
+      { name: "竖海报", w: 186, h: 282, r: 22, rgb1: [14, 165, 233],  rgb2: [45, 212, 191]  },
+      { name: "超椭圆", w: 254, h: 236, r: 32, rgb1: [16, 185, 129],  rgb2: [52, 211, 153]  },
+      { name: "画幅卡", w: 304, h: 204, r: 14, rgb1: [139, 92, 246],  rgb2: [236, 72, 153]  },
     ];
+
     const SEG = 1.0;
     const DUR = STEPS.length * SEG;
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
 
     const chips = STEPS.map((s) => {
-      const d = document.createElement("div"); d.className = "chip"; d.textContent = s.name;
-      document.getElementById("chips").appendChild(d); return d;
+      const d = document.createElement("div");
+      d.className = "chip";
+      d.textContent = s.name;
+      document.getElementById("chips").appendChild(d);
+      return d;
     });
+
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const lerp = (a, b, u) => a + (b - a) * u;
     const ease = (u) => 1 - Math.pow(1 - clamp01(u), 3);
-    const setS = (k, pct, txt) => {
-      document.getElementById("f-" + k).style.width = `${pct * 100}%`;
-      document.getElementById("t-" + k).style.left = `${pct * 100}%`;
+    const mixRgb = (a, b, u) => [
+      Math.round(lerp(a[0], b[0], u)),
+      Math.round(lerp(a[1], b[1], u)),
+      Math.round(lerp(a[2], b[2], u)),
+    ];
+    const toHex = ([r, g, b]) =>
+      "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    const setS = (k, pct, txt, grad, borderCol) => {
+      const p = clamp01(pct) * 100;
+      const fill = document.getElementById("f-" + k);
+      const thumb = document.getElementById("t-" + k);
+      fill.style.width = `${p}%`;
+      fill.style.background = grad;
+      thumb.style.left = `${p}%`;
+      thumb.style.borderColor = borderCol;
       document.getElementById("v-" + k).textContent = txt;
     };
 
@@ -102,27 +259,39 @@
       const prev = STEPS[(idx + STEPS.length - 1) % STEPS.length];
       const cur = STEPS[idx];
       const age = time - Math.floor(time / SEG) * SEG;
-      const u = ease(age / 0.34);
+      const u = ease(age / 0.36);
 
       const w = lerp(prev.w, cur.w, u);
       const h = lerp(prev.h, cur.h, u);
       const r = lerp(prev.r, cur.r, u);
-      const bump = 1 + 0.06 * Math.exp(-age * 11) * Math.sin(age * 24);
+      const c1 = mixRgb(prev.rgb1, cur.rgb1, u);
+      const c2 = mixRgb(prev.rgb2, cur.rgb2, u);
+      const col1 = `rgb(${c1[0]}, ${c1[1]}, ${c1[2]})`;
+      const col2 = `rgb(${c2[0]}, ${c2[1]}, ${c2[2]})`;
+      const grad = `linear-gradient(135deg, ${col1}, ${col2})`;
+      const bump = 1 + 0.055 * Math.exp(-age * 11) * Math.sin(age * 24);
 
       const box = document.getElementById("stage").getBoundingClientRect();
-      const fit = Math.min((box.width - 36) / 340, (box.height - 36) / 310, 1.15);
+      const fit = Math.min((box.width - 56) / 340, (box.height - 86) / 310, 1.08);
 
       const el = document.getElementById("shape");
-      el.style.width = `${w * fit}px`;
-      el.style.height = `${h * fit}px`;
+      el.style.width = `${Math.max(40, w * fit)}px`;
+      el.style.height = `${Math.max(40, h * fit)}px`;
       el.style.borderRadius = `${r}%`;
-      el.style.background = cur.color;
+      el.style.background = grad;
+      el.style.boxShadow = `0 22px 46px rgba(${c1[0]}, ${c1[1]}, ${c1[2]}, 0.34), inset 0 1.5px 2px rgba(255,255,255,0.45)`;
       el.style.transform = `scale(${bump})`;
 
+      document.getElementById("cal-w-txt").textContent = `${Math.round(w)} × ${Math.round(h)}`;
+      document.getElementById("shape-token").textContent = `R ${Math.round(r)}%`;
+      document.getElementById("swatch-dot").style.background = grad;
+      document.getElementById("hex-txt").textContent = toHex(c1);
+      document.getElementById("live-dot").style.background = col1;
+
       chips.forEach((c, i) => c.classList.toggle("on", i === idx));
-      setS("w", (w - 160) / 180, `${Math.round(w)}px`);
-      setS("h", (h - 150) / 160, `${Math.round(h)}px`);
-      setS("r", r / 55, `${Math.round(r)}%`);
+      setS("w", (w - 160) / 180, `${Math.round(w)}px`, grad, col1);
+      setS("h", (h - 140) / 160, `${Math.round(h)}px`, grad, col1);
+      setS("r", r / 55, `${Math.round(r)}%`, grad, col1);
     };
     window.__stageReady = true;
 

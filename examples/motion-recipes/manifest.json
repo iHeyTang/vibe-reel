@@ -6,13 +6,13 @@
       "id": "01-elastic-dot-intro",
       "file": "01-elastic-dot-intro.html",
       "preview": "previews/01-elastic-dot-intro.gif",
-      "title": "墨滴弹跳 + 星芒光环开场",
+      "title": "墨滴弹跳 + 棱镜光环开场",
       "enTitle": "Elastic Dot Intro & Halo Burst",
       "category": "Hook 开场",
       "duration": 4.0,
       "bpm": 120,
-      "bestFor": "黄金前 4 秒点火开场，先极简问候再能量蓄力切入高潮",
-      "techniques": ["Squash & Stretch", "Damped Spring Pop", "Dual Halo Spin", "Zoom Build-up"]
+      "bestFor": "黄金前 4 秒点火开场，墨滴重力压缩弹跳 → 棱镜光圈徽标 → 双光环蓄力切入高潮",
+      "techniques": ["Squash & Stretch", "Damped Spring Pop", "Dual Orbital Halo", "Zoom Build-up"]
     },
     {
       "id": "02-beat-flashcut",
@@ -23,8 +23,8 @@
       "category": "高能闪切",
       "duration": 3.0,
       "bpm": 120,
-      "bestFor": "前 3 秒锁眼或副歌高潮，高频展示百变角色/主题/款式",
-      "techniques": ["Locked Center Anchor", "Dynamic Color Wash", "Oversized Watermark", "Spring Caption"]
+      "bestFor": "前 3 秒锁眼或副歌高潮，120 BPM 锁死居中锚点高频展示多主题与视觉风格",
+      "techniques": ["Locked Center Anchor", "Beat Shockwave Ring", "Oversized Watermark", "Spring Caption"]
     },
     {
       "id": "03-morph-and-hud",
@@ -35,8 +35,8 @@
       "category": "功能演示",
       "duration": 5.0,
       "bpm": 120,
-      "bestFor": "证明产品由纯代码实时参数驱动，滑块与几何同步变化",
-      "techniques": ["Cubic Easing Interpolation", "Tabular Numbers (tnum)", "Synced Sliders", "Micro-Bounce"]
+      "bestFor": "证明产品由纯代码实时参数驱动，蓝图标尺、渐变色相与滑块数值同步插值",
+      "techniques": ["Cubic Interpolation", "RGB Color Morph", "Blueprint Calipers", "Tabular Numbers"]
     },
     {
       "id": "04-bento-stagger",
@@ -47,32 +47,32 @@
       "category": "特性矩阵",
       "duration": 6.0,
       "bpm": 120,
-      "bestFor": "多材质、多主题或核心能力矩阵展示，配合底部色带波浪",
-      "techniques": ["Staggered easeOutBack", "Sweeping Spotlight", "120 BPM Beat Lift", "Palette Wave"]
+      "bestFor": "产品核心能力矩阵错峰入场，120 BPM 聚光扫光微抬配合底部光谱色带波浪",
+      "techniques": ["Staggered easeOutBack", "Sweeping Sheen", "120 BPM Beat Lift", "Spectrum Wave"]
     },
     {
       "id": "05-cursor-interact",
       "file": "05-cursor-interact.html",
       "preview": "previews/05-cursor-interact.gif",
-      "title": "光标巡航 + 视线跟随 + 三连击",
-      "enTitle": "Cursor Gaze & Tap Combo",
+      "title": "光标巡航 + 3D 光学磁吸三连击",
+      "enTitle": "Cursor Magnetic Gaze & Tap Combo",
       "category": "交互特写",
       "duration": 3.6,
       "bpm": 120,
-      "bestFor": "突出产品实时交互手感：眼球跟随指针 + 点击涟漪 + 连击反馈",
-      "techniques": ["Polar Path Cruise", "Real-Time Gaze Tracking", "Click Ripple", "Combo Squish"]
+      "bestFor": "突出产品实时交互手感：3D 光学核心倾角磁吸跟随 + 双层涟漪 + 三连击爆发",
+      "techniques": ["Polar Path Cruise", "3D Magnetic Tilt", "Optical Tracking", "Combo Shockwave"]
     },
     {
       "id": "06-mosaic-finale",
       "file": "06-mosaic-finale.html",
       "preview": "previews/06-mosaic-finale.gif",
-      "title": "15 格千人千面合集墙收束",
+      "title": "15 格视觉海报合集墙收束",
       "enTitle": "Kaleidoscope Mosaic Finale",
       "category": "高潮收尾",
       "duration": 5.0,
       "bpm": 120,
-      "bestFor": "片尾大合唱高潮，对角波浪出场后外围径向飞散衔接 Logo 定格",
-      "techniques": ["Diagonal Wave Stagger", "Alternating Beat Bounce", "Radial Zoom Exit"]
+      "bestFor": "片尾大合唱高潮，15 张几何模块卡对角波浪入场后径向飞散，聚焦品牌主标定格",
+      "techniques": ["Diagonal Wave Stagger", "Alternating Beat Pulse", "Radial Zoom Exit", "Adaptive 5×3 / 3×5"]
     }
   ]
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 02: High-Retention Beat-Synced Rapid Flash-Cut Montage (0.45s/card) -->
+<!-- Recipe 02: High-Retention Beat-Synced Rapid Flash-Cut Montage (0.50s/card @ 120 BPM, bespoke vector showcase) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -7,70 +7,198 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 100vw; height: 100vh; overflow: hidden;
-      background: #fafaf8 radial-gradient(rgba(24,24,24,.10) 1.2px, transparent 1.2px) 0 0 / 28px 28px;
-      font-family: "PingFang SC", Inter, -apple-system, sans-serif; color: #181818;
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      background:
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
+        #faf9f6;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #141418;
     }
-    #wash { position: absolute; inset: 0; opacity: .24; }
+
+    #wash { position: absolute; inset: 0; opacity: 0.28; }
+
     #watermark {
-      position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%);
-      font-size: clamp(54px, 18vw, 240px); font-weight: 900; letter-spacing: -0.04em;
-      color: rgba(24,24,24,.07); white-space: nowrap;
+      position: absolute; left: 50%; top: 46%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(54px, 18.5vw, 240px); font-weight: 900;
+      letter-spacing: -0.05em; color: rgba(20, 20, 24, 0.065);
+      white-space: nowrap; user-select: none;
     }
+
+    #beat-ring {
+      position: absolute; left: 50%; top: 46%;
+      width: clamp(148px, 40vmin, 320px); height: clamp(148px, 40vmin, 320px);
+      border-radius: 999px; border: 2px solid #6366f1;
+      transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+    }
+
     #top-pill {
-      position: absolute; left: 50%; top: 8%; transform: translateX(-50%);
-      padding: clamp(6px, 1.3vmin, 11px) clamp(14px, 2.8vmin, 26px);
-      border-radius: 999px; background: #181818; color: #fff;
-      font-size: clamp(12px, 2.3vmin, 20px); font-weight: 800; white-space: nowrap;
+      position: absolute; left: 50%; top: 7.5%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: clamp(6px, 1vmin, 10px);
+      padding: clamp(6px, 1.2vmin, 10px) clamp(14px, 2.6vmin, 24px);
+      border-radius: 999px; background: #141418; color: #fff;
+      font-size: clamp(11px, 2.1vmin, 18px); font-weight: 800;
+      letter-spacing: 0.02em; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      font-variant-numeric: tabular-nums;
     }
+    .pulse-dot {
+      width: clamp(6px, 1vmin, 8px); height: clamp(6px, 1vmin, 8px);
+      border-radius: 999px; background: #38bdf8;
+    }
+
     #subject {
       position: absolute; left: 50%; top: 46%;
-      width: clamp(118px, 33vmin, 260px); height: clamp(118px, 33vmin, 260px);
-      border-radius: 26%; transform: translate(-50%,-50%);
+      width: clamp(128px, 34vmin, 272px); height: clamp(128px, 34vmin, 272px);
+      border-radius: 26%;
+      transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center;
-      font-size: clamp(46px, 12.5vmin, 98px);
-      box-shadow: 0 20px 54px rgba(0,0,0,.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 26px 56px rgba(15, 23, 42, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      overflow: hidden;
     }
+    #subject::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.02) 52%, rgba(0, 0, 0, 0.12) 100%);
+      pointer-events: none;
+    }
+    #artwork {
+      position: relative; z-index: 1;
+      width: 68%; height: 68%; display: block;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16));
+    }
+
     #caption {
-      position: absolute; left: 50%; top: 76%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: clamp(8px, 1.6vmin, 14px);
-      padding: clamp(8px, 1.6vmin, 14px) clamp(16px, 3.2vmin, 30px); border-radius: 999px;
-      background: rgba(255,255,255,.95); border: 1.5px solid rgba(24,24,24,.09);
-      box-shadow: 0 14px 34px rgba(0,0,0,.09); white-space: nowrap;
+      position: absolute; left: 50%; top: 75%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: clamp(8px, 1.5vmin, 14px);
+      padding: clamp(7px, 1.4vmin, 13px) clamp(15px, 2.8vmin, 26px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+      white-space: nowrap;
     }
-    #name { font-size: clamp(16px, 3.6vmin, 32px); font-weight: 900; }
+    #name { font-size: clamp(15px, 3.3vmin, 30px); font-weight: 900; letter-spacing: -0.02em; }
     #tag {
-      padding: clamp(3px, 0.7vmin, 6px) clamp(10px, 1.8vmin, 16px);
-      border-radius: 999px; color: #fff; font-size: clamp(11px, 2.1vmin, 18px); font-weight: 700;
+      padding: clamp(3px, 0.65vmin, 5px) clamp(10px, 1.7vmin, 15px);
+      border-radius: 999px; color: #fff;
+      font-size: clamp(10px, 1.9vmin, 16px); font-weight: 700;
     }
+
+    #steps {
+      position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%);
+      display: flex; gap: clamp(5px, 0.9vmin, 8px);
+    }
+    .step-bar {
+      width: clamp(18px, 3.6vmin, 32px); height: clamp(3.5px, 0.55vmin, 5px);
+      border-radius: 999px; background: rgba(20, 20, 24, 0.13);
+    }
+
     @media (max-aspect-ratio: 1/1) {
-      #watermark { font-size: 25vw; }
-      #top-pill { top: 10%; }
-      #subject { width: clamp(148px, 46vw, 320px); height: clamp(148px, 46vw, 320px); font-size: clamp(58px, 17vw, 120px); }
+      #watermark { font-size: 26vw; }
+      #top-pill { top: 9%; }
+      #subject { width: clamp(152px, 47vw, 310px); height: clamp(152px, 47vw, 310px); }
+      #beat-ring { width: clamp(188px, 58vw, 380px); height: clamp(188px, 58vw, 380px); }
       #caption { top: 72%; }
+      #steps { bottom: 8%; }
     }
   </style>
 </head>
 <body>
   <div id="wash"></div>
-  <div id="watermark">WIZARD</div>
-  <div id="top-pill">⚡ 一秒百变 · <span id="num">01 / 06</span></div>
-  <div id="subject">🧙</div>
-  <div id="caption"><span id="name">小巫师</span><span id="tag">羊毛毡</span></div>
+  <div id="watermark">PRISM</div>
+  <div id="beat-ring"></div>
+  <div id="top-pill"><span class="pulse-dot" id="dot"></span><span>STYLE SYNC · <span id="num">01 / 06</span></span></div>
+  <div id="subject"><svg id="artwork" viewBox="0 0 120 120" fill="none"></svg></div>
+  <div id="caption"><span id="name">棱镜极光</span><span id="tag">光学折射</span></div>
+  <div id="steps"></div>
 
   <script>
     const ITEMS = [
-      { name: "小巫师", en: "WIZARD",  tag: "羊毛毡", color: "#8c6cc9", icon: "🧙", radius: "26%" },
-      { name: "音乐家", en: "DJ",      tag: "磨砂",   color: "#4492d6", icon: "🎧", radius: "999px" },
-      { name: "奶团子", en: "MOCHI",   tag: "毛茸茸", color: "#db6795", icon: "🧸", radius: "32%" },
-      { name: "小狐仙", en: "KITSUNE", tag: "丝绒",   color: "#e0824a", icon: "🦊", radius: "19%" },
-      { name: "小国王", en: "ROYAL",   tag: "软陶",   color: "#dfa547", icon: "👑", radius: "24%" },
-      { name: "萌芽",   en: "SPROUT",  tag: "毛茸茸", color: "#4ab370", icon: "🌱", radius: "999px" },
+      {
+        name: "棱镜极光", en: "PRISM", tag: "光学折射",
+        c1: "#6366f1", c2: "#38bdf8", radius: "26%",
+        svg: `
+          <polygon points="60,12 104,60 60,108 16,60" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2.5"/>
+          <polygon points="60,12 104,60 60,68" fill="rgba(255,255,255,0.42)"/>
+          <polygon points="60,12 16,60 60,68" fill="rgba(255,255,255,0.16)"/>
+          <polygon points="60,34 80,60 60,86 40,60" fill="#ffffff"/>
+          <circle cx="96" cy="24" r="4.5" fill="#fff"/>
+        `,
+      },
+      {
+        name: "液态声波", en: "SONIC", tag: "空间音频",
+        c1: "#0284c7", c2: "#2dd4bf", radius: "999px",
+        svg: `
+          <circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-dasharray="5 6"/>
+          <rect x="26" y="48" width="9" height="24" rx="4.5" fill="rgba(255,255,255,0.7)"/>
+          <rect x="41" y="34" width="9" height="52" rx="4.5" fill="#fff"/>
+          <rect x="55.5" y="22" width="9" height="76" rx="4.5" fill="#fff"/>
+          <rect x="70" y="38" width="9" height="44" rx="4.5" fill="#fff"/>
+          <rect x="85" y="46" width="9" height="28" rx="4.5" fill="rgba(255,255,255,0.7)"/>
+        `,
+      },
+      {
+        name: "珊瑚流体", en: "FLUID", tag: "弹性形变",
+        c1: "#f43f5e", c2: "#fb923c", radius: "32%",
+        svg: `
+          <circle cx="46" cy="52" r="28" fill="rgba(255,255,255,0.34)"/>
+          <circle cx="74" cy="66" r="26" fill="rgba(255,255,255,0.92)"/>
+          <circle cx="52" cy="68" r="16" fill="#fff" opacity="0.72"/>
+          <path d="M36 44 C42 36 54 36 58 42" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        `,
+      },
+      {
+        name: "几何日晷", en: "SOLAR", tag: "秩序构成",
+        c1: "#f59e0b", c2: "#ea580c", radius: "20%",
+        svg: `
+          <circle cx="60" cy="60" r="36" stroke="#fff" stroke-width="3.5"/>
+          <path d="M60 12 V108 M12 60 H108" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M60 24 A36 36 0 0 1 96 60 L60 60 Z" fill="rgba(255,255,255,0.88)"/>
+          <circle cx="60" cy="60" r="12" fill="#fff"/>
+        `,
+      },
+      {
+        name: "翡翠矩阵", en: "CUBE", tag: "空间引擎",
+        c1: "#059669", c2: "#22d3ee", radius: "25%",
+        svg: `
+          <polygon points="60,18 98,38 60,58 22,38" fill="#ffffff"/>
+          <polygon points="22,38 60,58 60,100 22,80" fill="rgba(255,255,255,0.52)"/>
+          <polygon points="98,38 60,58 60,100 98,80" fill="rgba(255,255,255,0.28)"/>
+          <polyline points="22,58 60,78 98,58" stroke="#fff" stroke-width="2.4" fill="none" opacity="0.75"/>
+        `,
+      },
+      {
+        name: "星云轨道", en: "ORBIT", tag: "动态粒子",
+        c1: "#7c3aed", c2: "#ec4899", radius: "999px",
+        svg: `
+          <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(-24 60 60)" stroke="rgba(255,255,255,0.85)" stroke-width="3.2"/>
+          <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(24 60 60)" stroke="rgba(255,255,255,0.38)" stroke-width="2.2"/>
+          <circle cx="60" cy="60" r="18" fill="#ffffff"/>
+          <circle cx="96" cy="44" r="6" fill="#fff"/>
+          <circle cx="24" cy="76" r="4.5" fill="rgba(255,255,255,0.85)"/>
+        `,
+      },
     ];
+
     const STEP = 0.50; // 1 beat @ 120 BPM
     const DUR = ITEMS.length * STEP;
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const springPop = (age) => age <= 0 ? 0.001 : (age > 0.6 ? 1 : 1 - Math.exp(-10 * age) * Math.cos(18 * age));
+
+    const stepsWrap = document.getElementById("steps");
+    const stepBars = ITEMS.map(() => {
+      const b = document.createElement("div");
+      b.className = "step-bar";
+      stepsWrap.appendChild(b);
+      return b;
+    });
+
+    let lastIdx = -1;
+    const artwork = document.getElementById("artwork");
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
@@ -78,24 +206,43 @@
       const age = time - Math.floor(time / STEP) * STEP;
       const item = ITEMS[idx];
       const pop = springPop(age);
+      const ringU = clamp01(age / 0.34);
 
-      document.getElementById("wash").style.background = `radial-gradient(circle at 50% 46%, ${item.color}, transparent 65%)`;
+      document.getElementById("wash").style.background =
+        `radial-gradient(circle at 50% 46%, ${item.c1}, ${item.c2} 34%, transparent 68%)`;
+
       const wm = document.getElementById("watermark");
       wm.textContent = item.en;
-      wm.style.transform = `translate(-50%,-50%) scale(${0.92 + pop * 0.08})`;
+      wm.style.transform = `translate(-50%, -50%) scale(${0.92 + pop * 0.08})`;
+
       document.getElementById("num").textContent = `${String(idx + 1).padStart(2, "0")} / 0${ITEMS.length}`;
+      document.getElementById("dot").style.background = item.c2;
+
+      const beatRing = document.getElementById("beat-ring");
+      beatRing.style.borderColor = item.c1;
+      beatRing.style.opacity = String((1 - ringU) * 0.55);
+      beatRing.style.transform = `translate(-50%, -50%) scale(${0.78 + ringU * 0.52})`;
 
       const sub = document.getElementById("subject");
-      sub.textContent = item.icon;
-      sub.style.background = item.color;
+      if (lastIdx !== idx) {
+        artwork.innerHTML = item.svg;
+        lastIdx = idx;
+      }
+      sub.style.background = `linear-gradient(138deg, ${item.c1}, ${item.c2})`;
       sub.style.borderRadius = item.radius;
-      sub.style.transform = `translate(-50%,-50%) scale(${0.78 + pop * 0.24})`;
+      const tilt = (1 - pop) * (idx % 2 === 0 ? -8 : 8);
+      sub.style.transform = `translate(-50%, -50%) scale(${0.78 + pop * 0.24}) rotate(${tilt.toFixed(2)}deg)`;
 
       document.getElementById("name").textContent = item.name;
       const tag = document.getElementById("tag");
       tag.textContent = item.tag;
-      tag.style.background = item.color;
+      tag.style.background = `linear-gradient(135deg, ${item.c1}, ${item.c2})`;
       document.getElementById("caption").style.transform = `translateX(-50%) scale(${0.9 + pop * 0.1})`;
+
+      stepBars.forEach((b, i) => {
+        b.style.background = i === idx ? item.c1 : "rgba(20, 20, 24, 0.13)";
+        b.style.transform = i === idx ? "scaleY(1.25)" : "scaleY(1)";
+      });
     };
     window.__stageReady = true;
 
