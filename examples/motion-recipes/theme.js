@@ -240,16 +240,11 @@
     :root[data-theme="dopamine-pop"] #device,
     :root[data-theme="dopamine-pop"] #pad,
     :root[data-theme="dopamine-pop"] #dot,
-    :root[data-theme="dopamine-pop"] #subject,
     :root[data-theme="dopamine-pop"] .tile,
     :root[data-theme="dopamine-pop"] .card,
     :root[data-theme="dopamine-pop"] #stage {
       border-width: 2.5px !important;
       border-color: #111111 !important;
-    }
-
-    :root[data-theme="dopamine-pop"] #subject {
-      box-shadow: 7px 7px 0 #111111 !important;
     }
 
     :root[data-theme="warm-editorial"] h1,

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Recipe 02: High-Retention Beat-Synced Rapid Flash-Cut Montage (0.50s/card @ 120 BPM, bespoke vector showcase) -->
+<!-- Recipe 02: High-Retention Beat-Synced Rapid Flash-Cut Montage (0.50s/card @ 120 BPM, die-cut irregular white sticker silhouettes) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
@@ -14,7 +14,11 @@
       color: var(--ink);
     }
 
-    #wash { position: absolute; inset: 0; opacity: 0.28; }
+    #wash {
+      position: absolute; inset: 0; opacity: 0.24;
+      filter: blur(clamp(32px, 6vmin, 64px));
+      pointer-events: none;
+    }
 
     #watermark {
       position: absolute; left: 50%; top: 46%;
@@ -26,7 +30,7 @@
 
     #beat-ring {
       position: absolute; left: 50%; top: 46%;
-      width: clamp(148px, 40vmin, 320px); height: clamp(148px, 40vmin, 320px);
+      width: clamp(160px, 42vmin, 340px); height: clamp(160px, 42vmin, 340px);
       border-radius: 999px; border: 2px solid #6366f1;
       transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
     }
@@ -46,31 +50,28 @@
       border-radius: 999px; background: #38bdf8;
     }
 
+    /* Frameless Die-Cut Sticker Stage (no generic square box — each icon owns its true irregular silhouette!) */
     #subject {
       position: absolute; left: 50%; top: 46%;
-      width: clamp(128px, 34vmin, 272px); height: clamp(128px, 34vmin, 272px);
-      border-radius: 26%;
+      width: clamp(176px, 46vmin, 348px); height: clamp(176px, 46vmin, 348px);
       transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center;
-      border: 1.5px solid rgba(255, 255, 255, 0.42);
-      box-shadow:
-        0 26px 56px rgba(15, 23, 42, 0.24),
-        inset 0 2px 3px rgba(255, 255, 255, 0.45);
-      overflow: hidden;
-    }
-    #subject::before {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(140deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.02) 52%, rgba(0, 0, 0, 0.12) 100%);
       pointer-events: none;
+      will-change: transform;
     }
-    #artwork {
-      position: relative; z-index: 1;
-      width: 68%; height: 68%; display: block;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16));
+
+    #sticker-svg {
+      width: 100%; height: 100%; overflow: visible; display: block;
+    }
+    #sticker-art {
+      filter: url(#diecut-sticker);
+    }
+    :root[data-theme="dopamine-pop"] #sticker-art {
+      filter: url(#diecut-sticker-pop);
     }
 
     #caption {
-      position: absolute; left: 50%; top: 75%; transform: translateX(-50%);
+      position: absolute; left: 50%; top: 76%; transform: translateX(-50%);
       display: flex; align-items: center; gap: clamp(8px, 1.5vmin, 14px);
       padding: clamp(7px, 1.4vmin, 13px) clamp(15px, 2.8vmin, 26px);
       border-radius: 999px;
@@ -98,9 +99,9 @@
     @media (max-aspect-ratio: 1/1) {
       #watermark { font-size: 26vw; }
       #top-pill { top: 9%; }
-      #subject { width: clamp(152px, 47vw, 310px); height: clamp(152px, 47vw, 310px); }
-      #beat-ring { width: clamp(188px, 58vw, 380px); height: clamp(188px, 58vw, 380px); }
-      #caption { top: 72%; }
+      #subject { width: clamp(204px, 64vw, 356px); height: clamp(204px, 64vw, 356px); }
+      #beat-ring { width: clamp(192px, 58vw, 380px); height: clamp(192px, 58vw, 380px); }
+      #caption { top: 73%; }
       #steps { bottom: 8%; }
     }
   </style>
@@ -110,7 +111,81 @@
   <div id="watermark">PRISM</div>
   <div id="beat-ring"></div>
   <div id="top-pill"><span class="pulse-dot" id="dot"></span><span>STYLE SYNC · <span id="num">01 / 06</span></span></div>
-  <div id="subject"><svg id="artwork" viewBox="0 0 120 120" fill="none"></svg></div>
+
+  <div id="subject">
+    <svg id="sticker-svg" viewBox="0 0 220 220" fill="none">
+      <defs>
+        <!-- Isotropic Gaussian Die-Cut White Vinyl Sticker Filter (hugs ANY irregular silhouette cleanly!) -->
+        <filter id="diecut-sticker" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="6.2" result="spread"/>
+          <feComponentTransfer in="spread" result="contour">
+            <feFuncA type="linear" slope="24" intercept="-2.6"/>
+          </feComponentTransfer>
+          <feFlood flood-color="#ffffff" result="paper"/>
+          <feComposite in="paper" in2="contour" operator="in" result="whiteSticker"/>
+          <feDropShadow in="whiteSticker" dx="0" dy="10" stdDeviation="11" flood-color="#0f172a" flood-opacity="0.22" result="shadowed"/>
+          <feMerge>
+            <feMergeNode in="shadowed"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <!-- Pop-Art Neo-Brutalist Die-Cut Sticker (white contour + crisp black ink rim + hard offset shadow) -->
+        <filter id="diecut-sticker-pop" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="6.0" result="sp1"/>
+          <feComponentTransfer in="sp1" result="whiteMask">
+            <feFuncA type="linear" slope="24" intercept="-2.6"/>
+          </feComponentTransfer>
+          <feGaussianBlur in="whiteMask" stdDeviation="2.1" result="sp2"/>
+          <feComponentTransfer in="sp2" result="inkMask">
+            <feFuncA type="linear" slope="24" intercept="-3.4"/>
+          </feComponentTransfer>
+          <feFlood flood-color="#111111" result="inkCol"/>
+          <feComposite in="inkCol" in2="inkMask" operator="in" result="inkRim"/>
+          <feDropShadow in="inkRim" dx="6" dy="6" stdDeviation="0" flood-color="#111111" flood-opacity="1" result="inkShadow"/>
+          <feFlood flood-color="#ffffff" result="whiteCol"/>
+          <feComposite in="whiteCol" in2="whiteMask" operator="in" result="whiteBody"/>
+          <feMerge>
+            <feMergeNode in="inkShadow"/>
+            <feMergeNode in="whiteBody"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <!-- Per-icon rich studio gradients -->
+        <linearGradient id="g-prism" x1="40" y1="32" x2="176" y2="184" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+        <linearGradient id="g-sonic" x1="36" y1="50" x2="184" y2="170" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7"/><stop offset="52%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#2dd4bf"/>
+        </linearGradient>
+        <linearGradient id="g-fluid" x1="42" y1="48" x2="180" y2="172" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f43f5e"/><stop offset="55%" stop-color="#fb7185"/><stop offset="100%" stop-color="#fb923c"/>
+        </linearGradient>
+        <linearGradient id="g-solar" x1="44" y1="40" x2="176" y2="180" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fbbf24"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#ea580c"/>
+        </linearGradient>
+        <linearGradient id="g-cube-top" x1="50" y1="36" x2="170" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+        <linearGradient id="g-cube-left" x1="46" y1="74" x2="110" y2="184" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+        <linearGradient id="g-cube-right" x1="110" y1="74" x2="174" y2="184" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+        <linearGradient id="g-orbit" x1="48" y1="54" x2="172" y2="168" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7c3aed"/><stop offset="55%" stop-color="#c026d3"/><stop offset="100%" stop-color="#f43f5e"/>
+        </linearGradient>
+        <linearGradient id="g-ring" x1="30" y1="110" x2="190" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#fb7185"/>
+        </linearGradient>
+      </defs>
+
+      <g id="sticker-art"></g>
+    </svg>
+  </div>
+
   <div id="caption"><span id="name">棱镜极光</span><span id="tag">光学折射</span></div>
   <div id="steps"></div>
 
@@ -118,66 +193,88 @@
     const ITEMS = [
       {
         name: "棱镜极光", en: "PRISM", tag: "光学折射",
-        c1: "#6366f1", c2: "#38bdf8", radius: "26%",
+        c1: "#6366f1", c2: "#38bdf8",
         svg: `
-          <polygon points="60,12 104,60 60,108 16,60" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2.5"/>
-          <polygon points="60,12 104,60 60,68" fill="rgba(255,255,255,0.42)"/>
-          <polygon points="60,12 16,60 60,68" fill="rgba(255,255,255,0.16)"/>
-          <polygon points="60,34 80,60 60,86 40,60" fill="#ffffff"/>
-          <circle cx="96" cy="24" r="4.5" fill="#fff"/>
+          <!-- Faceted Crystal Diamond + Floating Sparkle -->
+          <polygon points="110,28 178,110 110,192 42,110" fill="url(#g-prism)"/>
+          <polygon points="110,28 178,110 110,118" fill="rgba(255,255,255,0.28)"/>
+          <polygon points="110,28 42,110 110,118" fill="rgba(255,255,255,0.12)"/>
+          <polygon points="110,192 42,110 110,118" fill="rgba(15,23,42,0.14)"/>
+          <polygon points="110,70 138,110 110,150 82,110" fill="#ffffff" fill-opacity="0.92"/>
+          <path d="M168 38 L173 50 L185 55 L173 60 L168 72 L163 60 L151 55 L163 50 Z" fill="#38bdf8"/>
         `,
       },
       {
         name: "液态声波", en: "SONIC", tag: "空间音频",
-        c1: "#0284c7", c2: "#2dd4bf", radius: "999px",
+        c1: "#0284c7", c2: "#2dd4bf",
         svg: `
-          <circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-dasharray="5 6"/>
-          <rect x="26" y="48" width="9" height="24" rx="4.5" fill="rgba(255,255,255,0.7)"/>
-          <rect x="41" y="34" width="9" height="52" rx="4.5" fill="#fff"/>
-          <rect x="55.5" y="22" width="9" height="76" rx="4.5" fill="#fff"/>
-          <rect x="70" y="38" width="9" height="44" rx="4.5" fill="#fff"/>
-          <rect x="85" y="46" width="9" height="28" rx="4.5" fill="rgba(255,255,255,0.7)"/>
+          <!-- 5-Pillar Sculptural Waveform Silhouette -->
+          <rect x="38"  y="82" width="22" height="56" rx="11" fill="url(#g-sonic)"/>
+          <rect x="68"  y="56" width="22" height="108" rx="11" fill="url(#g-sonic)"/>
+          <rect x="99"  y="32" width="22" height="156" rx="11" fill="url(#g-sonic)"/>
+          <rect x="130" y="62" width="22" height="96" rx="11" fill="url(#g-sonic)"/>
+          <rect x="160" y="78" width="22" height="64" rx="11" fill="url(#g-sonic)"/>
+          <!-- Glossy pill highlights -->
+          <rect x="44"  y="88" width="6" height="18" rx="3" fill="rgba(255,255,255,0.45)"/>
+          <rect x="74"  y="62" width="6" height="32" rx="3" fill="rgba(255,255,255,0.48)"/>
+          <rect x="105" y="40" width="6" height="46" rx="3" fill="rgba(255,255,255,0.55)"/>
+          <rect x="136" y="68" width="6" height="28" rx="3" fill="rgba(255,255,255,0.45)"/>
+          <rect x="166" y="84" width="6" height="20" rx="3" fill="rgba(255,255,255,0.42)"/>
         `,
       },
       {
         name: "珊瑚流体", en: "FLUID", tag: "弹性形变",
-        c1: "#f43f5e", c2: "#fb923c", radius: "32%",
+        c1: "#f43f5e", c2: "#fb923c",
         svg: `
-          <circle cx="46" cy="52" r="28" fill="rgba(255,255,255,0.34)"/>
-          <circle cx="74" cy="66" r="26" fill="rgba(255,255,255,0.92)"/>
-          <circle cx="52" cy="68" r="16" fill="#fff" opacity="0.72"/>
-          <path d="M36 44 C42 36 54 36 58 42" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <!-- Organic Overlapping Coral Metaball Cloud -->
+          <circle cx="84"  cy="94"  r="46" fill="url(#g-fluid)"/>
+          <circle cx="136" cy="118" r="44" fill="url(#g-fluid)"/>
+          <circle cx="88"  cy="132" r="32" fill="url(#g-fluid)"/>
+          <circle cx="148" cy="60"  r="14" fill="#fb923c"/>
+          <path d="M62 84 C68 68, 86 64, 98 72" stroke="rgba(255,255,255,0.72)" stroke-width="6.5" stroke-linecap="round"/>
+          <circle cx="136" cy="118" r="15" fill="rgba(255,255,255,0.28)"/>
+          <circle cx="136" cy="118" r="7"  fill="#ffffff"/>
         `,
       },
       {
         name: "几何日晷", en: "SOLAR", tag: "秩序构成",
-        c1: "#f59e0b", c2: "#ea580c", radius: "20%",
+        c1: "#f59e0b", c2: "#ea580c",
         svg: `
-          <circle cx="60" cy="60" r="36" stroke="#fff" stroke-width="3.5"/>
-          <path d="M60 12 V108 M12 60 H108" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M60 24 A36 36 0 0 1 96 60 L60 60 Z" fill="rgba(255,255,255,0.88)"/>
-          <circle cx="60" cy="60" r="12" fill="#fff"/>
+          <!-- 12-Point Scalloped Radiant Sunburst + Architectural Dial -->
+          <path d="M110,26 L124,44 L147,36 L151,59 L175,62 L168,85 L188,99 L173,118 L185,139 L164,149 L166,173 L143,173 L135,194 L110,183 L85,194 L77,173 L54,173 L56,149 L35,139 L47,118 L32,99 L52,85 L45,62 L69,59 L73,36 L96,44 Z" fill="url(#g-solar)"/>
+          <circle cx="110" cy="110" r="44" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="3.5"/>
+          <path d="M110 66 A44 44 0 0 1 154 110 L110 110 Z" fill="rgba(255,255,255,0.88)"/>
+          <circle cx="110" cy="110" r="15" fill="#ffffff"/>
         `,
       },
       {
         name: "翡翠矩阵", en: "CUBE", tag: "空间引擎",
-        c1: "#059669", c2: "#22d3ee", radius: "25%",
+        c1: "#059669", c2: "#22d3ee",
         svg: `
-          <polygon points="60,18 98,38 60,58 22,38" fill="#ffffff"/>
-          <polygon points="22,38 60,58 60,100 22,80" fill="rgba(255,255,255,0.52)"/>
-          <polygon points="98,38 60,58 60,100 98,80" fill="rgba(255,255,255,0.28)"/>
-          <polyline points="22,58 60,78 98,58" stroke="#fff" stroke-width="2.4" fill="none" opacity="0.75"/>
+          <!-- Crisp Isometric 3D Hexagonal Prism -->
+          <polygon points="110,32 178,70 110,108 42,70" fill="url(#g-cube-top)"/>
+          <polygon points="42,70 110,108 110,186 42,148" fill="url(#g-cube-left)"/>
+          <polygon points="178,70 110,108 110,186 178,148" fill="url(#g-cube-right)"/>
+          <polyline points="42,70 110,108 178,70" stroke="rgba(255,255,255,0.72)" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <line x1="110" y1="108" x2="110" y2="186" stroke="rgba(255,255,255,0.55)" stroke-width="3"/>
+          <polygon points="110,54 134,68 110,82 86,68" fill="#ffffff" fill-opacity="0.72"/>
         `,
       },
       {
         name: "星云轨道", en: "ORBIT", tag: "动态粒子",
-        c1: "#7c3aed", c2: "#ec4899", radius: "999px",
+        c1: "#7c3aed", c2: "#ec4899",
         svg: `
-          <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(-24 60 60)" stroke="rgba(255,255,255,0.85)" stroke-width="3.2"/>
-          <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(24 60 60)" stroke="rgba(255,255,255,0.38)" stroke-width="2.2"/>
-          <circle cx="60" cy="60" r="18" fill="#ffffff"/>
-          <circle cx="96" cy="44" r="6" fill="#fff"/>
-          <circle cx="24" cy="76" r="4.5" fill="rgba(255,255,255,0.85)"/>
+          <!-- Tilted Ringed Planet + Orbiting Moon Silhouette -->
+          <g transform="rotate(-24 110 110)">
+            <ellipse cx="110" cy="110" rx="82" ry="26" stroke="url(#g-ring)" stroke-width="14" fill="none"/>
+            <circle cx="110" cy="110" r="46" fill="url(#g-orbit)"/>
+            <path d="M84 88 C92 76, 108 72, 122 76" stroke="rgba(255,255,255,0.55)" stroke-width="6" stroke-linecap="round"/>
+            <!-- Front ring arc passes cleanly in front of planet -->
+            <path d="M28 110 A82 26 0 0 0 192 110" stroke="url(#g-ring)" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <path d="M36 113 A74 21 0 0 0 184 113" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <circle cx="166" cy="54" r="13" fill="#38bdf8"/>
+          <circle cx="162" cy="50" r="4" fill="rgba(255,255,255,0.8)"/>
         `,
       },
     ];
@@ -197,7 +294,7 @@
     });
 
     let lastIdx = -1;
-    const artwork = document.getElementById("artwork");
+    const stickerArt = document.getElementById("sticker-art");
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
@@ -208,7 +305,7 @@
       const ringU = clamp01(age / 0.34);
 
       document.getElementById("wash").style.background =
-        `radial-gradient(circle at 50% 46%, ${item.c1}, ${item.c2} 34%, transparent 68%)`;
+        `radial-gradient(circle at 50% 46%, ${item.c1} 0%, ${item.c2} 24%, transparent 66%)`;
 
       const wm = document.getElementById("watermark");
       wm.textContent = item.en;
@@ -219,18 +316,16 @@
 
       const beatRing = document.getElementById("beat-ring");
       beatRing.style.borderColor = item.c1;
-      beatRing.style.opacity = String((1 - ringU) * 0.55);
+      beatRing.style.opacity = String((1 - ringU) * 0.45);
       beatRing.style.transform = `translate(-50%, -50%) scale(${0.78 + ringU * 0.52})`;
 
       const sub = document.getElementById("subject");
       if (lastIdx !== idx) {
-        artwork.innerHTML = item.svg;
+        stickerArt.innerHTML = item.svg;
         lastIdx = idx;
       }
-      sub.style.background = `linear-gradient(138deg, ${item.c1}, ${item.c2})`;
-      sub.style.borderRadius = item.radius;
-      const tilt = (1 - pop) * (idx % 2 === 0 ? -8 : 8);
-      sub.style.transform = `translate(-50%, -50%) scale(${0.78 + pop * 0.24}) rotate(${tilt.toFixed(2)}deg)`;
+      const tilt = (1 - pop) * (idx % 2 === 0 ? -9 : 9);
+      sub.style.transform = `translate(-50%, -50%) scale(${(0.76 + pop * 0.25).toFixed(4)}) rotate(${tilt.toFixed(2)}deg)`;
 
       document.getElementById("name").textContent = item.name;
       const tag = document.getElementById("tag");
