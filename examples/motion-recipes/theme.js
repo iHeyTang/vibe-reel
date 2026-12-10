@@ -63,7 +63,7 @@
       --title-grad: linear-gradient(180deg, #141418 0%, #3f3f46 100%);
       --font-display: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-sans: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      --aura-grad: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(129, 140, 248, 0.14) 44%, transparent 72%);
+      --aura-grad: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(99, 102, 241, 0.14) 24%, rgba(129, 140, 248, 0.065) 46%, rgba(129, 140, 248, 0.018) 66%, transparent 84%);
       --step-off: rgba(20, 20, 24, 0.13);
       --sheen-grad: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.72) 50%, transparent 64%);
     }
@@ -114,7 +114,7 @@
       --title-grad: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
       --font-display: ui-sans-serif, Inter, "PingFang SC", -apple-system, sans-serif;
       --font-sans: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      --aura-grad: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(129, 140, 248, 0.20) 44%, transparent 74%);
+      --aura-grad: radial-gradient(circle, rgba(56, 189, 248, 0.30) 0%, rgba(99, 102, 241, 0.18) 24%, rgba(129, 140, 248, 0.08) 48%, rgba(129, 140, 248, 0.022) 68%, transparent 86%);
       --step-off: rgba(148, 163, 184, 0.24);
       --sheen-grad: linear-gradient(115deg, transparent 36%, rgba(125, 211, 252, 0.28) 50%, transparent 64%);
     }
@@ -162,7 +162,7 @@
       --title-grad: linear-gradient(180deg, #211a14 0%, #5c4636 100%);
       --font-display: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif;
       --font-sans: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      --aura-grad: radial-gradient(circle, rgba(200, 90, 50, 0.24) 0%, rgba(212, 155, 53, 0.16) 46%, transparent 74%);
+      --aura-grad: radial-gradient(circle, rgba(200, 90, 50, 0.20) 0%, rgba(212, 155, 53, 0.12) 26%, rgba(212, 155, 53, 0.05) 48%, rgba(200, 90, 50, 0.014) 68%, transparent 86%);
       --step-off: rgba(68, 50, 34, 0.16);
       --sheen-grad: linear-gradient(115deg, transparent 36%, rgba(255, 244, 224, 0.72) 50%, transparent 64%);
     }
@@ -211,7 +211,7 @@
       --title-grad: linear-gradient(180deg, #111111 0%, #111111 100%);
       --font-display: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-sans: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      --aura-grad: radial-gradient(circle, rgba(255, 46, 122, 0.28) 0%, rgba(255, 209, 71, 0.24) 48%, transparent 74%);
+      --aura-grad: radial-gradient(circle, rgba(255, 46, 122, 0.24) 0%, rgba(255, 165, 71, 0.15) 26%, rgba(255, 209, 71, 0.07) 48%, rgba(255, 209, 71, 0.018) 68%, transparent 86%);
       --step-off: rgba(17, 17, 17, 0.18);
       --sheen-grad: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.85) 50%, transparent 64%);
     }

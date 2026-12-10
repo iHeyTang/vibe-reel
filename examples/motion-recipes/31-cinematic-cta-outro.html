@@ -9,28 +9,39 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
-      padding: clamp(20px, 5vmin, 56px);
+      padding: clamp(18px, 5vmin, 56px);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(14px, 2.8vmin, 26px);
+      gap: clamp(14px, 2.6vmin, 24px);
       background: var(--bg-canvas);
       font-family: var(--font-sans);
       color: var(--ink);
       font-feature-settings: "tnum";
     }
 
-    #aura {
+    /* Ultra-soft Dual-Lobe Atmospheric Bloom (Gaussian multi-stop + optical blur, zero Mach-band ring!) */
+    .aura-wrap {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
+    }
+    .aura-lobe {
       position: absolute; left: 50%; top: 44%;
-      width: clamp(260px, 56vmin, 540px); height: clamp(260px, 56vmin, 540px);
       border-radius: 999px;
-      background: var(--aura-grad);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
+      filter: blur(clamp(44px, 9vmin, 88px));
       will-change: transform, opacity;
+    }
+    #aura-a {
+      width: clamp(320px, 76vmin, 680px); height: clamp(260px, 60vmin, 540px);
+      background: radial-gradient(ellipse at center, var(--accent-1) 0%, transparent 70%);
+      opacity: 0;
+    }
+    #aura-b {
+      width: clamp(300px, 70vmin, 620px); height: clamp(240px, 56vmin, 500px);
+      background: radial-gradient(ellipse at center, var(--accent-2) 0%, transparent 72%);
+      opacity: 0;
     }
 
     #logo-mark {
       position: relative; z-index: 2;
-      width: clamp(68px, 12.5vmin, 108px); height: clamp(68px, 12.5vmin, 108px);
+      width: clamp(66px, 12.5vmin, 106px); height: clamp(66px, 12.5vmin, 106px);
       border-radius: clamp(18px, 3vmin, 26px);
       background: var(--hero-bg);
       border: var(--border-w) solid var(--hero-border);
@@ -43,34 +54,41 @@
       position: relative; z-index: 2;
       text-align: center;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
+      max-width: 100%;
     }
-    .mask { overflow: hidden; padding: 2px 6px; }
+    .mask { overflow: hidden; padding: 2px 6px; max-width: 100%; }
     #brand-name {
       font-family: var(--font-display);
-      font-size: clamp(28px, 6.2vmin, 60px); font-weight: 900; letter-spacing: -0.035em;
+      font-size: clamp(28px, 6vmin, 58px); font-weight: 900; letter-spacing: -0.035em;
       background: var(--title-grad);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       line-height: 1.08;
       will-change: transform, opacity;
     }
     #tagline {
-      font-size: clamp(12.5px, 2vmin, 18px); font-weight: 600;
+      font-size: clamp(12px, 1.95vmin, 18px); font-weight: 600;
       color: var(--ink-2); letter-spacing: 0.02em;
       will-change: transform, opacity;
     }
 
-    /* Glowing CTA Command Pill */
+    /* Overflow-Safe Glowing CTA Command Pill */
     #cta-pill {
       position: relative; z-index: 2; overflow: hidden;
-      display: inline-flex; align-items: center; gap: clamp(10px, 1.8vmin, 14px);
-      padding: clamp(11px, 2vmin, 15px) clamp(18px, 3.2vmin, 28px);
+      display: inline-flex; align-items: center; justify-content: space-between;
+      gap: clamp(10px, 1.8vmin, 14px);
+      max-width: min(100%, 620px);
+      padding: clamp(10px, 1.9vmin, 14px) clamp(14px, 2.8vmin, 24px);
       border-radius: 999px;
       background: var(--pill-bg); color: var(--pill-ink);
       border: var(--border-w) solid var(--border);
       box-shadow: var(--card-shadow);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(11.5px, 1.85vmin, 16px); font-weight: 800;
+      font-size: clamp(11px, 1.75vmin, 15.5px); font-weight: 800;
       will-change: transform, opacity;
+    }
+    .cta-main {
+      display: flex; align-items: center; gap: 10px;
+      min-width: 0; flex: 1 1 auto;
     }
     .cta-dot {
       width: 9px; height: 9px; border-radius: 999px;
@@ -78,10 +96,18 @@
       box-shadow: 0 0 12px rgba(52, 211, 153, 0.9);
       flex-shrink: 0;
     }
+    .cta-cmd {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
     .cta-badge {
-      padding: 3px 9px; border-radius: 999px;
+      padding: 4px 11px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
       font-size: 0.78em; letter-spacing: 0.06em;
+      white-space: nowrap; flex-shrink: 0;
+      text-align: center;
     }
     :root[data-theme="obsidian-tech"] .cta-badge {
       background: rgba(7, 16, 25, 0.22); color: #071019;
@@ -92,23 +118,46 @@
 
     #cta-sheen {
       position: absolute; top: 0; bottom: 0; left: 0; width: 46%;
-      background: linear-gradient(108deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+      background: linear-gradient(108deg, transparent 25%, rgba(255, 255, 255, 0.36) 50%, transparent 75%);
       pointer-events: none;
       will-change: transform, opacity;
     }
 
+    /* Clean Pill Tags (never leaves orphan trailing separator dots on wrap!) */
     #meta-row {
       position: relative; z-index: 2;
-      display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.6vmin, 14px);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.35vmin, 12px); font-weight: 800; color: var(--ink-3);
-      letter-spacing: 0.08em;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.2vmin, 10px);
+      max-width: 100%;
       will-change: transform, opacity;
+    }
+    .meta-tag {
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9px, 1.25vmin, 11px); font-weight: 800; color: var(--ink-3);
+      letter-spacing: 0.07em; white-space: nowrap;
+    }
+
+    /* Narrow / Portrait 9:16: sleek 2-tier command dock prevents mid-word breaks & badge crush */
+    @media (max-aspect-ratio: 1/1), (max-width: 480px) {
+      #cta-pill {
+        width: 100%; max-width: 320px;
+        flex-direction: column; align-items: stretch; gap: 9px;
+        padding: 11px 14px;
+        border-radius: 18px;
+        font-size: clamp(10.5px, 3.6vw, 13px);
+      }
+      .cta-main { justify-content: center; }
+      .cta-badge { padding: 6px 12px; font-size: 0.82em; }
     }
   </style>
 </head>
 <body>
-  <div id="aura"></div>
+  <div class="aura-wrap">
+    <div class="aura-lobe" id="aura-a"></div>
+    <div class="aura-lobe" id="aura-b"></div>
+  </div>
 
   <div id="logo-mark">
     <svg width="54%" height="54%" viewBox="0 0 64 64" fill="none">
@@ -128,18 +177,18 @@
   </div>
 
   <div id="cta-pill">
-    <span class="cta-dot"></span>
-    <span>github.com/iHeyTang/vibe-reel</span>
+    <div class="cta-main">
+      <span class="cta-dot"></span>
+      <span class="cta-cmd">github.com/iHeyTang/vibe-reel</span>
+    </div>
     <span class="cta-badge" id="cta-badge">OPEN SOURCE</span>
     <div id="cta-sheen"></div>
   </div>
 
   <div id="meta-row">
-    <span>16:9 MASTER</span>
-    <span>·</span>
-    <span>9:16 VERTICAL</span>
-    <span>·</span>
-    <span>60 FPS BT.709</span>
+    <span class="meta-tag">16:9 MASTER</span>
+    <span class="meta-tag">9:16 VERTICAL</span>
+    <span class="meta-tag">60 FPS BT.709</span>
   </div>
 
   <script>
@@ -154,7 +203,8 @@
       return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
     };
 
-    const aura = document.getElementById("aura");
+    const auraA = document.getElementById("aura-a");
+    const auraB = document.getElementById("aura-b");
     const logo = document.getElementById("logo-mark");
     const brand = document.getElementById("brand-name");
     const tagline = document.getElementById("tagline");
@@ -165,12 +215,24 @@
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
+      const isDark = document.documentElement.getAttribute("data-theme") === "obsidian-tech";
 
-      // 1. Aura bloom & subtle breathing
-      const auraIn = easeOutCubic(time / 0.70);
-      const breathe = 1 + 0.04 * Math.sin(time * Math.PI * 1.1);
-      aura.style.opacity = auraIn.toFixed(3);
-      aura.style.transform = `translate(-50%, -50%) scale(${(lerp(0.6, 1, auraIn) * breathe).toFixed(4)})`;
+      // 1. Silky dual-lobe atmospheric bloom (slow quintic fade + subtle counter-drift, zero hard circle!)
+      const auraIn = easeOutQuint(time / 1.15);
+      const ang = (time / DUR) * Math.PI * 2;
+      const peakOpA = isDark ? 0.24 : 0.14;
+      const peakOpB = isDark ? 0.22 : 0.12;
+      const ax = -54 + Math.cos(ang) * 5;
+      const ay = -54 + Math.sin(ang) * 4;
+      const bx = -44 - Math.cos(ang) * 5;
+      const by = -44 - Math.sin(ang) * 4;
+      const sA = lerp(0.84, 1.0, auraIn) * (1 + 0.03 * Math.sin(ang));
+      const sB = lerp(0.82, 1.0, auraIn) * (1 + 0.03 * Math.cos(ang));
+
+      auraA.style.opacity = (auraIn * peakOpA).toFixed(3);
+      auraA.style.transform = `translate3d(${ax.toFixed(2)}%, ${ay.toFixed(2)}%, 0) scale(${sA.toFixed(4)})`;
+      auraB.style.opacity = (auraIn * peakOpB).toFixed(3);
+      auraB.style.transform = `translate3d(${bx.toFixed(2)}%, ${by.toFixed(2)}%, 0) scale(${sB.toFixed(4)})`;
 
       // 2. Emblem spring pop (0.06 -> 0.56s)
       const logoU = easeOutBack((time - 0.06) / 0.50);
@@ -189,9 +251,9 @@
       // 4. CTA Pill spring enter (0.78 -> 1.30s) + Dual Specular Sheen Sweep
       const cU = easeOutBack((time - 0.78) / 0.50);
       const cOp = clamp01((time - 0.76) / 0.24);
-      const pulse = time >= 2.20 && time <= 2.55 ? 1 + 0.03 * Math.sin(((time - 2.20) / 0.35) * Math.PI) : 1;
+      const pulse = time >= 2.20 && time <= 2.55 ? 1 + 0.024 * Math.sin(((time - 2.20) / 0.35) * Math.PI) : 1;
       ctaPill.style.opacity = cOp.toFixed(3);
-      ctaPill.style.transform = `translate3d(0, ${lerp(18, 0, clamp01(cU)).toFixed(1)}px, 0) scale(${(lerp(0.88, 1, cU) * pulse).toFixed(4)})`;
+      ctaPill.style.transform = `translate3d(0, ${lerp(18, 0, clamp01(cU)).toFixed(1)}px, 0) scale(${(lerp(0.90, 1, cU) * pulse).toFixed(4)})`;
 
       let sheenX = -140, sheenOp = 0;
       if (time >= 1.45 && time <= 2.15) {
