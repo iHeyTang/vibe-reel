@@ -1,26 +1,33 @@
-# Motion Recipes (动效实现示例库)
+# Motion Recipes (独立原子动效实现库)
 
-每个 `.html` 文件都是**零依赖、可直接在浏览器独立运行、可接入在线演示馆拖拽时间轴、且同时兼容 `window.__renderTime(t)` 离线 60fps 渲染**的独立动效配方。
+每个 `.html` 文件都是**零依赖、单一职责、可独立预览、可接入在线演示馆拖拽时间轴、且同时兼容 `window.__renderTime(t)` 离线 60fps 渲染**的原子动效配方。
 
-> **在线交互预览馆**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)（支持时间轴拖动、倍速与 `16:9 / 9:16` 一键切换）
+> **在线交互预览馆**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)（支持分类筛选、时间轴拖动、倍速与 `16:9 / 9:16` 一键切换）
+>
+> **原子独立性原则**：每个配方只专注做好**一种**独立动效（入场、蓄力转场、闪切、形变、错峰出场、扫光巡检、磁吸跟随、点击连击、波浪入场、径向收束各自分离），不强行捆绑多段动效，便于自由组合。
 
-| 预览动图 | 动效范式与文件 | 最佳使用位置 | 核心技巧 | 在线演示 |
-| :---: | :--- | :--- | :--- | :---: |
-| ![01-elastic-dot-intro](./previews/01-elastic-dot-intro.gif) | [01-elastic-dot-intro.html](./01-elastic-dot-intro.html)<br/>墨滴弹跳 + 棱镜光环开场 | 视频开场前 4 秒（Hook 点火） | Squash & Stretch、棱镜光圈徽标、双光环旋转推进 | [▶ 演示](https://iheytang.github.io/vibe-reel/#01-elastic-dot-intro) |
-| ![02-beat-flashcut](./previews/02-beat-flashcut.gif) | [02-beat-flashcut.html](./02-beat-flashcut.html)<br/>踩点高频闪切秀 | 黄金前 3 秒或副歌高潮 | 居中锚点锁死、6 套原创矢量主题、节拍脉冲环与水印联动 | [▶ 演示](https://iheytang.github.io/vibe-reel/#02-beat-flashcut) |
-| ![03-morph-and-hud](./previews/03-morph-and-hud.gif) | [03-morph-and-hud.html](./03-morph-and-hud.html)<br/>参数实时形变 + HUD 滑块联动 | 核心技术/能力证明幕 | 数学平滑插值、蓝图标尺、RGB 渐变插值、等宽数字 `tnum` | [▶ 演示](https://iheytang.github.io/vibe-reel/#03-morph-and-hud) |
-| ![04-bento-stagger](./previews/04-bento-stagger.gif) | [04-bento-stagger.html](./04-bento-stagger.html)<br/>错峰多卡 Bento + 聚光灯扫光 | 产品能力/功能矩阵展示 | Stagger 错峰、`easeOutBack`、扫光高光与 120 BPM 节拍微抬 | [▶ 演示](https://iheytang.github.io/vibe-reel/#04-bento-stagger) |
-| ![05-cursor-interact](./previews/05-cursor-interact.gif) | [05-cursor-interact.html](./05-cursor-interact.html)<br/>光标巡航 + 3D 光学磁吸三连击 | 交互体验特写幕 | 极坐标轨迹、3D 磁吸倾角跟踪、双涟漪 + 火花三连击爆发 | [▶ 演示](https://iheytang.github.io/vibe-reel/#05-cursor-interact) |
-| ![06-mosaic-finale](./previews/06-mosaic-finale.gif) | [06-mosaic-finale.html](./06-mosaic-finale.html)<br/>15 格视觉海报合集墙收束 | 结尾高潮合集 → 主标定格 | 对角线延迟 `(col+row)*0.075s`、径向飞散退场、竖屏自动切 `3×5` | [▶ 演示](https://iheytang.github.io/vibe-reel/#06-mosaic-finale) |
+| 预览动图 | 独立动效与文件 | 分类 / 时长 | 核心技巧 | 在线演示 |
+| :---: | :--- | :---: | :--- | :---: |
+| ![01-elastic-dot-intro](./previews/01-elastic-dot-intro.gif) | [01-elastic-dot-intro.html](./01-elastic-dot-intro.html)<br/>墨滴弹跳入场 | 入场转场 · `2.6s` | 面积守恒微压缓冲、地面双波纹、`springPop` 徽标定格 | [▶ 演示](https://iheytang.github.io/vibe-reel/#01-elastic-dot-intro) |
+| ![02-beat-flashcut](./previews/02-beat-flashcut.gif) | [02-beat-flashcut.html](./02-beat-flashcut.html)<br/>踩点高频闪切 | 节奏闪切 · `3.0s` | 居中锚点锁死、6 套原创矢量主题、节拍脉冲环与水印联动 | [▶ 演示](https://iheytang.github.io/vibe-reel/#02-beat-flashcut) |
+| ![03-morph-and-hud](./previews/03-morph-and-hud.gif) | [03-morph-and-hud.html](./03-morph-and-hud.html)<br/>参数实时形变 | 矩阵演示 · `5.0s` | 三次缓动插值、蓝图标尺、RGB 渐变插值、等宽数字 `tnum` | [▶ 演示](https://iheytang.github.io/vibe-reel/#03-morph-and-hud) |
+| ![04-bento-stagger](./previews/04-bento-stagger.gif) | [04-bento-stagger.html](./04-bento-stagger.html)<br/>Bento 错峰入场 | 矩阵演示 · `2.6s` | Stagger 错峰、`easeOutBack` 弹性出场、竖屏自动 `2+2+1` | [▶ 演示](https://iheytang.github.io/vibe-reel/#04-bento-stagger) |
+| ![05-cursor-interact](./previews/05-cursor-interact.gif) | [05-cursor-interact.html](./05-cursor-interact.html)<br/>光标 3D 磁吸跟随 | 交互体验 · `3.2s` | 无缝 8 字极坐标巡航、3D 透视倾角、虹膜跟踪与动态高光 | [▶ 演示](https://iheytang.github.io/vibe-reel/#05-cursor-interact) |
+| ![06-mosaic-finale](./previews/06-mosaic-finale.gif) | [06-mosaic-finale.html](./06-mosaic-finale.html)<br/>15 格对角波浪墙 | 合集收尾 · `3.0s` | 对角线延迟 `(col+row)*0.075s`、交替节拍呼吸、竖屏 `3×5` | [▶ 演示](https://iheytang.github.io/vibe-reel/#06-mosaic-finale) |
+| ![07-halo-zoom-burst](./previews/07-halo-zoom-burst.gif) | [07-halo-zoom-burst.html](./07-halo-zoom-burst.html)<br/>星芒光环蓄力推进 | 入场转场 · `2.6s` | 三层反向轨道光环、放射光线、光圈旋转 + 镜头推进转场 | [▶ 演示](https://iheytang.github.io/vibe-reel/#07-halo-zoom-burst) |
+| ![08-tap-combo-burst](./previews/08-tap-combo-burst.gif) | [08-tap-combo-burst.html](./08-tap-combo-burst.html)<br/>点击涟漪弹性连击 | 交互体验 · `2.4s` | 克制弹性按压回弹、双层声波涟漪、`1×→3×` 火花爆发 | [▶ 演示](https://iheytang.github.io/vibe-reel/#08-tap-combo-burst) |
+| ![09-radial-focus-outro](./previews/09-radial-focus-outro.gif) | [09-radial-focus-outro.html](./09-radial-focus-outro.html)<br/>径向飞散主标收束 | 合集收尾 · `2.4s` | 外围 14 卡径向飞散退场、中央主标放大聚焦与片尾落款 | [▶ 演示](https://iheytang.github.io/vibe-reel/#09-radial-focus-outro) |
+| ![10-spotlight-sweep](./previews/10-spotlight-sweep.gif) | [10-spotlight-sweep.html](./10-spotlight-sweep.html)<br/>聚光灯节拍扫光 | 矩阵演示 · `2.5s` | 120 BPM 逐卡高亮、斜向高光带扫过、节拍微抬与进度指示 | [▶ 演示](https://iheytang.github.io/vibe-reel/#10-spotlight-sweep) |
 
 ## 如何沉淀新动效配方（自动接入演示馆）
 
-新增 `07-<your-pattern>.html` 时遵循 4 步即可让**本地双击、GitHub README、在线演示馆、离线 60fps 渲染**全部自动生效：
+新增 `11-<your-pattern>.html` 时遵循 4 条规范即可让**本地双击、GitHub README、在线演示馆、离线 60fps 渲染**全部自动生效：
 
-1. **实现确定性渲染与 `?embed=1` 受控协议**：
+1. **保持原子独立性**：一个配方只做一种核心动效（不把入场 + 巡检 + 退场硬捆成一个长动画），建议单配方时长控制在 `2.0s ~ 5.0s`。
+2. **实现确定性渲染与 `?embed=1` 受控协议**：
    - 暴露纯函数 `window.__renderTime(t)`（不依赖 `Date.now()`）并设置 `window.__stageReady = true`；
-   - 监听 `postMessage({ type: "render", t })`；当 URL 带 `?embed=1` 时停止内部 `requestAnimationFrame` 循环并由演示馆统一驱动，直接打开文件时自动循环播放；
-   - 补充 `@media (max-aspect-ratio: 1/1)` 响应式样式，保证演示馆切换 `9:16 竖屏` 时排版自然。
+   - 监听 `postMessage({ type: "render", t })`；带 `?embed=1` 时由演示馆统一驱动，直接打开时自动循环播放；
+   - 补充 `@media (max-aspect-ratio: 1/1)` 响应式样式，保证 `9:16 竖屏` 排版自然。
 
 ```js
 window.addEventListener("message", (e) => {
@@ -41,10 +48,9 @@ if (isEmbed) {
 }
 ```
 
-2. **登记到清单**：在 [manifest.json](./manifest.json) 的 `recipes` 数组中追加一条配置（含 `id`、`file`、`preview`、`title`、`enTitle`、`category`、`duration`、`bpm`、`bestFor`、`techniques`）。保存后根目录下 [index.html](../../index.html) 会自动加载该模版。
-3. **自动生成动态预览 GIF**：
+3. **登记到清单**：在 [manifest.json](./manifest.json) 的 `recipes` 数组中追加一条配置（含 `id`、`file`、`preview`、`title`、`enTitle`、`category`、`duration`、`bpm`、`bestFor`、`techniques`）。保存后 [index.html](../../index.html) 会自动加载该模版。
+4. **自动生成动态预览 GIF 并推送**：
    ```sh
-   node scripts/build_previews.mjs --id 07-your-pattern
+   node scripts/build_previews.mjs --id 11-your-pattern
    ```
-   （如果 Playwright 安装在其他项目目录下，追加 `--playwright-root /path/to/project/package.json`。）
-4. **更新本表并推送 `main`**：GitHub Actions 会自动将最新演示馆部署到 GitHub Pages。
+   （如果 Playwright 安装在其他项目目录下，追加 `--playwright-root /path/to/project/package.json`。）推送到 `main` 后 GitHub Actions 会自动更新 GitHub Pages。

@@ -937,6 +937,8 @@
       }
 
       renderRecipeList();
+      const activeCard = document.querySelector(".recipe-card.active");
+      if (activeCard) activeCard.scrollIntoView({ block: "nearest" });
       updateScrubberUI();
       frameEl.src = `${RECIPES_BASE}${recipe.file}?embed=1`;
     }

@@ -1,22 +1,21 @@
 <!doctype html>
-<!-- Recipe 01: Elastic Ink-Dot Drop -> Squash & Stretch -> Spring Pop -> Kinetic Prism & Dual Halo Burst (0.0 - 4.0s) -->
+<!-- Recipe 01: Standalone Elastic Ink-Dot Drop -> Smooth Taut Cushion -> Spring Pop Emblem & Title Reveal (0.0 - 2.6s) -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>Recipe 01 · Elastic Dot Intro &amp; Halo Burst</title>
+  <title>Recipe 01 · Elastic Dot Drop &amp; Reveal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
       background:
         radial-gradient(circle at 50% 44%, rgba(99, 102, 241, 0.06), transparent 58%),
-        radial-gradient(rgba(20, 20, 24, 0.09) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
         #faf9f6;
       font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
       color: #141418;
     }
 
-    /* Subtle architectural corner ticks */
     .corner {
       position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
       border-color: rgba(20, 20, 24, 0.16); border-style: solid; pointer-events: none;
@@ -27,44 +26,47 @@
     .c-br { bottom: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 0 1.5px 1.5px 0; }
 
     #aura {
-      position: absolute; left: 50%; top: 44%;
-      width: clamp(220px, 60vmin, 520px); height: clamp(220px, 60vmin, 520px);
-      transform: translate(-50%, -50%) scale(0.5);
+      position: absolute; left: 50%; top: 43%;
+      width: clamp(200px, 52vmin, 440px); height: clamp(200px, 52vmin, 440px);
+      transform: translate(-50%, -50%) scale(0.6);
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(129, 140, 248, 0.14) 42%, transparent 72%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(129, 140, 248, 0.10) 44%, transparent 72%);
       opacity: 0; pointer-events: none;
     }
 
+    /* Ground contact plane at y = 0 */
     #shadow {
-      position: absolute; left: 50%; top: calc(46% + clamp(16px, 4.4vmin, 36px));
-      width: clamp(34px, 9vmin, 72px); height: clamp(8px, 1.8vmin, 14px);
+      position: absolute; left: 50%; top: calc(46% + clamp(14px, 3.8vmin, 30px));
+      width: clamp(32px, 8.5vmin, 68px); height: clamp(7px, 1.6vmin, 13px);
       border-radius: 999px;
-      background: radial-gradient(ellipse, rgba(20, 20, 24, 0.26), transparent 72%);
-      transform: translate(-50%, -50%); opacity: 0;
+      background: radial-gradient(ellipse, rgba(20, 20, 24, 0.22), transparent 72%);
+      transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
     }
+
+    .impact-ring {
+      position: absolute; left: 50%; top: calc(46% + clamp(14px, 3.8vmin, 30px));
+      width: clamp(46px, 12vmin, 96px); height: clamp(13px, 3vmin, 25px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.52);
+      transform: translate(-50%, -50%) scale(0.35); opacity: 0; pointer-events: none;
+    }
+    #impact-ring-2 { border-color: rgba(129, 140, 248, 0.36); }
 
     #dot {
       position: absolute; left: 50%; top: 46%;
-      width: clamp(30px, 8vmin, 64px); height: clamp(30px, 8vmin, 64px);
+      width: clamp(28px, 7.4vmin, 58px); height: clamp(28px, 7.4vmin, 58px);
       border-radius: 999px;
       background: radial-gradient(circle at 34% 30%, #3d3e4a 0%, #16161c 56%, #09090c 100%);
-      box-shadow: 0 12px 26px rgba(15, 15, 22, 0.26), inset 0 1.5px 3px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 22px rgba(15, 15, 22, 0.24), inset 0 1.5px 3px rgba(255, 255, 255, 0.34);
       transform: translate(-50%, -50%);
     }
 
     #hero {
-      position: absolute; left: 50%; top: 44%;
-      width: clamp(134px, 34vmin, 276px); height: clamp(134px, 34vmin, 276px);
+      position: absolute; left: 50%; top: 43%;
+      width: clamp(134px, 34vmin, 272px); height: clamp(134px, 34vmin, 272px);
       transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center; opacity: 0;
     }
-
-    #ring-outer, #ring-inner, #rays {
-      position: absolute; pointer-events: none; opacity: 0;
-    }
-    #ring-outer { width: 158%; height: 158%; }
-    #ring-inner { width: 132%; height: 132%; }
-    #rays { width: 196%; height: 196%; }
 
     #emblem-card {
       position: relative; z-index: 2;
@@ -73,8 +75,8 @@
       background: linear-gradient(148deg, #22232c 0%, #121217 55%, #09090d 100%);
       border: 1.5px solid rgba(255, 255, 255, 0.14);
       box-shadow:
-        0 26px 56px rgba(15, 23, 42, 0.28),
-        0 6px 16px rgba(15, 23, 42, 0.14),
+        0 26px 56px rgba(15, 23, 42, 0.26),
+        0 6px 16px rgba(15, 23, 42, 0.12),
         inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
@@ -89,7 +91,7 @@
     #emblem-svg { width: 70%; height: 70%; display: block; overflow: visible; }
 
     #label-wrap {
-      position: absolute; left: 50%; top: 73%;
+      position: absolute; left: 50%; top: 71%;
       transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.2vmin, 11px);
       opacity: 0; pointer-events: none;
@@ -114,9 +116,9 @@
     }
 
     @media (max-aspect-ratio: 1/1) {
-      #hero { top: 43%; width: clamp(148px, 44vw, 310px); height: clamp(148px, 44vw, 310px); }
-      #aura { top: 43%; width: clamp(260px, 82vw, 520px); height: clamp(260px, 82vw, 520px); }
-      #label-wrap { top: 68%; }
+      #hero { top: 42%; width: clamp(148px, 44vw, 310px); height: clamp(148px, 44vw, 310px); }
+      #aura { top: 42%; width: clamp(250px, 78vw, 480px); height: clamp(250px, 78vw, 480px); }
+      #label-wrap { top: 67%; }
       #label { font-size: clamp(24px, 7.8vw, 56px); }
     }
   </style>
@@ -129,53 +131,11 @@
 
   <div id="aura"></div>
   <div id="shadow"></div>
+  <div class="impact-ring" id="impact-ring-1"></div>
+  <div class="impact-ring" id="impact-ring-2"></div>
   <div id="dot"></div>
 
   <div id="hero">
-    <!-- Subtle radial burst rays -->
-    <svg id="rays" viewBox="0 0 320 320" fill="none">
-      <g stroke="url(#rayGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
-        <line x1="160" y1="12" x2="160" y2="34"/>
-        <line x1="160" y1="286" x2="160" y2="308"/>
-        <line x1="12" y1="160" x2="34" y2="160"/>
-        <line x1="286" y1="160" x2="308" y2="160"/>
-        <line x1="55" y1="55" x2="71" y2="71"/>
-        <line x1="249" y1="249" x2="265" y2="265"/>
-        <line x1="265" y1="55" x2="249" y2="71"/>
-        <line x1="71" y1="249" x2="55" y2="265"/>
-      </g>
-      <defs>
-        <linearGradient id="rayGrad" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="50%" stop-color="#818cf8"/>
-          <stop offset="100%" stop-color="#f59e0b"/>
-        </linearGradient>
-      </defs>
-    </svg>
-
-    <!-- Outer dashed precision orbit + 4-point sparkles -->
-    <svg id="ring-outer" viewBox="0 0 260 260" fill="none">
-      <circle cx="130" cy="130" r="118" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 9" stroke-linecap="round"/>
-      <circle cx="130" cy="12" r="5" fill="#38bdf8"/>
-      <circle cx="248" cy="130" r="4" fill="#818cf8"/>
-      <circle cx="130" cy="248" r="5" fill="#f59e0b"/>
-      <path d="M12 122 L14.5 127.5 L20 130 L14.5 132.5 L12 138 L9.5 132.5 L4 130 L9.5 127.5 Z" fill="#6366f1"/>
-      <path d="M214 38 L216 43 L221 45 L216 47 L214 52 L212 47 L207 45 L212 43 Z" fill="#f59e0b"/>
-    </svg>
-
-    <!-- Inner counter-rotating gradient arc ring -->
-    <svg id="ring-inner" viewBox="0 0 220 220" fill="none">
-      <circle cx="110" cy="110" r="98" stroke="url(#arcGrad)" stroke-width="2.6" stroke-dasharray="110 42 70 42" stroke-linecap="round"/>
-      <defs>
-        <linearGradient id="arcGrad" x1="12" y1="12" x2="208" y2="208" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#f59e0b"/>
-          <stop offset="50%" stop-color="#ec4899"/>
-          <stop offset="100%" stop-color="#38bdf8"/>
-        </linearGradient>
-      </defs>
-    </svg>
-
-    <!-- Kinetic Prism Monolith Emblem -->
     <div id="emblem-card">
       <svg id="emblem-svg" viewBox="0 0 120 120" fill="none">
         <defs>
@@ -189,19 +149,16 @@
             <stop offset="100%" stop-color="#38bdf8"/>
           </linearGradient>
         </defs>
-        <!-- Subtle inner orbital guide -->
         <circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
-        <!-- Secondary rotated prism petal -->
-        <g id="petal-back" transform="translate(60 60)">
+        <g id="petal-back" transform="translate(60 60) rotate(45)">
           <path d="M0 -42 C9 -14 14 -9 42 0 C14 9 9 14 0 42 C-9 14 -14 9 -42 0 C-14 -9 -9 -14 0 -42 Z"
-                fill="url(#gWarm)" opacity="0.34"/>
+                fill="url(#gWarm)" opacity="0.32"/>
         </g>
-        <!-- Primary luminous 4-point kinetic aperture -->
         <g id="petal-front" transform="translate(60 60)">
           <path d="M0 -44 C11 -15 15 -11 44 0 C15 11 11 15 0 44 C-11 15 -15 11 -44 0 C-15 -11 -11 -15 0 -44 Z"
                 fill="url(#gMain)"/>
           <circle cx="0" cy="0" r="12" fill="#0d0e13"/>
-          <circle id="core-gem" cx="0" cy="0" r="5.5" fill="#ffffff"/>
+          <circle cx="0" cy="0" r="5.5" fill="#ffffff"/>
         </g>
       </svg>
     </div>
@@ -216,85 +173,89 @@
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const lerp = (a, b, u) => a + (b - a) * u;
     const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
-    const springPop = (age) => age <= 0 ? 0.001 : (age > 0.7 ? 1 : 1 - Math.exp(-9.5 * age) * Math.cos(17 * age));
+    const springPop = (age) => age <= 0 ? 0.001 : (age > 0.72 ? 1 : 1 - Math.exp(-9.2 * age) * Math.cos(16.5 * age));
 
     const dot = document.getElementById("dot");
     const shadow = document.getElementById("shadow");
+    const ring1 = document.getElementById("impact-ring-1");
+    const ring2 = document.getElementById("impact-ring-2");
     const aura = document.getElementById("aura");
     const hero = document.getElementById("hero");
-    const ringOuter = document.getElementById("ring-outer");
-    const ringInner = document.getElementById("ring-inner");
-    const rays = document.getElementById("rays");
     const petalBack = document.getElementById("petal-back");
     const petalFront = document.getElementById("petal-front");
-    const coreGem = document.getElementById("core-gem");
     const labelWrap = document.getElementById("label-wrap");
 
-    const DUR = 4.0;
+    const DUR = 2.6;
     const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
 
     window.__renderTime = function (t) {
       const time = wrapTime(t);
-      const dropH = Math.min(300, window.innerHeight * 0.38);
-      const bounceH = Math.min(82, window.innerHeight * 0.11);
+      const dropH = Math.min(280, window.innerHeight * 0.37);
+      const bounceH = Math.min(78, window.innerHeight * 0.105);
 
-      if (time < 0.56) {
-        const u = time / 0.56;
-        const y = u < 0.5 ? lerp(-dropH, 14, Math.pow(u / 0.5, 2)) : -Math.sin(((u - 0.5) / 0.5) * Math.PI) * bounceH;
-        const impact = u > 0.44 && u < 0.65;
-        const sx = impact ? 1.52 : 1.0;
-        const sy = impact ? 0.58 : 1.0;
+      if (time < 0.58) {
+        const u = time / 0.58;
+        const fallU = clamp01(u / 0.5);
+        const rebU = clamp01((u - 0.5) / 0.5);
+        const y = u < 0.5 ? lerp(-dropH, 0, fallU * fallU) : -Math.sin(rebU * Math.PI) * bounceH;
+
+        // Taut, refined volume-conserving elastic deformation (sx * sy = 1, max 13% cushion)
+        const stretchFall = 0.095 * Math.exp(-Math.pow((u - 0.35) / 0.14, 2));
+        const squashTouch = -0.135 * Math.exp(-Math.pow((u - 0.50) / 0.062, 2));
+        const stretchLift = 0.075 * Math.exp(-Math.pow((u - 0.65) / 0.11, 2));
+        const sy = 1 + stretchFall + squashTouch + stretchLift;
+        const sx = 1 / sy;
+
+        // Pin the bottom tangent to the floor plane during contact cushion
+        const dotBase = dot.offsetHeight || 44;
+        const groundPin = sy < 1 ? (1 - sy) * (dotBase * 0.48) : 0;
+
         dot.style.opacity = "1";
-        dot.style.transform = `translate(-50%, calc(-50% + ${y}px)) scale(${sx}, ${sy})`;
+        dot.style.transform = `translate(-50%, calc(-50% + ${(y + groundPin).toFixed(2)}px)) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
 
         const proximity = clamp01(1 - Math.abs(y) / Math.max(1, dropH));
-        shadow.style.opacity = String(0.15 + proximity * 0.75);
-        shadow.style.transform = `translate(-50%, -50%) scale(${0.45 + proximity * 0.85 * (impact ? 1.25 : 1)})`;
+        shadow.style.opacity = String((0.10 + proximity * 0.68).toFixed(3));
+        shadow.style.transform = `translate(-50%, -50%) scale(${(0.45 + proximity * 0.55 * sx).toFixed(3)}, ${(0.62 + proximity * 0.38).toFixed(3)})`;
+
+        if (u >= 0.48) {
+          const r1u = clamp01((u - 0.48) / 0.44);
+          ring1.style.opacity = String(((1 - r1u) * 0.72).toFixed(3));
+          ring1.style.transform = `translate(-50%, -50%) scale(${(0.48 + easeOutCubic(r1u) * 1.45).toFixed(3)})`;
+          const r2u = clamp01((u - 0.54) / 0.44);
+          ring2.style.opacity = String(((1 - r2u) * 0.55).toFixed(3));
+          ring2.style.transform = `translate(-50%, -50%) scale(${(0.42 + easeOutCubic(r2u) * 1.85).toFixed(3)})`;
+        } else {
+          ring1.style.opacity = "0";
+          ring2.style.opacity = "0";
+        }
 
         hero.style.opacity = "0";
         labelWrap.style.opacity = "0";
         aura.style.opacity = "0";
-        ringOuter.style.opacity = "0";
-        ringInner.style.opacity = "0";
-        rays.style.opacity = "0";
       } else {
         dot.style.opacity = "0";
         shadow.style.opacity = "0";
+        ring1.style.opacity = "0";
+        ring2.style.opacity = "0";
 
-        const pop = springPop(time - 0.56);
-        const isBurst = time >= 2.55;
-        const burstAge = isBurst ? time - 2.55 : 0;
-        const burstIn = isBurst ? easeOutCubic(burstAge / 0.36) : 0;
-        const zoom = isBurst ? lerp(1.0, 1.24, easeOutCubic(burstAge / 1.4)) : 1.0;
+        const age = time - 0.58;
+        const pop = springPop(age);
+        const floatY = Math.sin(age * 2.6) * 4;
 
         hero.style.opacity = "1";
-        hero.style.transform = `translate(-50%, -50%) scale(${pop * zoom})`;
+        hero.style.transform = `translate(-50%, calc(-50% + ${floatY.toFixed(2)}px)) scale(${pop.toFixed(4)})`;
 
-        // Kinetic aperture twists & blooms during burst
-        const spin = isBurst ? easeOutCubic(burstAge / 0.9) * 90 + burstAge * 18 : Math.sin((time - 0.56) * 2.2) * 5;
-        const backScale = 0.88 + burstIn * 0.24;
-        petalFront.setAttribute("transform", `translate(60 60) rotate(${spin.toFixed(2)})`);
-        petalBack.setAttribute("transform", `translate(60 60) rotate(${(45 - spin * 0.65).toFixed(2)}) scale(${backScale.toFixed(3)})`);
-        coreGem.setAttribute("r", (5.5 + burstIn * 2.8).toFixed(2));
-        coreGem.setAttribute("fill", isBurst ? "#38bdf8" : "#ffffff");
+        const shimmer = Math.sin(age * 2.2) * 5;
+        petalFront.setAttribute("transform", `translate(60 60) rotate(${shimmer.toFixed(2)})`);
+        petalBack.setAttribute("transform", `translate(60 60) rotate(${(45 - shimmer * 0.7).toFixed(2)})`);
 
-        // Label enters then clears cleanly before zoom burst
-        const lIn = easeOutCubic((time - 0.82) / 0.42) * (isBurst ? 1 - clamp01(burstAge / 0.24) : 1);
-        labelWrap.style.opacity = String(lIn);
-        labelWrap.style.transform = `translateX(-50%) translateY(${(1 - lIn) * 20}px)`;
+        const auraIn = easeOutCubic(age / 0.45);
+        aura.style.opacity = String((auraIn * 0.65).toFixed(3));
+        aura.style.transform = `translate(-50%, -50%) scale(${(0.72 + auraIn * 0.28).toFixed(3)})`;
 
-        // Ambient glow + dual counter-rotating orbital rings + light rays
-        aura.style.opacity = String(0.28 + burstIn * 0.72);
-        aura.style.transform = `translate(-50%, -50%) scale(${0.75 + burstIn * 0.55})`;
-
-        ringOuter.style.opacity = String(burstIn * 0.92);
-        ringOuter.style.transform = `scale(${0.66 + burstIn * 0.36}) rotate(${burstAge * 72}deg)`;
-
-        ringInner.style.opacity = String(burstIn * 0.95);
-        ringInner.style.transform = `scale(${0.72 + burstIn * 0.30}) rotate(${-burstAge * 54}deg)`;
-
-        rays.style.opacity = String(burstIn * 0.78);
-        rays.style.transform = `scale(${0.76 + burstIn * 0.30}) rotate(${burstAge * 24}deg)`;
+        const lIn = easeOutCubic((age - 0.22) / 0.42);
+        labelWrap.style.opacity = String(lIn.toFixed(3));
+        labelWrap.style.transform = `translateX(-50%) translateY(${((1 - lIn) * 20).toFixed(2)}px)`;
       }
     };
     window.__stageReady = true;

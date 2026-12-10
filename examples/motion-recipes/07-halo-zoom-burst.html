@@ -1,0 +1,268 @@
+<!doctype html>
+<!-- Recipe 07: Standalone Orbital Halo Ignition -> Counter-Rotating Energy Rings -> Zoom-In Transition Punch (0.0 - 2.6s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 07 · Orbital Halo &amp; Zoom Burst</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(99, 102, 241, 0.07), transparent 60%),
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
+        #faf9f6;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #141418;
+    }
+
+    .corner {
+      position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
+      border-color: rgba(20, 20, 24, 0.16); border-style: solid; pointer-events: none;
+    }
+    .c-tl { top: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 1.5px 0 0 1.5px; }
+    .c-tr { top: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 1.5px 1.5px 0 0; }
+    .c-bl { bottom: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 0 0 1.5px 1.5px; }
+    .c-br { bottom: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 0 1.5px 1.5px 0; }
+
+    #aura {
+      position: absolute; left: 50%; top: 48%;
+      width: clamp(240px, 66vmin, 560px); height: clamp(240px, 66vmin, 560px);
+      transform: translate(-50%, -50%) scale(0.6);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(129, 140, 248, 0.18) 38%, rgba(244, 114, 182, 0.08) 58%, transparent 74%);
+      opacity: 0.35; pointer-events: none;
+    }
+
+    #hero {
+      position: absolute; left: 50%; top: 48%;
+      width: clamp(134px, 34vmin, 272px); height: clamp(134px, 34vmin, 272px);
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #ring-inner, #ring-mid, #ring-outer, #rays {
+      position: absolute; pointer-events: none; opacity: 0;
+    }
+    #ring-inner { width: 132%; height: 132%; }
+    #ring-mid   { width: 162%; height: 162%; }
+    #ring-outer { width: 196%; height: 196%; }
+    #rays       { width: 212%; height: 212%; }
+
+    #emblem-card {
+      position: relative; z-index: 2;
+      width: 78%; height: 78%;
+      border-radius: 28%;
+      background: linear-gradient(148deg, #22232c 0%, #121217 55%, #09090d 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 58px rgba(15, 23, 42, 0.28),
+        0 6px 16px rgba(15, 23, 42, 0.14),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #emblem-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 48%);
+      pointer-events: none;
+    }
+    #emblem-svg { width: 70%; height: 70%; display: block; overflow: visible; }
+
+    #cue {
+      position: absolute; left: 50%; bottom: clamp(16px, 6.5vh, 52px);
+      transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: clamp(5px, 1vmin, 8px) clamp(12px, 2vmin, 18px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 20, 24, 0.09);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.5vmin, 12.5px); font-weight: 800;
+      letter-spacing: 0.08em; color: #3f3f46;
+      white-space: nowrap; opacity: 0;
+    }
+    .cue-dot { width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; }
+
+    @media (max-aspect-ratio: 1/1) {
+      #hero { width: clamp(144px, 42vw, 290px); height: clamp(144px, 42vw, 290px); }
+      #aura { width: clamp(270px, 84vw, 520px); height: clamp(270px, 84vw, 520px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div id="aura"></div>
+
+  <div id="hero">
+    <!-- 12 Radial Burst Rays -->
+    <svg id="rays" viewBox="0 0 360 360" fill="none">
+      <g stroke="url(#rayGrad)" stroke-width="1.8" stroke-linecap="round" opacity="0.72">
+        <line x1="180" y1="10" x2="180" y2="34"/>
+        <line x1="180" y1="326" x2="180" y2="350"/>
+        <line x1="10" y1="180" x2="34" y2="180"/>
+        <line x1="326" y1="180" x2="350" y2="180"/>
+        <line x1="60" y1="60" x2="77" y2="77"/>
+        <line x1="283" y1="283" x2="300" y2="300"/>
+        <line x1="300" y1="60" x2="283" y2="77"/>
+        <line x1="77" y1="283" x2="60" y2="300"/>
+      </g>
+      <defs>
+        <linearGradient id="rayGrad" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- Outer Horizon Radar Ring -->
+    <svg id="ring-outer" viewBox="0 0 320 320" fill="none">
+      <circle cx="160" cy="160" r="148" stroke="rgba(99,102,241,0.22)" stroke-width="1.2" stroke-dasharray="2 10"/>
+      <path d="M160 6 L160 18 M160 302 L160 314 M6 160 L18 160 M302 160 L314 160" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Mid Precision Orbit + Sparkles -->
+    <svg id="ring-mid" viewBox="0 0 260 260" fill="none">
+      <circle cx="130" cy="130" r="118" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 9" stroke-linecap="round"/>
+      <circle cx="130" cy="12" r="5" fill="#38bdf8"/>
+      <circle cx="248" cy="130" r="4" fill="#818cf8"/>
+      <circle cx="130" cy="248" r="5" fill="#f59e0b"/>
+      <path d="M12 122 L14.5 127.5 L20 130 L14.5 132.5 L12 138 L9.5 132.5 L4 130 L9.5 127.5 Z" fill="#6366f1"/>
+      <path d="M214 38 L216 43 L221 45 L216 47 L214 52 L212 47 L207 45 L212 43 Z" fill="#f59e0b"/>
+    </svg>
+
+    <!-- Inner Counter-Rotating Gradient Arc Ring -->
+    <svg id="ring-inner" viewBox="0 0 220 220" fill="none">
+      <circle cx="110" cy="110" r="98" stroke="url(#arcGrad)" stroke-width="2.8" stroke-dasharray="110 42 70 42" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="arcGrad" x1="12" y1="12" x2="208" y2="208" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f59e0b"/>
+          <stop offset="50%" stop-color="#ec4899"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- Centerpiece Monolith -->
+    <div id="emblem-card">
+      <svg id="emblem-svg" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <linearGradient id="gMain" x1="16" y1="14" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="52%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+          <linearGradient id="gWarm" x1="20" y1="100" x2="100" y2="20" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+        <g id="petal-back" transform="translate(60 60) rotate(45)">
+          <path d="M0 -42 C9 -14 14 -9 42 0 C14 9 9 14 0 42 C-9 14 -14 9 -42 0 C-14 -9 -9 -14 0 -42 Z"
+                fill="url(#gWarm)" opacity="0.34"/>
+        </g>
+        <g id="petal-front" transform="translate(60 60)">
+          <path d="M0 -44 C11 -15 15 -11 44 0 C15 11 11 15 0 44 C-11 15 -15 11 -44 0 C-15 -11 -11 -15 0 -44 Z"
+                fill="url(#gMain)"/>
+          <circle cx="0" cy="0" r="12" fill="#0d0e13"/>
+          <circle id="core-gem" cx="0" cy="0" r="5.5" fill="#ffffff"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="cue"><span class="cue-dot"></span><span>HALO CHARGE · ZOOM TRANSITION</span></div>
+
+  <script>
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const aura = document.getElementById("aura");
+    const hero = document.getElementById("hero");
+    const ringInner = document.getElementById("ring-inner");
+    const ringMid = document.getElementById("ring-mid");
+    const ringOuter = document.getElementById("ring-outer");
+    const rays = document.getElementById("rays");
+    const petalFront = document.getElementById("petal-front");
+    const petalBack = document.getElementById("petal-back");
+    const coreGem = document.getElementById("core-gem");
+    const cue = document.getElementById("cue");
+
+    const DUR = 2.6;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const igniteAge = Math.max(0, time - 0.25);
+
+      const r1In = easeOutCubic(igniteAge / 0.36);
+      const r2In = easeOutCubic((igniteAge - 0.12) / 0.40);
+      const r3In = easeOutCubic((igniteAge - 0.24) / 0.45);
+      const punchU = easeInOutCubic((time - 1.75) / 0.85);
+
+      // Subtle beat pulse during charge + smooth camera push at finale
+      const pulse = igniteAge > 0 ? 1 + 0.025 * Math.exp(-((igniteAge % 0.5) / 0.5) * 7) : 1;
+      const zoom = lerp(1.0, 1.38, punchU) * pulse;
+      hero.style.transform = `translate(-50%, -50%) scale(${zoom.toFixed(4)})`;
+
+      // Aperture rotation speeds up into the zoom punch
+      const spin = easeOutCubic(igniteAge / 1.4) * 90 + punchU * 90 + igniteAge * 16;
+      petalFront.setAttribute("transform", `translate(60 60) rotate(${spin.toFixed(2)})`);
+      petalBack.setAttribute("transform", `translate(60 60) rotate(${(45 - spin * 0.65).toFixed(2)}) scale(${(0.88 + r1In * 0.24).toFixed(3)})`);
+      coreGem.setAttribute("r", (5.5 + r1In * 2.8 + punchU * 1.4).toFixed(2));
+      coreGem.setAttribute("fill", igniteAge > 0.05 ? "#38bdf8" : "#ffffff");
+
+      // Staggered counter-rotating orbital rings
+      ringInner.style.opacity = String((r1In * 0.96).toFixed(3));
+      ringInner.style.transform = `scale(${(0.70 + r1In * 0.30).toFixed(3)}) rotate(${(-igniteAge * 68 - punchU * 75).toFixed(2)}deg)`;
+
+      ringMid.style.opacity = String((r2In * 0.92).toFixed(3));
+      ringMid.style.transform = `scale(${(0.66 + r2In * 0.36).toFixed(3)}) rotate(${(igniteAge * 84 + punchU * 90).toFixed(2)}deg)`;
+
+      ringOuter.style.opacity = String((r3In * 0.85).toFixed(3));
+      ringOuter.style.transform = `scale(${(0.72 + r3In * 0.30).toFixed(3)}) rotate(${(-igniteAge * 32).toFixed(2)}deg)`;
+
+      rays.style.opacity = String((r2In * 0.82).toFixed(3));
+      rays.style.transform = `scale(${(0.76 + r2In * 0.28 + punchU * 0.14).toFixed(3)}) rotate(${(igniteAge * 26).toFixed(2)}deg)`;
+
+      // Ambient prism aura intensifies into transition
+      aura.style.opacity = String((0.28 + r1In * 0.52 + punchU * 0.2).toFixed(3));
+      aura.style.transform = `translate(-50%, -50%) scale(${(0.72 + r1In * 0.42 + punchU * 0.38).toFixed(3)})`;
+
+      const cueIn = easeOutCubic((time - 0.40) / 0.30) * (1 - clamp01((time - 1.78) / 0.28));
+      cue.style.opacity = String(cueIn.toFixed(3));
+      cue.style.transform = `translateX(-50%) translateY(${((1 - cueIn) * 10).toFixed(2)}px)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) {
+        window.__renderTime((now - t0) / 1000);
+        requestAnimationFrame(loop);
+      })(t0);
+    }
+  </script>
+</body>
+</html>

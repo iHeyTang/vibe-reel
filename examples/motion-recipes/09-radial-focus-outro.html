@@ -1,0 +1,223 @@
+<!doctype html>
+<!-- Recipe 09: Standalone Radial Scatter Dispersion -> Center Hero Lockup Outro (0.0 - 2.4s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 09 · Radial Scatter Hero Focus</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden; position: relative;
+      padding: clamp(12px, 3.2vmin, 40px);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08), transparent 60%),
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
+        #f7f7f4;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #aura {
+      position: absolute; left: 50%; top: 50%;
+      width: clamp(220px, 60vmin, 520px); height: clamp(220px, 60vmin, 520px);
+      border-radius: 999px; transform: translate(-50%, -50%) scale(0.5);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, rgba(129, 140, 248, 0.16) 44%, transparent 72%);
+      opacity: 0; pointer-events: none; z-index: 1;
+    }
+
+    #grid {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%; display: grid;
+      grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: clamp(8px, 1.6vmin, 16px);
+    }
+
+    .tile {
+      position: relative; overflow: hidden;
+      border-radius: clamp(12px, 2.2vmin, 24px);
+      background: #ffffff;
+      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: clamp(4px, 0.9vmin, 9px);
+      padding: clamp(6px, 1.2vmin, 14px);
+      min-width: 0; min-height: 0;
+    }
+
+    .tile::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 18%, var(--tint), transparent 72%);
+      pointer-events: none;
+    }
+
+    .tile.hero {
+      background: linear-gradient(148deg, #22242e 0%, #111217 60%, #09090d 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.24);
+      z-index: 5;
+    }
+    .tile.hero::before {
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.32), rgba(139, 92, 246, 0.16) 55%, transparent 78%);
+    }
+
+    .icon-badge {
+      position: relative; z-index: 1;
+      width: clamp(32px, 8.2vmin, 74px); height: clamp(32px, 8.2vmin, 74px);
+      border-radius: clamp(10px, 2.4vmin, 22px);
+      background: linear-gradient(138deg, var(--c1), var(--c2));
+      box-shadow: 0 8px 18px var(--glow), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-badge svg { width: 68%; height: 68%; display: block; }
+
+    .tile.hero .icon-badge {
+      background: linear-gradient(138deg, #38bdf8, #818cf8 52%, #f472b6);
+      box-shadow: 0 0 28px rgba(129, 140, 248, 0.6);
+    }
+
+    .tile strong {
+      position: relative; z-index: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8.5px, 1.45vmin, 13px); font-weight: 800;
+      letter-spacing: 0.08em; color: #3f3f46; white-space: nowrap;
+    }
+    .tile.hero strong { color: #ffffff; letter-spacing: 0.12em; }
+
+    #tagline {
+      position: absolute; left: 50%; bottom: clamp(18px, 9vh, 72px);
+      transform: translateX(-50%); z-index: 6;
+      padding: clamp(6px, 1.1vmin, 9px) clamp(14px, 2.4vmin, 22px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 20, 24, 0.09);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(10px, 1.6vmin, 14px); font-weight: 800;
+      letter-spacing: 0.12em; color: #27272a;
+      white-space: nowrap; opacity: 0; pointer-events: none;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      #grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="aura"></div>
+  <div id="grid"></div>
+  <div id="tagline">✦ CRAFTED IN CODE · 60FPS</div>
+
+  <script>
+    const ITEMS = [
+      { label: "PRISM", c1: "#6366f1", c2: "#38bdf8", tint: "rgba(99,102,241,0.13)", glow: "rgba(99,102,241,0.24)",
+        svg: `<polygon points="32,8 54,32 32,56 10,32" fill="rgba(255,255,255,0.28)" stroke="#fff" stroke-width="2.5"/><polygon points="32,18 44,32 32,46 20,32" fill="#fff"/>` },
+      { label: "WAVE", c1: "#0284c7", c2: "#2dd4bf", tint: "rgba(14,165,233,0.12)", glow: "rgba(2,132,199,0.24)",
+        svg: `<path d="M8 34 Q18 14 32 32 T56 30" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M8 44 Q20 26 34 42 T56 40" stroke="rgba(255,255,255,0.5)" stroke-width="2.6" stroke-linecap="round" fill="none"/>` },
+      { label: "GRID", c1: "#27272a", c2: "#52525b", tint: "rgba(39,39,42,0.09)", glow: "rgba(24,24,27,0.22)",
+        svg: `<rect x="12" y="12" width="16" height="16" rx="4" fill="#fff"/><rect x="36" y="12" width="16" height="16" rx="4" fill="rgba(255,255,255,0.45)"/><rect x="12" y="36" width="16" height="16" rx="4" fill="rgba(255,255,255,0.45)"/><rect x="36" y="36" width="16" height="16" rx="8" fill="#38bdf8"/>` },
+      { label: "BLOOM", c1: "#f43f5e", c2: "#fb7185", tint: "rgba(244,63,94,0.12)", glow: "rgba(244,63,94,0.24)",
+        svg: `<circle cx="32" cy="21" r="11" fill="rgba(255,255,255,0.75)"/><circle cx="32" cy="43" r="11" fill="rgba(255,255,255,0.75)"/><circle cx="21" cy="32" r="11" fill="rgba(255,255,255,0.45)"/><circle cx="43" cy="32" r="11" fill="rgba(255,255,255,0.45)"/>` },
+      { label: "ORBIT", c1: "#ea580c", c2: "#fbbf24", tint: "rgba(234,88,12,0.12)", glow: "rgba(234,88,12,0.24)",
+        svg: `<ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-24 32 32)" stroke="#fff" stroke-width="2.8" fill="none"/><circle cx="32" cy="32" r="10" fill="#fff"/><circle cx="51" cy="24" r="4" fill="#fff"/>` },
+      { label: "PULSE", c1: "#db2777", c2: "#a855f7", tint: "rgba(219,39,119,0.12)", glow: "rgba(219,39,119,0.24)",
+        svg: `<circle cx="32" cy="32" r="22" stroke="rgba(255,255,255,0.45)" stroke-width="2.2"/><circle cx="32" cy="32" r="14" stroke="rgba(255,255,255,0.78)" stroke-width="2.4"/><circle cx="32" cy="32" r="6" fill="#fff"/>` },
+      { label: "SHIFT", c1: "#2563eb", c2: "#60a5fa", tint: "rgba(37,99,235,0.12)", glow: "rgba(37,99,235,0.24)",
+        svg: `<rect x="10" y="16" width="28" height="8" rx="4" fill="#fff"/><rect x="20" y="28" width="34" height="8" rx="4" fill="rgba(255,255,255,0.78)"/><rect x="14" y="40" width="24" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>` },
+      { label: "VIBE REEL", hero: true, c1: "#38bdf8", c2: "#818cf8", tint: "rgba(56,189,248,0.25)", glow: "rgba(129,140,248,0.45)",
+        svg: `<path d="M32 8 C37 24 40 27 56 32 C40 37 37 40 32 56 C27 40 24 37 8 32 C24 27 27 24 32 8 Z" fill="#fff"/><circle cx="32" cy="32" r="6" fill="#0d0e13"/>` },
+      { label: "LENS", c1: "#0d9488", c2: "#34d399", tint: "rgba(13,148,136,0.12)", glow: "rgba(13,148,136,0.24)",
+        svg: `<circle cx="32" cy="32" r="20" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="#fff"/><circle cx="39" cy="24" r="3" fill="rgba(255,255,255,0.8)"/>` },
+      { label: "CURVE", c1: "#7c3aed", c2: "#c084fc", tint: "rgba(124,58,237,0.12)", glow: "rgba(124,58,237,0.24)",
+        svg: `<path d="M12 48 C16 14 48 50 52 16" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="12" cy="48" r="4.5" fill="#fff"/><circle cx="52" cy="16" r="4.5" fill="#fff"/>` },
+      { label: "LAYER", c1: "#d97706", c2: "#facc15", tint: "rgba(217,119,6,0.12)", glow: "rgba(217,119,6,0.24)",
+        svg: `<polygon points="32,12 52,22 32,32 12,22" fill="#fff"/><polyline points="12,32 32,42 52,32" stroke="rgba(255,255,255,0.8)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12,42 32,52 52,42" stroke="rgba(255,255,255,0.48)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+      { label: "SPARK", c1: "#e11d48", c2: "#f97316", tint: "rgba(225,29,72,0.12)", glow: "rgba(225,29,72,0.24)",
+        svg: `<path d="M28 12 L32 24 L44 28 L32 32 L28 44 L24 32 L12 28 L24 24 Z" fill="#fff"/><path d="M46 36 L48 42 L54 44 L48 46 L46 52 L44 46 L38 44 L44 42 Z" fill="rgba(255,255,255,0.75)"/>` },
+      { label: "SYNC", c1: "#059669", c2: "#22d3ee", tint: "rgba(5,150,105,0.12)", glow: "rgba(5,150,105,0.24)",
+        svg: `<rect x="14" y="28" width="6" height="18" rx="3" fill="rgba(255,255,255,0.7)"/><rect x="24" y="18" width="6" height="32" rx="3" fill="#fff"/><rect x="34" y="12" width="6" height="40" rx="3" fill="#fff"/><rect x="44" y="24" width="6" height="24" rx="3" fill="rgba(255,255,255,0.8)"/>` },
+      { label: "FRAME", c1: "#4f46e5", c2: "#ec4899", tint: "rgba(79,70,229,0.12)", glow: "rgba(79,70,229,0.24)",
+        svg: `<path d="M12 24 V14 H24 M40 14 H52 V24 M52 40 V50 H40 M24 50 H12 V40" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="24" width="20" height="16" rx="4" fill="rgba(255,255,255,0.85)"/>` },
+      { label: "COLOR", c1: "#0ea5e9", c2: "#8b5cf6", tint: "rgba(14,165,233,0.12)", glow: "rgba(14,165,233,0.24)",
+        svg: `<circle cx="25" cy="28" r="13" fill="rgba(255,255,255,0.85)"/><circle cx="39" cy="28" r="13" fill="rgba(255,255,255,0.5)"/><circle cx="32" cy="40" r="13" fill="rgba(255,255,255,0.35)"/>` },
+    ];
+
+    const DUR = 2.4;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+    const easeInOutCubic = (u) => {
+      const x = clamp01(u);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    const tiles = ITEMS.map((item, idx) => {
+      const el = document.createElement("div");
+      el.className = `tile${item.hero ? " hero" : ""}`;
+      el.style.setProperty("--c1", item.c1);
+      el.style.setProperty("--c2", item.c2);
+      el.style.setProperty("--tint", item.tint);
+      el.style.setProperty("--glow", item.glow);
+      el.innerHTML = `
+        <div class="icon-badge"><svg viewBox="0 0 64 64" fill="none">${item.svg}</svg></div>
+        <strong>${item.label}</strong>
+      `;
+      document.getElementById("grid").appendChild(el);
+      return { el, idx };
+    });
+
+    const aura = document.getElementById("aura");
+    const tagline = document.getElementById("tagline");
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const isPortrait = window.innerWidth <= window.innerHeight;
+      const cols = isPortrait ? 3 : 5;
+      const rows = isPortrait ? 5 : 3;
+      const centerCol = (cols - 1) / 2;
+      const centerRow = (rows - 1) / 2;
+
+      const scatterU = easeInOutCubic((time - 0.42) / 0.88);
+      const tagU = easeOutCubic((time - 1.05) / 0.42);
+
+      tiles.forEach(({ el, idx }) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        if (idx === 7) {
+          const heroScale = 1 + 0.56 * scatterU;
+          el.style.opacity = "1";
+          el.style.transform = `scale(${heroScale.toFixed(4)})`;
+        } else {
+          const dx = (col - centerCol) * (window.innerWidth * 0.16) * scatterU;
+          const dy = (row - centerRow) * (window.innerHeight * 0.16) * scatterU;
+          const sc = 1 - 0.36 * scatterU;
+          const op = 1 - scatterU;
+          el.style.opacity = String(op.toFixed(3));
+          el.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+        }
+      });
+
+      aura.style.opacity = String((scatterU * 0.92).toFixed(3));
+      aura.style.transform = `translate(-50%, -50%) scale(${(0.55 + scatterU * 0.65).toFixed(3)})`;
+
+      tagline.style.opacity = String(tagU.toFixed(3));
+      tagline.style.transform = `translateX(-50%) translateY(${((1 - tagU) * 16).toFixed(2)}px)`;
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

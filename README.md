@@ -7,16 +7,22 @@
 > **在线交互演示馆（GitHub Pages）**：[https://iheytang.github.io/vibe-reel/](https://iheytang.github.io/vibe-reel/)
 > 支持直接在线播放、时间轴逐帧拖拽、`0.5× / 1× / 1.5×` 倍速、以及 **`16:9 横屏 ↔ 9:16 竖屏`** 一键切换预览！
 
-## 动效模版预览（Motion Recipes Gallery）
+## 动效模版预览（10 套独立原子动效 · Motion Recipes Gallery）
 
-| 动效预览 | 模版与场景 | 在线交互 / 源码 |
+> **原子独立性原则**：每一个动效模版只专注做好**一种**独立动效（入场、转场、闪切、形变、跟随、点击、扫光、收束各司其职），不强行捆绑多段转场，方便像乐高一样自由拼装进任意时间轴。
+
+| 动效预览 | 独立模版与场景 | 在线交互 / 源码 |
 | :---: | :--- | :--- |
-| <img src="./examples/motion-recipes/previews/01-elastic-dot-intro.gif" width="240" alt="01 Elastic Dot Intro" /> | **01 · 墨滴弹跳 + 棱镜光环开场**<br/>黄金前 4 秒点火开场，Squash & Stretch + 棱镜光圈徽标 + 双光环推进。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#01-elastic-dot-intro)<br/>[查看源码](./examples/motion-recipes/01-elastic-dot-intro.html) |
-| <img src="./examples/motion-recipes/previews/02-beat-flashcut.gif" width="240" alt="02 Beat Flash-Cut" /> | **02 · 踩点高频闪切秀**<br/>120 BPM 锁死居中锚点，6 套原创矢量主题 + 节拍脉冲环 + 超大水印联动。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#02-beat-flashcut)<br/>[查看源码](./examples/motion-recipes/02-beat-flashcut.html) |
-| <img src="./examples/motion-recipes/previews/03-morph-and-hud.gif" width="240" alt="03 Morph & HUD" /> | **03 · 实时参数形变 + 仪表盘联动**<br/>三次缓动插值 + 蓝图标尺 + RGB 渐变同步 + 等宽数字 `tnum` 滑块联动。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#03-morph-and-hud)<br/>[查看源码](./examples/motion-recipes/03-morph-and-hud.html) |
-| <img src="./examples/motion-recipes/previews/04-bento-stagger.gif" width="240" alt="04 Bento Stagger" /> | **04 · 错峰 Bento 画廊 + 聚光灯扫光**<br/>核心能力矩阵错峰弹出 + 扫光高光 + 节拍微抬 + 底部光谱色带波浪。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#04-bento-stagger)<br/>[查看源码](./examples/motion-recipes/04-bento-stagger.html) |
-| <img src="./examples/motion-recipes/previews/05-cursor-interact.gif" width="240" alt="05 Cursor Interact" /> | **05 · 光标巡航 + 3D 光学磁吸三连击**<br/>极坐标巡航 + 3D 光学核心磁吸倾角跟随 + 双层涟漪与三连击火花爆发。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#05-cursor-interact)<br/>[查看源码](./examples/motion-recipes/05-cursor-interact.html) |
-| <img src="./examples/motion-recipes/previews/06-mosaic-finale.gif" width="240" alt="06 Mosaic Finale" /> | **06 · 15 格视觉海报合集墙收束**<br/>15 张原创几何模块卡对角波浪入场 + 径向飞散聚焦主标（竖屏自动切 `3×5`）。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#06-mosaic-finale)<br/>[查看源码](./examples/motion-recipes/06-mosaic-finale.html) |
+| <img src="./examples/motion-recipes/previews/01-elastic-dot-intro.gif" width="240" alt="01 Elastic Dot Intro" /> | **01 · 墨滴弹跳入场**（`2.6s`）<br/>重力下落 → 面积守恒微压缓冲 + 双层水波纹 → 弹起绽放徽标与标题。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#01-elastic-dot-intro)<br/>[查看源码](./examples/motion-recipes/01-elastic-dot-intro.html) |
+| <img src="./examples/motion-recipes/previews/02-beat-flashcut.gif" width="240" alt="02 Beat Flash-Cut" /> | **02 · 踩点高频闪切**（`3.0s`）<br/>120 BPM 锁死居中锚点，6 套原创矢量主题 + 节拍脉冲环 + 超大水印联动。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#02-beat-flashcut)<br/>[查看源码](./examples/motion-recipes/02-beat-flashcut.html) |
+| <img src="./examples/motion-recipes/previews/03-morph-and-hud.gif" width="240" alt="03 Morph & HUD" /> | **03 · 参数实时形变**（`5.0s`）<br/>三次缓动插值 + 蓝图标尺 + RGB 渐变同步 + 等宽数字 `tnum` 滑块联动。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#03-morph-and-hud)<br/>[查看源码](./examples/motion-recipes/03-morph-and-hud.html) |
+| <img src="./examples/motion-recipes/previews/04-bento-stagger.gif" width="240" alt="04 Bento Stagger" /> | **04 · Bento 错峰入场**（`2.6s`）<br/>5 张能力卡按 `easeOutBack` 弹性错峰入场并稳态定格（竖屏自动 `2+2+1`）。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#04-bento-stagger)<br/>[查看源码](./examples/motion-recipes/04-bento-stagger.html) |
+| <img src="./examples/motion-recipes/previews/05-cursor-interact.gif" width="240" alt="05 Cursor 3D Magnetic Gaze" /> | **05 · 光标 3D 磁吸跟随**（`3.2s`）<br/>无缝 8 字极坐标巡航 + 3D 光学核心实时磁吸倾角与虹膜追踪。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#05-cursor-interact)<br/>[查看源码](./examples/motion-recipes/05-cursor-interact.html) |
+| <img src="./examples/motion-recipes/previews/06-mosaic-finale.gif" width="240" alt="06 Mosaic Diagonal Wave" /> | **06 · 15 格对角波浪墙**（`3.0s`）<br/>15 张矢量模块海报对角波浪入场 + 120 BPM 交替呼吸律动（竖屏 `3×5`）。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#06-mosaic-finale)<br/>[查看源码](./examples/motion-recipes/06-mosaic-finale.html) |
+| <img src="./examples/motion-recipes/previews/07-halo-zoom-burst.gif" width="240" alt="07 Orbital Halo Zoom Burst" /> | **07 · 星芒光环蓄力推进**（`2.6s`）<br/>三层反向轨道光环 + 放射光线点亮蓄力 → 镜头顺滑推进切入下一幕。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#07-halo-zoom-burst)<br/>[查看源码](./examples/motion-recipes/07-halo-zoom-burst.html) |
+| <img src="./examples/motion-recipes/previews/08-tap-combo-burst.gif" width="240" alt="08 Tap Combo Burst" /> | **08 · 点击涟漪弹性连击**（`2.4s`）<br/>克制弹性按压反馈 + 双层声波涟漪 + `1× → 3×` 进度点与火花爆发。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#08-tap-combo-burst)<br/>[查看源码](./examples/motion-recipes/08-tap-combo-burst.html) |
+| <img src="./examples/motion-recipes/previews/09-radial-focus-outro.gif" width="240" alt="09 Radial Focus Outro" /> | **09 · 径向飞散主标收束**（`2.4s`）<br/>从 15 格满墙出发，外围 14 卡径向飞散退场，聚焦中央主标与片尾落款。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#09-radial-focus-outro)<br/>[查看源码](./examples/motion-recipes/09-radial-focus-outro.html) |
+| <img src="./examples/motion-recipes/previews/10-spotlight-sweep.gif" width="240" alt="10 Beat Spotlight Sweep" /> | **10 · 聚光灯节拍扫光**（`2.5s`）<br/>已就位卡片阵列按 120 BPM 逐卡点亮边框、斜向高光扫过与弹性微抬。 | [▶ 在线演示](https://iheytang.github.io/vibe-reel/#10-spotlight-sweep)<br/>[查看源码](./examples/motion-recipes/10-spotlight-sweep.html) |
 
 ## 核心能力
 
@@ -25,7 +31,7 @@
   - 纯 Python + NumPy 合成无版权原创分轨 BGM（鼓组、贝斯、电钢和弦、马林巴琶音、合成 Pad、过渡 Riser）；
   - 逐帧对齐的定制音效（`boing` / `pop` / `click` / `whoosh` / `sparkle`）+ 人声自动闪避（Sidechain Ducking）+ `-14 LUFS` 响度母带。
 - **动效系统（真引擎 + 数学曲线 + 实景 UI 锁帧录制）**
-  - 内置 6 套可直接在线交互预览、也支持独立打开或直接离线出片的通用动效范式；
+  - 内置 10 套独立原子动效范式（每个模版专注单一动效），可直接在线交互预览、独立打开或离线 60fps 直出；
   - 虚拟 `requestAnimationFrame` 时钟录制脚本，60fps 无抖动录制真实 React/Vue/WebGL2 应用操作；
   - 解决无头 Chrome 软件 WebGL2 渲染与安全上下文（`127.0.0.1` 本地路由拦截）等工程坑点。
 - **编配与多端排版（16:9 / 9:16 / 3:4）**

@@ -1,0 +1,278 @@
+<!doctype html>
+<!-- Recipe 10: Standalone 120 BPM Beat-Synced Card Spotlight Sweep + Diagonal Glossy Sheen (0.0 - 2.5s seamless loop) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 10 · Beat Spotlight Sweep</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      padding: clamp(14px, 4vmin, 50px);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      gap: clamp(10px, 2.2vmin, 26px);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.06), transparent 55%),
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
+        #f8f8f5;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #141418;
+    }
+
+    .title-group {
+      display: flex; flex-direction: column; align-items: center; gap: clamp(3px, 0.7vmin, 6px);
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: clamp(9px, 1.3vmin, 12px); font-weight: 800;
+      letter-spacing: 0.14em; color: #71717a; text-transform: uppercase;
+    }
+    h2 {
+      font-size: clamp(16px, 3.6vmin, 38px); font-weight: 900;
+      letter-spacing: -0.03em; line-height: 1.15;
+    }
+
+    .grid {
+      width: 100%; flex: 1; min-height: 0;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: clamp(8px, 1.7vmin, 20px); align-items: center;
+    }
+
+    .tile {
+      position: relative; overflow: hidden;
+      height: min(100%, 54vh);
+      border-radius: clamp(14px, 2.6vmin, 26px);
+      background: #ffffff;
+      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: clamp(10px, 2.2vmin, 24px) clamp(8px, 1.4vmin, 16px);
+      min-width: 0; opacity: 0.78;
+    }
+
+    .tile::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 56%;
+      background: radial-gradient(circle at 50% 0%, var(--soft), transparent 76%);
+      opacity: 0.35; pointer-events: none;
+    }
+    .tile.lit {
+      opacity: 1;
+      border-color: var(--c1);
+      box-shadow: 0 24px 54px var(--glow), 0 0 0 1px var(--c1);
+    }
+    .tile.lit::before { opacity: 1; }
+
+    .sheen {
+      position: absolute; inset: -40%;
+      background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.72) 50%, transparent 64%);
+      transform: translateX(-120%); pointer-events: none; opacity: 0;
+    }
+
+    .tile-head {
+      position: relative; z-index: 1;
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(8px, 1.15vmin, 11px); font-weight: 800;
+      color: #71717a; letter-spacing: 0.06em;
+    }
+    .tile-dot {
+      width: clamp(6px, 0.9vmin, 8px); height: clamp(6px, 0.9vmin, 8px);
+      border-radius: 999px; background: var(--c1);
+    }
+
+    .art-box {
+      position: relative; z-index: 1;
+      width: clamp(54px, 12vw, 134px); height: clamp(54px, 12vw, 134px);
+      border-radius: clamp(14px, 2.4vmin, 24px);
+      background: linear-gradient(145deg, var(--c1), var(--c2));
+      box-shadow: 0 14px 28px var(--glow), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .art-box svg { width: 72%; height: 72%; display: block; }
+
+    .tile-foot {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      text-align: center;
+    }
+    .tile strong {
+      font-size: clamp(11px, 1.75vw, 21px); font-weight: 900;
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+    .tile .sub {
+      font-size: clamp(9px, 1.15vw, 12.5px); font-weight: 600; color: #71717a;
+      white-space: nowrap;
+    }
+
+    .step-dock {
+      display: inline-flex; align-items: center; gap: clamp(7px, 1.2vmin, 11px);
+      padding: clamp(6px, 1.1vmin, 9px) clamp(14px, 2.2vmin, 20px);
+      border-radius: 999px; background: #ffffff;
+      border: 1px solid rgba(20, 20, 24, 0.08);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; color: #52525b;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-bar {
+      width: clamp(16px, 3vmin, 26px); height: clamp(4px, 0.6vmin, 5px);
+      border-radius: 999px; background: rgba(20, 20, 24, 0.12);
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr);
+        align-items: stretch; padding-top: 10px;
+      }
+      .tile { height: auto; padding: clamp(10px, 2.6vw, 18px); }
+      .tile:last-child {
+        grid-column: 1 / -1; flex-direction: row; justify-content: space-between;
+        padding: clamp(10px, 3vw, 22px) clamp(16px, 5vw, 28px);
+      }
+      .tile:last-child .tile-head { display: none; }
+      .tile:last-child .tile-foot { align-items: flex-start; text-align: left; flex: 1; margin-left: 16px; }
+      .tile strong { font-size: clamp(13px, 3.8vw, 22px); }
+      .tile .sub { font-size: clamp(10px, 2.6vw, 14px); }
+      .art-box { width: clamp(50px, 15vw, 102px); height: clamp(50px, 15vw, 102px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="title-group">
+    <span class="eyebrow">120 BPM SPOTLIGHT SWEEP</span>
+    <h2>卡片阵列节拍聚光扫光</h2>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="step-dock" id="dock"><span id="dock-idx">01 / 05</span></div>
+
+  <script>
+    const CARDS = [
+      {
+        code: "01 · LIGHT", label: "流体光影", sub: "Specular Depth",
+        c1: "#4f46e5", c2: "#38bdf8", soft: "rgba(99, 102, 241, 0.18)", glow: "rgba(79, 70, 229, 0.24)",
+        svg: `
+          <circle cx="50" cy="50" r="32" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="50" cy="50" r="22" fill="rgba(255,255,255,0.92)"/>
+          <path d="M37 42 C41 34 52 32 59 36" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M77 20 L79 25 L84 27 L79 29 L77 34 L75 29 L70 27 L75 25 Z" fill="#fff"/>
+        `,
+      },
+      {
+        code: "02 · CURVE", label: "弹性曲线", sub: "Spring Physics",
+        c1: "#e11d48", c2: "#fb7185", soft: "rgba(244, 63, 94, 0.16)", glow: "rgba(225, 29, 72, 0.22)",
+        svg: `
+          <path d="M16 76 H84 M16 24 V76" stroke="rgba(255,255,255,0.38)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 74 C30 74 34 18 48 24 C59 29 63 54 73 48 C78 45 81 48 84 48" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <circle cx="48" cy="24" r="5.5" fill="#fff"/>
+          <circle cx="84" cy="48" r="4.5" fill="#fff" opacity="0.85"/>
+        `,
+      },
+      {
+        code: "03 · AUDIO", label: "声画节拍", sub: "120 BPM Sync",
+        c1: "#059669", c2: "#2dd4bf", soft: "rgba(16, 185, 129, 0.16)", glow: "rgba(5, 150, 105, 0.22)",
+        svg: `
+          <rect x="18" y="44" width="8" height="24" rx="4" fill="rgba(255,255,255,0.62)"/>
+          <rect x="31" y="30" width="8" height="44" rx="4" fill="#fff"/>
+          <rect x="44" y="20" width="8" height="60" rx="4" fill="#fff"/>
+          <rect x="57" y="34" width="8" height="36" rx="4" fill="#fff"/>
+          <rect x="70" y="26" width="8" height="48" rx="4" fill="rgba(255,255,255,0.78)"/>
+          <line x1="14" y1="50" x2="86" y2="50" stroke="rgba(255,255,255,0.35)" stroke-width="1.6" stroke-dasharray="3 4"/>
+        `,
+      },
+      {
+        code: "04 · RATIO", label: "多端画幅", sub: "16:9 · 9:16",
+        c1: "#7c3aed", c2: "#c084fc", soft: "rgba(139, 92, 246, 0.16)", glow: "rgba(124, 58, 237, 0.22)",
+        svg: `
+          <rect x="14" y="26" width="52" height="36" rx="7" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2.4"/>
+          <rect x="56" y="32" width="28" height="46" rx="7" fill="rgba(255,255,255,0.92)" stroke="#fff" stroke-width="2"/>
+          <rect x="64" y="42" width="12" height="3.5" rx="1.75" fill="#7c3aed"/>
+          <rect x="64" y="50" width="12" height="14" rx="3" fill="#c084fc"/>
+        `,
+      },
+      {
+        code: "05 · PIPE", label: "无损直出", sub: "60fps BT.709",
+        c1: "#ea580c", c2: "#fbbf24", soft: "rgba(245, 158, 11, 0.17)", glow: "rgba(234, 88, 12, 0.22)",
+        svg: `
+          <rect x="24" y="18" width="56" height="42" rx="9" fill="rgba(255,255,255,0.24)" stroke="rgba(255,255,255,0.6)" stroke-width="1.8"/>
+          <rect x="16" y="32" width="58" height="46" rx="10" fill="rgba(255,255,255,0.94)"/>
+          <polygon points="40,45 58,55 40,65" fill="#ea580c"/>
+        `,
+      },
+    ];
+
+    const BEAT = 0.50; // 1 beat @ 120 BPM
+    const DUR = CARDS.length * BEAT; // 2.5s exact seamless cycle
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    const cardEls = CARDS.map((c) => {
+      const el = document.createElement("div");
+      el.className = "tile";
+      el.style.setProperty("--c1", c.c1);
+      el.style.setProperty("--c2", c.c2);
+      el.style.setProperty("--soft", c.soft);
+      el.style.setProperty("--glow", c.glow);
+      el.innerHTML = `
+        <div class="sheen"></div>
+        <div class="tile-head"><span>${c.code}</span><span class="tile-dot"></span></div>
+        <div class="art-box"><svg viewBox="0 0 100 100" fill="none">${c.svg}</svg></div>
+        <div class="tile-foot"><strong>${c.label}</strong><span class="sub">${c.sub}</span></div>
+      `;
+      document.getElementById("grid").appendChild(el);
+      return { el, sheen: el.querySelector(".sheen") };
+    });
+
+    const dock = document.getElementById("dock");
+    const bars = CARDS.map(() => {
+      const b = document.createElement("span");
+      b.className = "step-bar";
+      dock.appendChild(b);
+      return b;
+    });
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const active = Math.floor(time / BEAT) % CARDS.length;
+      const beatPhase = (time % BEAT) / BEAT;
+      const beatBump = Math.exp(-beatPhase * 8);
+      const isPortrait = window.innerWidth <= window.innerHeight;
+      const liftBase = isPortrait ? Math.min(7, window.innerHeight * 0.011) : Math.min(13, window.innerHeight * 0.018);
+
+      cardEls.forEach(({ el, sheen }, i) => {
+        const lit = i === active;
+        el.classList.toggle("lit", lit);
+        const lift = lit ? -liftBase - beatBump * (liftBase * 0.45) : 0;
+        const sc = lit ? 1.03 : 0.975;
+        el.style.transform = `translateY(${lift.toFixed(2)}px) scale(${sc})`;
+        if (lit) {
+          sheen.style.opacity = "1";
+          sheen.style.transform = `translateX(${(-110 + beatPhase * 230).toFixed(1)}%)`;
+        } else {
+          sheen.style.opacity = "0";
+        }
+      });
+
+      document.getElementById("dock-idx").textContent = `${String(active + 1).padStart(2, "0")} / 0${CARDS.length}`;
+      bars.forEach((b, i) => {
+        b.style.background = i === active ? CARDS[active].c1 : "rgba(20, 20, 24, 0.12)";
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>

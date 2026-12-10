@@ -1,0 +1,254 @@
+<!doctype html>
+<!-- Recipe 08: Standalone Tactile Tap Compression -> Dual Shockwave Ripple -> 3x Combo Burst (0.0 - 2.4s) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe 08 · Tap Ripple &amp; 3× Combo Burst</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
+        #f7f7f4;
+      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #141418;
+    }
+
+    #stage {
+      position: relative; width: 86vw; height: 80vh;
+      border-radius: clamp(20px, 3.6vmin, 34px);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05), transparent 60%),
+        linear-gradient(rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
+        #ffffff;
+      border: 1.5px solid rgba(20, 20, 24, 0.09);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    #badge {
+      position: absolute; left: 50%; top: clamp(16px, 4.5vmin, 36px);
+      transform: translateX(-50%);
+      padding: clamp(6px, 1.2vmin, 10px) clamp(14px, 2.4vmin, 22px);
+      border-radius: 999px; background: #141418; color: #fff;
+      font-size: clamp(12px, 2.1vmin, 19px); font-weight: 800;
+      letter-spacing: 0.02em; white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+    }
+
+    #pips {
+      position: absolute; left: 50%; bottom: clamp(16px, 4.8vmin, 38px);
+      transform: translateX(-50%);
+      display: flex; align-items: center; gap: clamp(8px, 1.4vmin, 12px);
+      padding: clamp(6px, 1vmin, 9px) clamp(12px, 2vmin, 18px);
+      border-radius: 999px; background: rgba(244, 244, 241, 0.92);
+      border: 1px solid rgba(20, 20, 24, 0.08);
+    }
+    .pip {
+      width: clamp(9px, 1.5vmin, 12px); height: clamp(9px, 1.5vmin, 12px);
+      border-radius: 999px; background: rgba(20, 20, 24, 0.15);
+    }
+
+    /* Tactile Trigger Core */
+    #pad {
+      position: relative;
+      width: clamp(124px, 32vmin, 236px); height: clamp(124px, 32vmin, 236px);
+      border-radius: 28%;
+      background: linear-gradient(150deg, #24262f 0%, #14151a 58%, #0a0b0f 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 56px rgba(15, 23, 42, 0.28),
+        0 6px 16px rgba(15, 23, 42, 0.15),
+        inset 0 2px 3px rgba(255, 255, 255, 0.24);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .ring-glow {
+      width: 66%; height: 66%; border-radius: 999px;
+      background: radial-gradient(circle at 38% 34%, #67e8f9 0%, #0ea5e9 44%, #4f46e5 92%);
+      box-shadow: 0 0 28px rgba(14, 165, 233, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-glow svg { width: 52%; height: 52%; display: block; }
+
+    #sparks {
+      position: absolute;
+      width: clamp(200px, 56vmin, 420px); height: clamp(200px, 56vmin, 420px);
+      pointer-events: none; opacity: 0;
+    }
+
+    #ripple, #ripple2 {
+      position: absolute; left: 50%; top: 50%;
+      border-radius: 999px; pointer-events: none; opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+    #ripple {
+      width: clamp(82px, 18vmin, 150px); height: clamp(82px, 18vmin, 150px);
+      border: clamp(2.5px, 0.45vmin, 3.5px) solid #0ea5e9;
+    }
+    #ripple2 {
+      width: clamp(120px, 26vmin, 216px); height: clamp(120px, 26vmin, 216px);
+      border: 2px solid #10b981;
+    }
+
+    #ptr {
+      position: absolute; left: 50%; top: 50%; pointer-events: none;
+      width: clamp(32px, 5.2vmin, 46px); height: clamp(32px, 5.2vmin, 46px);
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.24));
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      #stage { width: 88vw; height: 78vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="badge">TAP ×1</div>
+
+    <svg id="sparks" viewBox="0 0 240 240" fill="none">
+      <g stroke="#10b981" stroke-width="3" stroke-linecap="round">
+        <line x1="120" y1="8" x2="120" y2="28"/>
+        <line x1="120" y1="212" x2="120" y2="232"/>
+        <line x1="8" y1="120" x2="28" y2="120"/>
+        <line x1="212" y1="120" x2="232" y2="120"/>
+      </g>
+      <g stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round">
+        <line x1="40" y1="40" x2="54" y2="54"/>
+        <line x1="186" y1="186" x2="200" y2="200"/>
+        <line x1="200" y1="40" x2="186" y2="54"/>
+        <line x1="54" y1="186" x2="40" y2="200"/>
+      </g>
+    </svg>
+
+    <div id="pad">
+      <div class="ring-glow" id="core">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 10 L38 26 L54 32 L38 38 L32 54 L26 38 L10 32 L26 26 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+    </div>
+
+    <div id="ripple"></div>
+    <div id="ripple2"></div>
+
+    <div id="ptr">
+      <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none">
+        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="#141418" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div id="pips">
+      <span class="pip" id="pip-1"></span>
+      <span class="pip" id="pip-2"></span>
+      <span class="pip" id="pip-3"></span>
+    </div>
+  </div>
+
+  <script>
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeOutCubic = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+
+    const TAPS = [0.35, 0.72, 1.10];
+    const DUR = 2.4;
+    const wrapTime = (t) => t > 0 && Math.abs(t % DUR) < 1e-6 ? DUR - 0.0005 : ((t % DUR) + DUR) % DUR;
+
+    const pips = [1, 2, 3].map((i) => document.getElementById("pip-" + i));
+
+    window.__renderTime = function (t) {
+      const time = wrapTime(t);
+      const enterU = easeOutCubic(time / 0.28);
+
+      let tapAge = 99, count = 0;
+      TAPS.forEach((pt, i) => { if (time >= pt) { count = i + 1; tapAge = Math.min(tapAge, time - pt); } });
+
+      // Crisp tactile press-in & spring rebound (no awkward flattening)
+      const press = tapAge < 0.34 ? -0.095 * Math.exp(-tapAge * 13) * Math.cos(tapAge * 26) : 0;
+      const scale = 1 + press;
+      const isCombo = count === 3 && tapAge < 0.70;
+      const hopY = isCombo ? -Math.sin((tapAge / 0.70) * Math.PI) * 26 : 0;
+
+      const pad = document.getElementById("pad");
+      pad.style.transform = `translateY(${hopY.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+
+      const core = document.getElementById("core");
+      core.style.background = count === 3
+        ? "radial-gradient(circle at 38% 34%, #a7f3d0 0%, #10b981 42%, #0284c7 92%)"
+        : "radial-gradient(circle at 38% 34%, #67e8f9 0%, #0ea5e9 44%, #4f46e5 92%)";
+      core.style.boxShadow = count === 3
+        ? "0 0 36px rgba(16, 185, 129, 0.68), inset 0 2px 4px rgba(255,255,255,0.65)"
+        : "0 0 28px rgba(14, 165, 233, 0.45), inset 0 2px 4px rgba(255,255,255,0.55)";
+
+      // Pointer glides cleanly onto the trigger core then clicks
+      const ptrX = lerp(42, 4, enterU);
+      const ptrY = lerp(38, 4, enterU);
+      const ptrPress = tapAge < 0.11 ? 0.78 : 1;
+      document.getElementById("ptr").style.transform =
+        `translate(calc(-15% + ${ptrX.toFixed(1)}px), calc(-10% + ${(ptrY + hopY * 0.45).toFixed(1)}px)) scale(${ptrPress})`;
+
+      // Primary acoustic ripple
+      const rip = document.getElementById("ripple");
+      if (tapAge < 0.38) {
+        const u = tapAge / 0.38;
+        rip.style.borderColor = count === 3 ? "#10b981" : "#0ea5e9";
+        rip.style.opacity = String((1 - u).toFixed(3));
+        rip.style.transform = `translate(-50%, -50%) scale(${(0.45 + easeOutCubic(u) * 1.45).toFixed(3)})`;
+      } else {
+        rip.style.opacity = "0";
+      }
+
+      // Secondary wide shockwave + sparks on 3rd tap
+      const rip2 = document.getElementById("ripple2");
+      const sparks = document.getElementById("sparks");
+      if (count === 3 && tapAge < 0.65) {
+        const u2 = tapAge / 0.65;
+        rip2.style.opacity = String(((1 - u2) * 0.85).toFixed(3));
+        rip2.style.transform = `translate(-50%, -50%) scale(${(0.60 + easeOutCubic(u2) * 1.35).toFixed(3)})`;
+        sparks.style.opacity = String(Math.sin(u2 * Math.PI).toFixed(3));
+        sparks.style.transform = `scale(${(0.70 + easeOutCubic(u2) * 0.50).toFixed(3)}) rotate(${(u2 * 24).toFixed(1)}deg)`;
+      } else {
+        rip2.style.opacity = "0";
+        sparks.style.opacity = "0";
+      }
+
+      const badge = document.getElementById("badge");
+      if (count > 0) {
+        const bPop = 0.88 + 0.12 * easeOutCubic(tapAge / 0.16);
+        badge.textContent = count === 3 ? "✦ 3× 完美触发！" : `TAP ×${count}`;
+        badge.style.background = count === 3 ? "linear-gradient(135deg, #059669, #10b981)" : "#141418";
+        badge.style.opacity = String(clamp01(1 - Math.max(0, tapAge - 0.82) * 2.2).toFixed(3));
+        badge.style.transform = `translateX(-50%) scale(${bPop.toFixed(3)})`;
+      } else {
+        badge.style.opacity = "0";
+      }
+
+      pips.forEach((p, idx) => {
+        const on = idx < count;
+        p.style.background = on ? (count === 3 ? "#10b981" : "#0ea5e9") : "rgba(20, 20, 24, 0.15)";
+        p.style.transform = on ? "scale(1.18)" : "scale(1)";
+      });
+    };
+    window.__stageReady = true;
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "render" && typeof e.data.t === "number") {
+        window.__renderTime(e.data.t);
+      }
+    });
+
+    const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+    if (isEmbed) {
+      window.__renderTime(0);
+    } else {
+      let t0 = performance.now();
+      (function loop(now) { window.__renderTime((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+    }
+  </script>
+</body>
+</html>
