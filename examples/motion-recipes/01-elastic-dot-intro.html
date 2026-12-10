@@ -4,21 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 01 · Elastic Dot Drop &amp; Reveal</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
-      background:
-        radial-gradient(circle at 50% 44%, rgba(99, 102, 241, 0.06), transparent 58%),
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
-        #faf9f6;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     .corner {
       position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
-      border-color: rgba(20, 20, 24, 0.16); border-style: solid; pointer-events: none;
+      border-color: var(--corner-tick); border-style: solid; pointer-events: none;
     }
     .c-tl { top: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 1.5px 0 0 1.5px; }
     .c-tr { top: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 1.5px 1.5px 0 0; }
@@ -30,7 +28,7 @@
       width: clamp(200px, 52vmin, 440px); height: clamp(200px, 52vmin, 440px);
       transform: translate(-50%, -50%) scale(0.6);
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(129, 140, 248, 0.10) 44%, transparent 72%);
+      background: var(--aura-grad);
       opacity: 0; pointer-events: none;
     }
 
@@ -39,7 +37,7 @@
       position: absolute; left: 50%; top: calc(46% + clamp(14px, 3.8vmin, 30px));
       width: clamp(32px, 8.5vmin, 68px); height: clamp(7px, 1.6vmin, 13px);
       border-radius: 999px;
-      background: radial-gradient(ellipse, rgba(20, 20, 24, 0.22), transparent 72%);
+      background: radial-gradient(ellipse, var(--shadow-floor), transparent 72%);
       transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
     }
 
@@ -47,17 +45,18 @@
       position: absolute; left: 50%; top: calc(46% + clamp(14px, 3.8vmin, 30px));
       width: clamp(46px, 12vmin, 96px); height: clamp(13px, 3vmin, 25px);
       border-radius: 50%;
-      border: 1.5px solid rgba(56, 189, 248, 0.52);
+      border: 1.5px solid var(--accent-1);
       transform: translate(-50%, -50%) scale(0.35); opacity: 0; pointer-events: none;
     }
-    #impact-ring-2 { border-color: rgba(129, 140, 248, 0.36); }
+    #impact-ring-2 { border-color: var(--accent-2); }
 
     #dot {
       position: absolute; left: 50%; top: 46%;
       width: clamp(28px, 7.4vmin, 58px); height: clamp(28px, 7.4vmin, 58px);
       border-radius: 999px;
-      background: radial-gradient(circle at 34% 30%, #3d3e4a 0%, #16161c 56%, #09090c 100%);
-      box-shadow: 0 10px 22px rgba(15, 15, 22, 0.24), inset 0 1.5px 3px rgba(255, 255, 255, 0.34);
+      background: var(--dot-bg);
+      border: 1.5px solid var(--dot-border);
+      box-shadow: var(--dot-shadow);
       transform: translate(-50%, -50%);
     }
 
@@ -72,12 +71,9 @@
       position: relative; z-index: 2;
       width: 78%; height: 78%;
       border-radius: 28%;
-      background: linear-gradient(148deg, #22232c 0%, #121217 55%, #09090d 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        0 26px 56px rgba(15, 23, 42, 0.26),
-        0 6px 16px rgba(15, 23, 42, 0.12),
-        inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
+      background: var(--hero-bg);
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
@@ -101,17 +97,17 @@
       display: inline-flex; align-items: center; gap: 6px;
       padding: clamp(3px, 0.6vmin, 5px) clamp(10px, 1.8vmin, 14px);
       border-radius: 999px;
-      background: rgba(20, 20, 24, 0.06);
-      border: 1px solid rgba(20, 20, 24, 0.08);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       font-size: clamp(9px, 1.4vmin, 12px); font-weight: 800;
-      letter-spacing: 0.14em; color: #52525b; text-transform: uppercase;
+      letter-spacing: 0.14em; color: var(--ink-2); text-transform: uppercase;
       white-space: nowrap;
     }
 
     #label {
       font-size: clamp(22px, 5.8vmin, 54px); font-weight: 900;
       letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap;
-      background: linear-gradient(180deg, #141418 0%, #3f3f46 100%);
+      background: var(--title-grad);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 

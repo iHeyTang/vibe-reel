@@ -4,15 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 02 · Beat-Synced Flash-Cut</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
-      background:
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
-        #faf9f6;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     #wash { position: absolute; inset: 0; opacity: 0.28; }
@@ -21,7 +20,7 @@
       position: absolute; left: 50%; top: 46%;
       transform: translate(-50%, -50%);
       font-size: clamp(54px, 18.5vw, 240px); font-weight: 900;
-      letter-spacing: -0.05em; color: rgba(20, 20, 24, 0.065);
+      letter-spacing: -0.05em; color: var(--watermark);
       white-space: nowrap; user-select: none;
     }
 
@@ -36,10 +35,10 @@
       position: absolute; left: 50%; top: 7.5%; transform: translateX(-50%);
       display: inline-flex; align-items: center; gap: clamp(6px, 1vmin, 10px);
       padding: clamp(6px, 1.2vmin, 10px) clamp(14px, 2.6vmin, 24px);
-      border-radius: 999px; background: #141418; color: #fff;
+      border-radius: 999px; background: var(--pill-bg); color: var(--pill-ink);
       font-size: clamp(11px, 2.1vmin, 18px); font-weight: 800;
       letter-spacing: 0.02em; white-space: nowrap;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      box-shadow: var(--card-shadow);
       font-variant-numeric: tabular-nums;
     }
     .pulse-dot {
@@ -55,7 +54,7 @@
       display: flex; align-items: center; justify-content: center;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
       box-shadow:
-        0 26px 56px rgba(15, 23, 42, 0.22),
+        0 26px 56px rgba(15, 23, 42, 0.24),
         inset 0 2px 3px rgba(255, 255, 255, 0.45);
       overflow: hidden;
     }
@@ -75,12 +74,12 @@
       display: flex; align-items: center; gap: clamp(8px, 1.5vmin, 14px);
       padding: clamp(7px, 1.4vmin, 13px) clamp(15px, 2.8vmin, 26px);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1.5px solid rgba(20, 20, 24, 0.08);
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       white-space: nowrap;
     }
-    #name { font-size: clamp(15px, 3.3vmin, 30px); font-weight: 900; letter-spacing: -0.02em; }
+    #name { font-size: clamp(15px, 3.3vmin, 30px); font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
     #tag {
       padding: clamp(3px, 0.65vmin, 5px) clamp(10px, 1.7vmin, 15px);
       border-radius: 999px; color: #fff;
@@ -93,7 +92,7 @@
     }
     .step-bar {
       width: clamp(18px, 3.6vmin, 32px); height: clamp(3.5px, 0.55vmin, 5px);
-      border-radius: 999px; background: rgba(20, 20, 24, 0.13);
+      border-radius: 999px; background: var(--step-off);
     }
 
     @media (max-aspect-ratio: 1/1) {
@@ -240,7 +239,7 @@
       document.getElementById("caption").style.transform = `translateX(-50%) scale(${0.9 + pop * 0.1})`;
 
       stepBars.forEach((b, i) => {
-        b.style.background = i === idx ? item.c1 : "rgba(20, 20, 24, 0.13)";
+        b.style.background = i === idx ? item.c1 : "var(--step-off)";
         b.style.transform = i === idx ? "scaleY(1.25)" : "scaleY(1)";
       });
     };

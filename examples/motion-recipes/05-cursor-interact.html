@@ -4,28 +4,23 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 05 · Cursor 3D Magnetic Gaze</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      background:
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
-        #f7f7f4;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     #stage {
       position: relative; width: 86vw; height: 80vh;
       border-radius: clamp(20px, 3.6vmin, 34px);
-      background:
-        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06), transparent 62%),
-        linear-gradient(rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
-        linear-gradient(90deg, rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
-        #ffffff;
-      border: 1.5px solid rgba(20, 20, 24, 0.09);
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+      background: var(--stage-bg);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; perspective: 900px;
     }
@@ -34,14 +29,14 @@
       position: absolute; left: clamp(14px, 3vmin, 34px); top: clamp(14px, 3vmin, 32px);
       display: inline-flex; align-items: center; gap: 8px;
       padding: clamp(5px, 1vmin, 8px) clamp(10px, 1.8vmin, 14px);
-      border-radius: 999px; background: rgba(244, 244, 241, 0.92);
-      border: 1px solid rgba(20, 20, 24, 0.08);
+      border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(9.5px, 1.45vmin, 12.5px); font-weight: 700;
-      color: #52525b; font-variant-numeric: tabular-nums;
+      color: var(--ink-2); font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .t-dot { width: 7px; height: 7px; border-radius: 999px; background: #0ea5e9; }
+    .t-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent-1); }
 
     /* Subtle orbit guide line */
     #orbit-svg {
@@ -54,12 +49,9 @@
       position: relative;
       width: clamp(134px, 34vmin, 256px); height: clamp(134px, 34vmin, 256px);
       border-radius: 28%;
-      background: linear-gradient(150deg, #24262f 0%, #14151a 58%, #0a0b0f 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 28px 60px rgba(15, 23, 42, 0.30),
-        0 6px 18px rgba(15, 23, 42, 0.16),
-        inset 0 2px 3px rgba(255, 255, 255, 0.22);
+      background: var(--device-bg);
+      border: var(--border-w) solid var(--device-border);
+      box-shadow: var(--device-shadow);
       display: flex; align-items: center; justify-content: center;
       transform-style: preserve-3d;
     }
@@ -160,7 +152,7 @@
     <div id="ptr">
       <div class="ptr-ring"></div>
       <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none">
-        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="#141418" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="var(--ptr-fill)" stroke="var(--ptr-stroke)" stroke-width="2.4" stroke-linejoin="round"/>
       </svg>
     </div>
   </div>

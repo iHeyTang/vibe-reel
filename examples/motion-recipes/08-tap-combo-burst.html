@@ -4,28 +4,23 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 08 · Tap Ripple &amp; 3× Combo Burst</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      background:
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
-        #f7f7f4;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     #stage {
       position: relative; width: 86vw; height: 80vh;
       border-radius: clamp(20px, 3.6vmin, 34px);
-      background:
-        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05), transparent 60%),
-        linear-gradient(rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
-        linear-gradient(90deg, rgba(20, 20, 24, 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
-        #ffffff;
-      border: 1.5px solid rgba(20, 20, 24, 0.09);
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+      background: var(--stage-bg);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
@@ -34,10 +29,10 @@
       position: absolute; left: 50%; top: clamp(16px, 4.5vmin, 36px);
       transform: translateX(-50%);
       padding: clamp(6px, 1.2vmin, 10px) clamp(14px, 2.4vmin, 22px);
-      border-radius: 999px; background: #141418; color: #fff;
+      border-radius: 999px; background: var(--pill-bg); color: var(--pill-ink);
       font-size: clamp(12px, 2.1vmin, 19px); font-weight: 800;
       letter-spacing: 0.02em; white-space: nowrap;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      box-shadow: var(--card-shadow);
       opacity: 0;
     }
 
@@ -46,12 +41,12 @@
       transform: translateX(-50%);
       display: flex; align-items: center; gap: clamp(8px, 1.4vmin, 12px);
       padding: clamp(6px, 1vmin, 9px) clamp(12px, 2vmin, 18px);
-      border-radius: 999px; background: rgba(244, 244, 241, 0.92);
-      border: 1px solid rgba(20, 20, 24, 0.08);
+      border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border);
     }
     .pip {
       width: clamp(9px, 1.5vmin, 12px); height: clamp(9px, 1.5vmin, 12px);
-      border-radius: 999px; background: rgba(20, 20, 24, 0.15);
+      border-radius: 999px; background: var(--step-off);
     }
 
     /* Tactile Trigger Core */
@@ -59,12 +54,9 @@
       position: relative;
       width: clamp(124px, 32vmin, 236px); height: clamp(124px, 32vmin, 236px);
       border-radius: 28%;
-      background: linear-gradient(150deg, #24262f 0%, #14151a 58%, #0a0b0f 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 26px 56px rgba(15, 23, 42, 0.28),
-        0 6px 16px rgba(15, 23, 42, 0.15),
-        inset 0 2px 3px rgba(255, 255, 255, 0.24);
+      background: var(--device-bg);
+      border: var(--border-w) solid var(--device-border);
+      box-shadow: var(--device-shadow);
       display: flex; align-items: center; justify-content: center;
     }
 
@@ -139,7 +131,7 @@
 
     <div id="ptr">
       <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none">
-        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="#141418" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M7 4 L29 18.5 L18.5 21 L14 31 L7 4 Z" fill="var(--ptr-fill)" stroke="var(--ptr-stroke)" stroke-width="2.4" stroke-linejoin="round"/>
       </svg>
     </div>
 
@@ -221,7 +213,8 @@
       if (count > 0) {
         const bPop = 0.88 + 0.12 * easeOutCubic(tapAge / 0.16);
         badge.textContent = count === 3 ? "✦ 3× 完美触发！" : `TAP ×${count}`;
-        badge.style.background = count === 3 ? "linear-gradient(135deg, #059669, #10b981)" : "#141418";
+        badge.style.background = count === 3 ? "linear-gradient(135deg, #059669, #10b981)" : "var(--pill-bg)";
+        badge.style.color = count === 3 ? "#ffffff" : "var(--pill-ink)";
         badge.style.opacity = String(clamp01(1 - Math.max(0, tapAge - 0.82) * 2.2).toFixed(3));
         badge.style.transform = `translateX(-50%) scale(${bPop.toFixed(3)})`;
       } else {
@@ -230,7 +223,7 @@
 
       pips.forEach((p, idx) => {
         const on = idx < count;
-        p.style.background = on ? (count === 3 ? "#10b981" : "#0ea5e9") : "rgba(20, 20, 24, 0.15)";
+        p.style.background = on ? (count === 3 ? "#10b981" : "#0ea5e9") : "var(--step-off)";
         p.style.transform = on ? "scale(1.18)" : "scale(1)";
       });
     };

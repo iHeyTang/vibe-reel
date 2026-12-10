@@ -4,25 +4,24 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 03 · Live Morph &amp; Inspector HUD</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; display: grid;
       grid-template-columns: 1.08fr 0.92fr; gap: clamp(14px, 2.8vmin, 34px);
       padding: clamp(16px, 4.2vmin, 52px); align-items: stretch;
-      background:
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
-        #f7f7f4;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
       font-feature-settings: "tnum";
-      color: #141418;
+      color: var(--ink);
     }
 
     .card {
-      background: #ffffff;
-      border: 1.5px solid rgba(20, 20, 24, 0.08);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
       border-radius: clamp(16px, 3vmin, 30px);
-      box-shadow: 0 20px 52px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--card-shadow);
       padding: clamp(16px, 3vmin, 34px);
       display: flex; flex-direction: column; justify-content: center;
       min-height: 0; position: relative;
@@ -30,18 +29,15 @@
 
     .stage {
       align-items: center; overflow: hidden;
-      background:
-        linear-gradient(rgba(20, 20, 24, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
-        linear-gradient(90deg, rgba(20, 20, 24, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
-        #fcfcfb;
+      background: var(--stage-bg);
     }
 
     .stage-badge {
       position: absolute; left: clamp(12px, 2vmin, 22px); top: clamp(12px, 2vmin, 22px);
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(20, 20, 24, 0.08);
-      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; color: #52525b;
+      background: var(--surface-glass); border: 1px solid var(--border);
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800; color: var(--ink-2);
       letter-spacing: 0.06em;
     }
     .stage-dot { width: 7px; height: 7px; border-radius: 999px; background: #10b981; }
@@ -53,19 +49,19 @@
     /* Live Blueprint Calipers */
     .cal-w {
       position: absolute; left: 0; right: 0; top: -22px; height: 12px;
-      border-left: 1.5px solid rgba(20, 20, 24, 0.25);
-      border-right: 1.5px solid rgba(20, 20, 24, 0.25);
+      border-left: 1.5px solid var(--caliper);
+      border-right: 1.5px solid var(--caliper);
       display: flex; align-items: center; justify-content: center;
     }
     .cal-w::before {
       content: ""; position: absolute; left: 0; right: 0; top: 50%;
-      border-top: 1px dashed rgba(20, 20, 24, 0.24);
+      border-top: 1px dashed var(--caliper);
     }
     .cal-label {
       position: relative; z-index: 1;
-      background: #fcfcfb; padding: 0 6px;
+      background: var(--stage-base); padding: 0 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 700; color: #52525b;
+      font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 700; color: var(--ink-2);
     }
 
     #shape {
@@ -101,11 +97,12 @@
     /* HUD Inspector */
     .hud-kicker {
       font-size: clamp(9px, 1.3vmin, 11.5px); font-weight: 800;
-      letter-spacing: 0.1em; color: #71717a; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--ink-3); text-transform: uppercase;
       margin-bottom: clamp(3px, 0.6vmin, 6px);
     }
     .hud-title {
       font-size: clamp(16px, 3.2vmin, 30px); font-weight: 900; letter-spacing: -0.025em;
+      color: var(--ink);
     }
     .chips {
       display: flex; gap: clamp(5px, 0.9vmin, 8px); flex-wrap: wrap;
@@ -114,12 +111,12 @@
     .chip {
       padding: clamp(4px, 0.85vmin, 8px) clamp(9px, 1.5vmin, 15px);
       border-radius: clamp(8px, 1.1vmin, 11px);
-      background: #f3f3f0; font-size: clamp(10.5px, 1.6vmin, 14px);
-      font-weight: 700; color: #52525b;
+      background: var(--surface-2); font-size: clamp(10.5px, 1.6vmin, 14px);
+      font-weight: 700; color: var(--ink-2);
       border: 1px solid transparent;
     }
     .chip.on {
-      background: #141418; color: #fff;
+      background: var(--pill-bg); color: var(--pill-ink);
       box-shadow: 0 6px 16px rgba(20, 20, 24, 0.16);
     }
 
@@ -127,23 +124,23 @@
     .head {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: clamp(4px, 0.8vmin, 7px);
-      font-size: clamp(11px, 1.65vmin, 14.5px); font-weight: 700; color: #27272a;
+      font-size: clamp(11px, 1.65vmin, 14.5px); font-weight: 700; color: var(--ink);
     }
     .head code {
-      background: #f3f3f0; padding: 2px 8px; border-radius: 6px;
+      background: var(--surface-2); padding: 2px 8px; border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9em; color: #141418;
+      font-size: 0.9em; color: var(--ink);
     }
     .track {
       position: relative; height: clamp(6px, 0.95vmin, 9px);
-      border-radius: 999px; background: #e8e8e4;
+      border-radius: 999px; background: var(--track-bg);
     }
-    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #141418; }
+    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--ink); }
     .thumb {
       position: absolute; top: 50%;
       width: clamp(13px, 2vmin, 20px); height: clamp(13px, 2vmin, 20px);
-      border-radius: 999px; background: #fff;
-      border: clamp(2.5px, 0.36vmin, 3.2px) solid #141418;
+      border-radius: 999px; background: var(--surface);
+      border: clamp(2.5px, 0.36vmin, 3.2px) solid var(--ink);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
       transform: translate(-50%, -50%);
     }
@@ -151,14 +148,14 @@
     .token-bar {
       margin-top: clamp(6px, 1.2vmin, 12px);
       padding: clamp(7px, 1.2vmin, 11px) clamp(10px, 1.6vmin, 14px);
-      border-radius: 12px; background: #f6f6f3;
-      border: 1px solid rgba(20, 20, 24, 0.07);
+      border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.4vmin, 12px); color: #52525b;
+      font-size: clamp(9.5px, 1.4vmin, 12px); color: var(--ink-2);
     }
     .swatch-inline {
-      display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #141418;
+      display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--ink);
     }
     #swatch-dot {
       width: clamp(12px, 1.8vmin, 16px); height: clamp(12px, 1.8vmin, 16px);

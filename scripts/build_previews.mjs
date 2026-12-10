@@ -32,6 +32,7 @@ const height = Number(getArg("--height", "360"));
 const outWidth = Number(getArg("--out-width", "480"));
 const fps = Number(getArg("--fps", "20"));
 const channel = getArg("--channel", "chrome");
+const theme = getArg("--theme", "studio-paper");
 const pwRoot = path.resolve(getArg("--playwright-root", path.join(process.cwd(), "package.json")));
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -101,7 +102,7 @@ for (const recipe of targets) {
   const outGif = path.resolve(recipesDir, recipe.preview || path.join("previews", `${recipe.id}.gif`));
   fs.mkdirSync(path.dirname(outGif), { recursive: true });
 
-  await page.goto(`${origin}/${recipe.file}?embed=1`, { waitUntil: "networkidle" });
+  await page.goto(`${origin}/${recipe.file}?embed=1&theme=${encodeURIComponent(theme)}`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => window.__stageReady === true, null, { timeout: 15000 });
 
   const totalFrames = Math.max(2, Math.round(recipe.duration * fps));

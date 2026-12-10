@@ -4,21 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 07 · Orbital Halo &amp; Zoom Burst</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(99, 102, 241, 0.07), transparent 60%),
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
-        #faf9f6;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     .corner {
       position: absolute; width: clamp(12px, 2vmin, 20px); height: clamp(12px, 2vmin, 20px);
-      border-color: rgba(20, 20, 24, 0.16); border-style: solid; pointer-events: none;
+      border-color: var(--corner-tick); border-style: solid; pointer-events: none;
     }
     .c-tl { top: clamp(14px, 3vmin, 32px); left: clamp(14px, 3vmin, 32px); border-width: 1.5px 0 0 1.5px; }
     .c-tr { top: clamp(14px, 3vmin, 32px); right: clamp(14px, 3vmin, 32px); border-width: 1.5px 1.5px 0 0; }
@@ -30,7 +28,7 @@
       width: clamp(240px, 66vmin, 560px); height: clamp(240px, 66vmin, 560px);
       transform: translate(-50%, -50%) scale(0.6);
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(129, 140, 248, 0.18) 38%, rgba(244, 114, 182, 0.08) 58%, transparent 74%);
+      background: var(--aura-grad);
       opacity: 0.35; pointer-events: none;
     }
 
@@ -53,12 +51,9 @@
       position: relative; z-index: 2;
       width: 78%; height: 78%;
       border-radius: 28%;
-      background: linear-gradient(148deg, #22232c 0%, #121217 55%, #09090d 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 26px 58px rgba(15, 23, 42, 0.28),
-        0 6px 16px rgba(15, 23, 42, 0.14),
-        inset 0 1.5px 2px rgba(255, 255, 255, 0.3);
+      background: var(--hero-bg);
+      border: var(--border-w) solid var(--hero-border);
+      box-shadow: var(--hero-shadow);
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
@@ -75,15 +70,15 @@
       display: inline-flex; align-items: center; gap: 8px;
       padding: clamp(5px, 1vmin, 8px) clamp(12px, 2vmin, 18px);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(20, 20, 24, 0.09);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(9.5px, 1.5vmin, 12.5px); font-weight: 800;
-      letter-spacing: 0.08em; color: #3f3f46;
+      letter-spacing: 0.08em; color: var(--ink-2);
       white-space: nowrap; opacity: 0;
     }
-    .cue-dot { width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; }
+    .cue-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent-1); }
 
     @media (max-aspect-ratio: 1/1) {
       #hero { width: clamp(144px, 42vw, 290px); height: clamp(144px, 42vw, 290px); }

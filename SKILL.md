@@ -20,6 +20,7 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 3. **Real Engine Footage**: Render the project's actual runtime (ESM/Canvas/SVG/WebGL2) and real built UI (using a virtual `requestAnimationFrame` clock) rather than faking mockups.
 4. **Preview-Before-Render**: Always render 8–12 hero preview keyframes (`--preview`), visually inspect every scene for safe-zone/overlap/contrast defects, and only then run the full 60fps pipe render.
 5. **Universal Delivery**: Encode final MP4s to `H.264 High`, `yuv420p`, `bt709` (`tv` range), `AAC 48kHz 192k`, `+faststart`, with `-14 LUFS` loudness normalization.
+6. **Motion-Skin Decoupling (No Aesthetic Lock-In)**: Recipes in `examples/motion-recipes/` are **mathematical motion skeletons**, never a fixed visual template. Do NOT blindly copy their placeholder dot-grid, rounded badges, or icons into a real video—always derive the palette, typography, lighting, surface language, and visual assets from the target product's own identity (or pick/extend a distinct visual language from [resources/palettes.json](./resources/palettes.json), such as light studio paper, dark obsidian tech, warm serif editorial, or neo-brutalist pop).
 
 ---
 

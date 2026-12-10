@@ -109,6 +109,67 @@
       background: #fff;
     }
 
+    .theme-bar {
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--surface-soft);
+    }
+    .theme-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-2);
+    }
+    .theme-hint {
+      font-weight: 600;
+      color: var(--ink-3);
+      font-size: 10.5px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .theme-btn.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+    .theme-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(24, 24, 24, 0.22);
+      flex-shrink: 0;
+    }
+    .theme-btn.active .theme-swatch {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
     .filters {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
@@ -724,6 +785,27 @@
         </a>
       </div>
 
+      <div class="theme-bar" aria-label="视觉风格皮肤">
+        <div class="theme-bar-head">
+          <span>美术皮肤</span>
+          <span class="theme-hint">同骨架换风格</span>
+        </div>
+        <div class="theme-grid" id="theme-group">
+          <button class="theme-btn active" type="button" data-theme="studio-paper" title="浅纸极简工坊">
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#faf9f6 50%,#141418 50%)"></span>浅纸
+          </button>
+          <button class="theme-btn" type="button" data-theme="obsidian-tech" title="暗黑极客高对比">
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#090b10 50%,#38bdf8 50%)"></span>暗黑
+          </button>
+          <button class="theme-btn" type="button" data-theme="warm-editorial" title="暖调杂志衬线风">
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#f5efe4 50%,#c85a32 50%)"></span>杂志
+          </button>
+          <button class="theme-btn" type="button" data-theme="dopamine-pop" title="多巴胺粗描边潮酷风">
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#fff7d6 50%,#ff2e7a 50%)"></span>潮流
+          </button>
+        </div>
+      </div>
+
       <div class="filters" id="filters"></div>
       <div class="recipe-list" id="recipe-list"></div>
 
@@ -810,6 +892,7 @@
       repoUrl: "https://github.com/iHeyTang/vibe-reel",
       recipes: [],
       category: "全部",
+      theme: "studio-paper",
       active: null,
       ratio: "16:9",
       playing: true,
@@ -820,10 +903,46 @@
       scrubbing: false,
     };
 
+    const VALID_THEMES = new Set(["studio-paper", "obsidian-tech", "warm-editorial", "dopamine-pop"]);
+    const THEME_FRAME_BG = {
+      "studio-paper": "#faf9f6",
+      "obsidian-tech": "#090b10",
+      "warm-editorial": "#f5efe4",
+      "dopamine-pop": "#fff7d6",
+    };
+
     const $ = (id) => document.getElementById(id);
     const frameEl = $("stage-frame");
     const viewportEl = $("viewport-frame");
     const scrubberEl = $("scrubber");
+
+    function pushThemeToIframe(theme) {
+      if (!state.iframeReady || !frameEl.contentWindow) return;
+      try {
+        if (typeof frameEl.contentWindow.__setTheme === "function") {
+          frameEl.contentWindow.__setTheme(theme);
+          return;
+        }
+      } catch (_) {
+        // Cross-origin fallback via postMessage
+      }
+      frameEl.contentWindow.postMessage({ type: "theme", theme }, "*");
+    }
+
+    function setTheme(theme) {
+      const next = VALID_THEMES.has(theme) ? theme : "studio-paper";
+      state.theme = next;
+      const bg = THEME_FRAME_BG[next] || "#faf9f6";
+      viewportEl.style.background = bg;
+      frameEl.style.background = bg;
+      document.querySelectorAll("#theme-group .theme-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.theme === next);
+      });
+      if (state.active) {
+        $("open-raw").href = `${RECIPES_BASE}${state.active.file}?theme=${next}`;
+      }
+      pushThemeToIframe(next);
+    }
 
     function pushTimeToIframe(t) {
       if (!state.iframeReady || !frameEl.contentWindow) return;
@@ -957,7 +1076,7 @@
       $("active-meta").textContent = `${recipe.category} · ${recipe.bpm} BPM · ${recipe.duration.toFixed(1)}s`;
       $("best-for").textContent = recipe.bestFor;
       $("best-for").title = recipe.bestFor;
-      $("open-raw").href = `${RECIPES_BASE}${recipe.file}`;
+      $("open-raw").href = `${RECIPES_BASE}${recipe.file}?theme=${state.theme}`;
       $("view-source").href = `${state.repoUrl}/blob/main/examples/motion-recipes/${recipe.file}`;
       $("cli-code").textContent = buildCliCommand(recipe);
 
@@ -978,11 +1097,12 @@
       const activeCard = document.querySelector(".recipe-card.active");
       if (activeCard) activeCard.scrollIntoView({ block: "nearest" });
       updateScrubberUI();
-      frameEl.src = `${RECIPES_BASE}${recipe.file}?embed=1`;
+      frameEl.src = `${RECIPES_BASE}${recipe.file}?embed=1&theme=${state.theme}`;
     }
 
     frameEl.addEventListener("load", () => {
       state.iframeReady = true;
+      pushThemeToIframe(state.theme);
       updateRatioTag();
       pushTimeToIframe(state.time);
       requestAnimationFrame(() => pushTimeToIframe(state.time));
@@ -1012,6 +1132,10 @@
       state.time = Number(e.target.value);
       updateScrubberUI();
       pushTimeToIframe(state.time);
+    });
+
+    document.querySelectorAll("#theme-group .theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTheme(btn.dataset.theme));
     });
 
     document.querySelectorAll("#ratio-group .seg-btn").forEach((btn) => {
@@ -1096,6 +1220,7 @@
     async function init() {
       const params = new URLSearchParams(location.search);
       const qRatio = params.get("ratio");
+      const qTheme = params.get("theme");
       const qTime = params.has("t") ? Number(params.get("t")) : null;
       const qPaused = params.get("paused") === "1";
 
@@ -1119,6 +1244,9 @@
         return;
       }
 
+      if (qTheme && VALID_THEMES.has(qTheme)) {
+        setTheme(qTheme);
+      }
       if (qRatio === "9:16" || qRatio === "fill" || qRatio === "16:9") {
         setRatio(qRatio);
       }

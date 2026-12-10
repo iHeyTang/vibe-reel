@@ -4,23 +4,21 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 09 · Radial Scatter Hero Focus</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 100vw; height: 100vh; overflow: hidden; position: relative;
       padding: clamp(12px, 3.2vmin, 40px);
-      background:
-        radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08), transparent 60%),
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 24px 24px,
-        #f7f7f4;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
     }
 
     #aura {
       position: absolute; left: 50%; top: 50%;
       width: clamp(220px, 60vmin, 520px); height: clamp(220px, 60vmin, 520px);
       border-radius: 999px; transform: translate(-50%, -50%) scale(0.5);
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, rgba(129, 140, 248, 0.16) 44%, transparent 72%);
+      background: var(--aura-grad);
       opacity: 0; pointer-events: none; z-index: 1;
     }
 
@@ -34,9 +32,9 @@
     .tile {
       position: relative; overflow: hidden;
       border-radius: clamp(12px, 2.2vmin, 24px);
-      background: #ffffff;
-      border: 1.5px solid rgba(20, 20, 24, 0.08);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       gap: clamp(4px, 0.9vmin, 9px);
@@ -51,9 +49,9 @@
     }
 
     .tile.hero {
-      background: linear-gradient(148deg, #22242e 0%, #111217 60%, #09090d 100%);
-      border-color: rgba(255, 255, 255, 0.2);
-      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.24);
+      background: var(--hero-bg);
+      border-color: var(--hero-border);
+      box-shadow: var(--hero-shadow);
       z-index: 5;
     }
     .tile.hero::before {
@@ -80,7 +78,7 @@
       position: relative; z-index: 1;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(8.5px, 1.45vmin, 13px); font-weight: 800;
-      letter-spacing: 0.08em; color: #3f3f46; white-space: nowrap;
+      letter-spacing: 0.08em; color: var(--ink-2); white-space: nowrap;
     }
     .tile.hero strong { color: #ffffff; letter-spacing: 0.12em; }
 
@@ -89,12 +87,12 @@
       transform: translateX(-50%); z-index: 6;
       padding: clamp(6px, 1.1vmin, 9px) clamp(14px, 2.4vmin, 22px);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(20, 20, 24, 0.09);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      background: var(--surface-glass);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(10px, 1.6vmin, 14px); font-weight: 800;
-      letter-spacing: 0.12em; color: #27272a;
+      letter-spacing: 0.12em; color: var(--ink);
       white-space: nowrap; opacity: 0; pointer-events: none;
     }
 

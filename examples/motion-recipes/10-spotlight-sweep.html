@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Recipe 10 · Beat Spotlight Sweep</title>
+  <script src="./theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,12 +12,9 @@
       padding: clamp(14px, 4vmin, 50px);
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       gap: clamp(10px, 2.2vmin, 26px);
-      background:
-        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.06), transparent 55%),
-        radial-gradient(rgba(20, 20, 24, 0.085) 1.1px, transparent 1.1px) 0 0 / 26px 26px,
-        #f8f8f5;
-      font-family: "PingFang SC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #141418;
+      background: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--ink);
     }
 
     .title-group {
@@ -25,11 +23,11 @@
     }
     .eyebrow {
       font-size: clamp(9px, 1.3vmin, 12px); font-weight: 800;
-      letter-spacing: 0.14em; color: #71717a; text-transform: uppercase;
+      letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase;
     }
     h2 {
       font-size: clamp(16px, 3.6vmin, 38px); font-weight: 900;
-      letter-spacing: -0.03em; line-height: 1.15;
+      letter-spacing: -0.03em; line-height: 1.15; color: var(--ink);
     }
 
     .grid {
@@ -42,13 +40,13 @@
       position: relative; overflow: hidden;
       height: min(100%, 54vh);
       border-radius: clamp(14px, 2.6vmin, 26px);
-      background: #ffffff;
-      border: 1.5px solid rgba(20, 20, 24, 0.08);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       display: flex; flex-direction: column;
       align-items: center; justify-content: space-between;
       padding: clamp(10px, 2.2vmin, 24px) clamp(8px, 1.4vmin, 16px);
-      min-width: 0; opacity: 0.78;
+      min-width: 0; opacity: 0.76;
     }
 
     .tile::before {
@@ -65,7 +63,7 @@
 
     .sheen {
       position: absolute; inset: -40%;
-      background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.72) 50%, transparent 64%);
+      background: var(--sheen-grad);
       transform: translateX(-120%); pointer-events: none; opacity: 0;
     }
 
@@ -74,7 +72,7 @@
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: clamp(8px, 1.15vmin, 11px); font-weight: 800;
-      color: #71717a; letter-spacing: 0.06em;
+      color: var(--ink-3); letter-spacing: 0.06em;
     }
     .tile-dot {
       width: clamp(6px, 0.9vmin, 8px); height: clamp(6px, 0.9vmin, 8px);
@@ -99,26 +97,26 @@
     }
     .tile strong {
       font-size: clamp(11px, 1.75vw, 21px); font-weight: 900;
-      letter-spacing: -0.02em; white-space: nowrap;
+      letter-spacing: -0.02em; white-space: nowrap; color: var(--ink);
     }
     .tile .sub {
-      font-size: clamp(9px, 1.15vw, 12.5px); font-weight: 600; color: #71717a;
+      font-size: clamp(9px, 1.15vw, 12.5px); font-weight: 600; color: var(--ink-3);
       white-space: nowrap;
     }
 
     .step-dock {
       display: inline-flex; align-items: center; gap: clamp(7px, 1.2vmin, 11px);
       padding: clamp(6px, 1.1vmin, 9px) clamp(14px, 2.2vmin, 20px);
-      border-radius: 999px; background: #ffffff;
-      border: 1px solid rgba(20, 20, 24, 0.08);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      border-radius: 999px; background: var(--surface);
+      border: var(--border-w) solid var(--border);
+      box-shadow: var(--card-shadow);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; color: #52525b;
+      font-size: clamp(9.5px, 1.4vmin, 12px); font-weight: 800; color: var(--ink-2);
       font-variant-numeric: tabular-nums;
     }
     .step-bar {
       width: clamp(16px, 3vmin, 26px); height: clamp(4px, 0.6vmin, 5px);
-      border-radius: 999px; background: rgba(20, 20, 24, 0.12);
+      border-radius: 999px; background: var(--step-off);
     }
 
     @media (max-aspect-ratio: 1/1) {
@@ -255,7 +253,7 @@
 
       document.getElementById("dock-idx").textContent = `${String(active + 1).padStart(2, "0")} / 0${CARDS.length}`;
       bars.forEach((b, i) => {
-        b.style.background = i === active ? CARDS[active].c1 : "rgba(20, 20, 24, 0.12)";
+        b.style.background = i === active ? CARDS[active].c1 : "var(--step-off)";
       });
     };
     window.__stageReady = true;
