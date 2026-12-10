@@ -8,11 +8,16 @@
       "preview": "previews/01-elastic-dot-intro.gif",
       "title": "墨滴弹跳入场",
       "enTitle": "Elastic Dot Drop & Reveal",
-      "category": "入场转场",
+      "category": "片头片尾",
       "duration": 2.6,
       "bpm": 120,
       "bestFor": "纯独立开场定格：重力下落 → 面积守恒微压缓冲+地面水波纹 → 弹起绽放品牌徽标与标题",
-      "techniques": ["Volume-Conserving Bounce", "Floor Ripple", "Spring Pop", "Editorial Lockup"]
+      "techniques": [
+        "Volume-Conserving Bounce",
+        "Floor Ripple",
+        "Spring Pop",
+        "Editorial Lockup"
+      ]
     },
     {
       "id": "02-beat-flashcut",
@@ -20,11 +25,16 @@
       "preview": "previews/02-beat-flashcut.gif",
       "title": "踩点高频闪切",
       "enTitle": "Beat-Synced Rapid Flash-Cut",
-      "category": "节奏闪切",
-      "duration": 3.0,
+      "category": "片头片尾",
+      "duration": 3,
       "bpm": 120,
       "bestFor": "前 3 秒锁眼或副歌高潮：120 BPM 锁死居中锚点高频展示多主题与视觉风格",
-      "techniques": ["Locked Center Anchor", "Beat Shockwave Ring", "Oversized Watermark", "Spring Caption"]
+      "techniques": [
+        "Locked Center Anchor",
+        "Beat Shockwave Ring",
+        "Oversized Watermark",
+        "Spring Caption"
+      ]
     },
     {
       "id": "03-morph-and-hud",
@@ -32,11 +42,16 @@
       "preview": "previews/03-morph-and-hud.gif",
       "title": "参数实时形变",
       "enTitle": "Live Morph & Inspector HUD",
-      "category": "矩阵演示",
-      "duration": 5.0,
+      "category": "特效元素",
+      "duration": 5,
       "bpm": 120,
       "bestFor": "证明产品由纯代码实时参数驱动：蓝图标尺、RGB 渐变色相与滑块数值同步插值",
-      "techniques": ["Cubic Interpolation", "RGB Color Morph", "Blueprint Calipers", "Tabular Numbers"]
+      "techniques": [
+        "Cubic Interpolation",
+        "RGB Color Morph",
+        "Blueprint Calipers",
+        "Tabular Numbers"
+      ]
     },
     {
       "id": "04-bento-stagger",
@@ -44,11 +59,16 @@
       "preview": "previews/04-bento-stagger.gif",
       "title": "Bento 错峰入场",
       "enTitle": "Bento Stagger Reveal",
-      "category": "矩阵演示",
+      "category": "界面演示",
       "duration": 2.6,
       "bpm": 120,
       "bestFor": "纯独立多卡矩阵出场：5 张核心能力卡按 easeOutBack 弹性错峰入场并稳态定格",
-      "techniques": ["Staggered easeOutBack", "Spring Overshoot", "Clean Hold", "Adaptive 2+2+1"]
+      "techniques": [
+        "Staggered easeOutBack",
+        "Spring Overshoot",
+        "Clean Hold",
+        "Adaptive 2+2+1"
+      ]
     },
     {
       "id": "05-cursor-interact",
@@ -56,11 +76,16 @@
       "preview": "previews/05-cursor-interact.gif",
       "title": "3D 空间视差卡片",
       "enTitle": "3D Spatial Parallax Card",
-      "category": "交互体验",
+      "category": "界面演示",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "纯独立多层空间视差：指针巡航驱动 3D 倾角、镜面斜向扫光与三层 Z 轴景深位移（竖屏自动变海报卡）",
-      "techniques": ["3-Layer Z-Parallax", "3D Perspective Tilt", "Specular Sheen", "Dynamic Cast Shadow"]
+      "techniques": [
+        "3-Layer Z-Parallax",
+        "3D Perspective Tilt",
+        "Specular Sheen",
+        "Dynamic Cast Shadow"
+      ]
     },
     {
       "id": "06-mosaic-finale",
@@ -68,11 +93,15 @@
       "preview": "previews/06-mosaic-finale.gif",
       "title": "15 格对角波浪墙",
       "enTitle": "Mosaic Diagonal Wave",
-      "category": "合集收尾",
-      "duration": 3.0,
+      "category": "片头片尾",
+      "duration": 3,
       "bpm": 120,
       "bestFor": "纯独立多格合集展示：15 张矢量模块海报按对角线延迟波浪入场 + 120 BPM 交替律动",
-      "techniques": ["Diagonal Wave Stagger", "Alternating Beat Pulse", "Adaptive 5×3 / 3×5"]
+      "techniques": [
+        "Diagonal Wave Stagger",
+        "Alternating Beat Pulse",
+        "Adaptive 5×3 / 3×5"
+      ]
     },
     {
       "id": "07-halo-zoom-burst",
@@ -80,11 +109,16 @@
       "preview": "previews/07-halo-zoom-burst.gif",
       "title": "星芒光环蓄力推进",
       "enTitle": "Orbital Halo & Zoom Burst",
-      "category": "入场转场",
+      "category": "画面转场",
       "duration": 2.6,
       "bpm": 120,
       "bestFor": "纯独立高能蓄力转场：三层反向轨道光环与放射光线错峰点亮，镜头顺滑推进切入下一幕",
-      "techniques": ["Tri-Layer Orbital Halo", "Radial Light Rays", "Aperture Spin", "Zoom Push Transition"]
+      "techniques": [
+        "Tri-Layer Orbital Halo",
+        "Radial Light Rays",
+        "Aperture Spin",
+        "Zoom Push Transition"
+      ]
     },
     {
       "id": "08-tap-combo-burst",
@@ -92,11 +126,16 @@
       "preview": "previews/08-tap-combo-burst.gif",
       "title": "点击涟漪弹性连击",
       "enTitle": "Tap Ripple & 3× Combo Burst",
-      "category": "交互体验",
+      "category": "界面演示",
       "duration": 2.4,
       "bpm": 120,
       "bestFor": "纯独立点击按压反馈：克制弹性按压 + 双层声波涟漪 + 1×→3× 进度点与火花爆发",
-      "techniques": ["Tactile Press Rebound", "Dual Shockwave Ripple", "Combo Counter", "Radial Sparks"]
+      "techniques": [
+        "Tactile Press Rebound",
+        "Dual Shockwave Ripple",
+        "Combo Counter",
+        "Radial Sparks"
+      ]
     },
     {
       "id": "09-radial-focus-outro",
@@ -104,11 +143,16 @@
       "preview": "previews/09-radial-focus-outro.gif",
       "title": "径向飞散主标收束",
       "enTitle": "Radial Scatter Hero Focus",
-      "category": "合集收尾",
+      "category": "片头片尾",
       "duration": 2.4,
       "bpm": 120,
       "bestFor": "纯独立片尾收束转场：从 15 格满墙出发，外围 14 卡径向飞散退场，聚焦中央品牌主标与落款",
-      "techniques": ["Radial Dispersion", "Hero Scale Focus", "Prism Aura Bloom", "Outro Lockup"]
+      "techniques": [
+        "Radial Dispersion",
+        "Hero Scale Focus",
+        "Prism Aura Bloom",
+        "Outro Lockup"
+      ]
     },
     {
       "id": "10-spotlight-sweep",
@@ -116,11 +160,16 @@
       "preview": "previews/10-spotlight-sweep.gif",
       "title": "聚光灯节拍扫光",
       "enTitle": "Beat Spotlight Sweep",
-      "category": "矩阵演示",
+      "category": "界面演示",
       "duration": 2.5,
       "bpm": 120,
       "bestFor": "纯独立已就位阵列巡检：按 120 BPM 逐卡点亮边框、斜向高光扫过并伴随弹性微抬",
-      "techniques": ["120 BPM Beat Step", "Diagonal Sheen Sweep", "Card Lift & Dim", "Progress Dock"]
+      "techniques": [
+        "120 BPM Beat Step",
+        "Diagonal Sheen Sweep",
+        "Card Lift & Dim",
+        "Progress Dock"
+      ]
     },
     {
       "id": "11-kinetic-blur-text",
@@ -128,11 +177,16 @@
       "preview": "previews/11-kinetic-blur-text.gif",
       "title": "动能文字模糊揭示",
       "enTitle": "Kinetic Blur-Reveal Typography",
-      "category": "文字排版",
+      "category": "标题图表",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "Apple / Linear 风金句与大标题出场：逐词从高斯模糊上浮清晰定格 + 核心词渐变下划线扫过",
-      "techniques": ["Split-Word Stagger", "Gaussian Blur-to-Crisp", "Brush Underline", "Composite-Only"]
+      "techniques": [
+        "Split-Word Stagger",
+        "Gaussian Blur-to-Crisp",
+        "Brush Underline",
+        "Composite-Only"
+      ]
     },
     {
       "id": "12-odometer-number-flow",
@@ -140,11 +194,16 @@
       "preview": "previews/12-odometer-number-flow.gif",
       "title": "逐位滚动数据指标卡",
       "enTitle": "Odometer Number Flow",
-      "category": "数据与代码",
+      "category": "标题图表",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "发布会性能/增长/里程碑数据冲击幕：真实纵列数字滚轮逐位滚动 + 渐变进度条同步拉满",
-      "techniques": ["Slot-Wheel Odometer", "Alpha Edge Mask", "easeOutQuint Roll", "Synced KPI Bars"]
+      "techniques": [
+        "Slot-Wheel Odometer",
+        "Alpha Edge Mask",
+        "easeOutQuint Roll",
+        "Synced KPI Bars"
+      ]
     },
     {
       "id": "13-dynamic-island-morph",
@@ -152,11 +211,16 @@
       "preview": "previews/13-dynamic-island-morph.gif",
       "title": "灵动岛状态融合",
       "enTitle": "Dynamic Island Pill Morph",
-      "category": "交互体验",
+      "category": "界面演示",
       "duration": 4.2,
       "bpm": 120,
       "bestFor": "单容器丝滑状态机演示：待机胶囊 → 实时进度大卡 → 绿色勾选完成提示，退场快于入场",
-      "techniques": ["Damped Spring Morph", "Asymmetric Crossfade", "SVG Check Draw", "State Timeline"]
+      "techniques": [
+        "Damped Spring Morph",
+        "Asymmetric Crossfade",
+        "SVG Check Draw",
+        "State Timeline"
+      ]
     },
     {
       "id": "14-animated-flow-beam",
@@ -164,11 +228,16 @@
       "preview": "previews/14-animated-flow-beam.gif",
       "title": "节点数据流与边框流光",
       "enTitle": "Animated Flow & Border Beam",
-      "category": "矩阵演示",
+      "category": "标题图表",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "AI Agent、API 或工程管线架构解说：三次贝塞尔光束脉冲流经发光核心 + 环绕边框彗星流光",
-      "techniques": ["Bezier Pulse Beams", "Orbiting Border Beam", "120 BPM Core Pulse", "Auto Vertical Flip"]
+      "techniques": [
+        "Bezier Pulse Beams",
+        "Orbiting Border Beam",
+        "120 BPM Core Pulse",
+        "Auto Vertical Flip"
+      ]
     },
     {
       "id": "15-before-after-wipe",
@@ -176,11 +245,16 @@
       "preview": "previews/15-before-after-wipe.gif",
       "title": "对比拉帘揭幕",
       "enTitle": "Before / After Split Wipe",
-      "category": "矩阵演示",
+      "category": "界面演示",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "线框 vs 成片、旧版 vs 新版、画质提升对比镜头：clip-path 零重排平滑拉帘 + 实时百分比读数",
-      "techniques": ["clip-path Split Wipe", "Pixel-Aligned Layers", "Glowing Handle", "easeInOutCubic Sweep"]
+      "techniques": [
+        "clip-path Split Wipe",
+        "Pixel-Aligned Layers",
+        "Glowing Handle",
+        "easeInOutCubic Sweep"
+      ]
     },
     {
       "id": "16-dual-marquee-wall",
@@ -188,11 +262,16 @@
       "preview": "previews/16-dual-marquee-wall.gif",
       "title": "双排反向无限跑马灯",
       "enTitle": "Dual-Row Velocity Marquee",
-      "category": "合集收尾",
-      "duration": 4.0,
+      "category": "片头片尾",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "生态集成、功能特性或客户墙高密度展示：双排等速反向无缝循环 + 边缘渐隐遮罩",
-      "techniques": ["Exact Modulo Loop", "Opposite Velocity", "Feathered Edge Mask", "GPU translate3d"]
+      "techniques": [
+        "Exact Modulo Loop",
+        "Opposite Velocity",
+        "Feathered Edge Mask",
+        "GPU translate3d"
+      ]
     },
     {
       "id": "17-magic-code-stream",
@@ -200,11 +279,16 @@
       "preview": "previews/17-magic-code-stream.gif",
       "title": "代码演进与终端流",
       "enTitle": "Code Morph & Terminal Stream",
-      "category": "数据与代码",
-      "duration": 4.0,
+      "category": "标题图表",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "开发者工具与 AI 编程产品核心幕：类 shiki-magic-move 行间丝滑推开插行 + 终端渲染进度条",
-      "techniques": ["Magic-Move Diff Shift", "Syntax Highlight", "Terminal Progress", "Zero Layout Reflow"]
+      "techniques": [
+        "Magic-Move Diff Shift",
+        "Syntax Highlight",
+        "Terminal Progress",
+        "Zero Layout Reflow"
+      ]
     },
     {
       "id": "18-karaoke-captions",
@@ -212,11 +296,16 @@
       "preview": "previews/18-karaoke-captions.gif",
       "title": "节拍卡拉 OK 字幕",
       "enTitle": "Beat-Synced Karaoke Captions",
-      "category": "文字排版",
+      "category": "标题图表",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "抖音/小红书竖屏短视频完播利器：直接消费 tts_generate.py 词级 JSON，高亮胶囊丝滑逐词滑移",
-      "techniques": ["WordBoundary JSON", "Sliding Pill Highlighter", "Active Word Pop", "Voice EQ HUD"]
+      "techniques": [
+        "WordBoundary JSON",
+        "Sliding Pill Highlighter",
+        "Active Word Pop",
+        "Voice EQ HUD"
+      ]
     },
     {
       "id": "19-iris-portal-wipe",
@@ -224,11 +313,16 @@
       "preview": "previews/19-iris-portal-wipe.gif",
       "title": "光圈传送门转场",
       "enTitle": "Circular Iris Portal Wipe",
-      "category": "全屏转场",
+      "category": "画面转场",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "整屏 A→B 焦点切幕：点击按钮瞬间从圆心炸开 clip-path 圆形视口与发光前沿环，无缝切换明暗世界",
-      "techniques": ["clip-path: circle()", "Focal Origin Wipe", "Glowing Frontier Ring", "Staggered Scene B"]
+      "techniques": [
+        "clip-path: circle()",
+        "Focal Origin Wipe",
+        "Glowing Frontier Ring",
+        "Staggered Scene B"
+      ]
     },
     {
       "id": "20-match-cut-zoom",
@@ -236,11 +330,16 @@
       "preview": "previews/20-match-cut-zoom.gif",
       "title": "一镜到底穿屏转场",
       "enTitle": "Match-Cut Portal Zoom",
-      "category": "全屏转场",
+      "category": "画面转场",
       "duration": 3.4,
       "bpm": 120,
       "bestFor": "Apple / Linear 风零剪辑痕推镜：镜头锁定总览中的焦点卡片同步放大，圆角归零直接展开为满屏下一幕",
-      "techniques": ["Continuous Geometry", "Anchor-Locked Scale", "Radius-to-Full-Bleed", "Zero Hard Cut"]
+      "techniques": [
+        "Continuous Geometry",
+        "Anchor-Locked Scale",
+        "Radius-to-Full-Bleed",
+        "Zero Hard Cut"
+      ]
     },
     {
       "id": "21-whip-pan-blur",
@@ -248,11 +347,16 @@
       "preview": "previews/21-whip-pan-blur.gif",
       "title": "高速甩镜动态模糊",
       "enTitle": "Whip-Pan Directional Blur",
-      "category": "全屏转场",
-      "duration": 3.0,
+      "category": "画面转场",
+      "duration": 3,
       "bpm": 120,
       "bestFor": "高能节拍切段与副歌进场：速度曲线实时驱动 SVG 水平方向性动态模糊 + 动量拉伸与过冲刹车定格",
-      "techniques": ["SVG feGaussianBlur", "Analytical Velocity", "Overshoot Brake", "Speed Streaks"]
+      "techniques": [
+        "SVG feGaussianBlur",
+        "Analytical Velocity",
+        "Overshoot Brake",
+        "Speed Streaks"
+      ]
     },
     {
       "id": "22-louver-blinds-wipe",
@@ -260,11 +364,16 @@
       "preview": "previews/22-louver-blinds-wipe.gif",
       "title": "错峰百叶窗划屏",
       "enTitle": "Staggered Louver Wipe",
-      "category": "全屏转场",
+      "category": "画面转场",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "建筑几何感整屏切幕：7 条等宽条带微重叠无接缝错峰掀幕 + 边缘金属流光同步扫过",
-      "techniques": ["7-Strip Cascade", "Subpixel Overlap", "Edge Gleam Bar", "Asymmetric Exit"]
+      "techniques": [
+        "7-Strip Cascade",
+        "Subpixel Overlap",
+        "Edge Gleam Bar",
+        "Asymmetric Exit"
+      ]
     },
     {
       "id": "23-cube-prism-flip",
@@ -272,11 +381,16 @@
       "preview": "previews/23-cube-prism-flip.gif",
       "title": "3D 立方体空间翻转",
       "enTitle": "3D Cube Prism Flip",
-      "category": "全屏转场",
+      "category": "画面转场",
       "duration": 3.2,
       "bpm": 120,
       "bestFor": "大跨度章节空间翻面：真 3D 立方体 90° 旋转 + 物理面光阴影衰减，竖屏自动切为上下翻折",
-      "techniques": ["True 3D Preserve", "Dynamic Face Shading", "Mid-Turn Pullback", "Auto X/Y Axis"]
+      "techniques": [
+        "True 3D Preserve",
+        "Dynamic Face Shading",
+        "Mid-Turn Pullback",
+        "Auto X/Y Axis"
+      ]
     },
     {
       "id": "24-glitch-rgb-cut",
@@ -284,11 +398,16 @@
       "preview": "previews/24-glitch-rgb-cut.gif",
       "title": "故障切片色散快切",
       "enTitle": "Glitch Slice & RGB Split Cut",
-      "category": "全屏转场",
-      "duration": 3.0,
+      "category": "画面转场",
+      "duration": 3,
       "bpm": 120,
       "bestFor": "AI 算力爆发与强鼓点 Drop 快切：确定性伪随机水平切片 + RGB 红青色散脉冲 + 2 帧闪白硬切",
-      "techniques": ["Deterministic Hash", "RGB Chromatic Split", "6-Band Glitch Slice", "2-Frame Flash Cut"]
+      "techniques": [
+        "Deterministic Hash",
+        "RGB Chromatic Split",
+        "6-Band Glitch Slice",
+        "2-Frame Flash Cut"
+      ]
     },
     {
       "id": "25-camera-zoom-pan",
@@ -296,11 +415,16 @@
       "preview": "previews/25-camera-zoom-pan.gif",
       "title": "电影感局部推拉聚焦",
       "enTitle": "Screen Studio Camera Zoom & Pan",
-      "category": "镜头叙事",
+      "category": "界面演示",
       "duration": 4.2,
       "bpm": 120,
       "bestFor": "SaaS / 软件操作演示核心运镜：虚拟镜头平滑推进 1.85× 锁定点击按钮，横移扫过时间轴波形后拉远归位",
-      "techniques": ["Camera Rig Pan/Zoom", "Focus Vignette", "In-Frame Click Pulse", "Playhead Sync"]
+      "techniques": [
+        "Camera Rig Pan/Zoom",
+        "Focus Vignette",
+        "In-Frame Click Pulse",
+        "Playhead Sync"
+      ]
     },
     {
       "id": "26-ai-prompt-stream",
@@ -308,11 +432,16 @@
       "preview": "previews/26-ai-prompt-stream.gif",
       "title": "AI 提示词流式生成",
       "enTitle": "AI Prompt Typing & Stream",
-      "category": "镜头叙事",
+      "category": "界面演示",
       "duration": 4.4,
       "bpm": 120,
       "bestFor": "AI 产品与 Agent 宣传片标配：真实打字输入 → 发送按压 → 思考微光骨架 → 逐字流式输出与成果卡片弹出",
-      "techniques": ["Deterministic Typing", "Thinking Shimmer", "Token Streaming", "Deliverable Pop"]
+      "techniques": [
+        "Deterministic Typing",
+        "Thinking Shimmer",
+        "Token Streaming",
+        "Deliverable Pop"
+      ]
     },
     {
       "id": "27-stacked-card-deck",
@@ -320,11 +449,16 @@
       "preview": "previews/27-stacked-card-deck.gif",
       "title": "3D 牌堆洗牌切换",
       "enTitle": "3D Stacked Card Deck Shuffle",
-      "category": "镜头叙事",
+      "category": "界面演示",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "竖屏/横屏连续秀多套特性与案例：顶层卡片弧线飞出旋转落回牌底，后方景深卡组顺滑顶上无缝循环",
-      "techniques": ["Arc Flick Shuffle", "Dynamic Z-Swap", "Depth Scale Decay", "Seamless 4-Step Loop"]
+      "techniques": [
+        "Arc Flick Shuffle",
+        "Dynamic Z-Swap",
+        "Depth Scale Decay",
+        "Seamless 4-Step Loop"
+      ]
     },
     {
       "id": "28-milestone-timeline",
@@ -332,11 +466,16 @@
       "preview": "previews/28-milestone-timeline.gif",
       "title": "发光流程时间轴漫游",
       "enTitle": "Glowing Milestone Timeline",
-      "category": "镜头叙事",
-      "duration": 4.0,
+      "category": "标题图表",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "清晰拆解 4 步产品工作流：发光能量头沿进度轨推进依次点亮里程碑节点与步骤卡片（竖屏自动转纵向）",
-      "techniques": ["Traveling Energy Head", "Threshold Node Pop", "Gradient Progress Rail", "Auto Vertical Flip"]
+      "techniques": [
+        "Traveling Energy Head",
+        "Threshold Node Pop",
+        "Gradient Progress Rail",
+        "Auto Vertical Flip"
+      ]
     },
     {
       "id": "29-masked-slot-headline",
@@ -344,11 +483,16 @@
       "preview": "previews/29-masked-slot-headline.gif",
       "title": "遮罩切出与滚轮标题",
       "enTitle": "Masked Split-Line & Slot Headline",
-      "category": "文字排版",
+      "category": "标题图表",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "瑞士平面风硬切金句与核心价值宣言：基线遮罩无模糊俐落拉出 + 行内关键词老虎机纵列轮播变色",
-      "techniques": ["Hard Baseline Mask", "Slot-Machine Flip", "Dynamic Pill Gradient", "Swiss Hairline Rule"]
+      "techniques": [
+        "Hard Baseline Mask",
+        "Slot-Machine Flip",
+        "Dynamic Pill Gradient",
+        "Swiss Hairline Rule"
+      ]
     },
     {
       "id": "30-aurora-grain-backdrop",
@@ -356,11 +500,16 @@
       "preview": "previews/30-aurora-grain-backdrop.gif",
       "title": "流体极光与电影颗粒底纹",
       "enTitle": "Aurora Mesh & Film Grain Backdrop",
-      "category": "合集收尾",
-      "duration": 4.0,
+      "category": "片头片尾",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "高级感视频万能底层氛围引擎：四重闭合利萨如轨道极光渐变 + SVG 胶片颗粒抗 H.264 压制色带",
-      "techniques": ["Lissajous Closed Loop", "SVG feTurbulence Grain", "Anti-Banding", "Glass Specimen"]
+      "techniques": [
+        "Lissajous Closed Loop",
+        "SVG feTurbulence Grain",
+        "Anti-Banding",
+        "Glass Specimen"
+      ]
     },
     {
       "id": "31-cinematic-cta-outro",
@@ -368,11 +517,16 @@
       "preview": "previews/31-cinematic-cta-outro.gif",
       "title": "商业收口与指令尾板",
       "enTitle": "Cinematic CTA End-Card",
-      "category": "合集收尾",
+      "category": "片头片尾",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "旗舰发布会商业片尾转化收口：柔光晕绽放 + 品牌徽标与标题锁版 + 双重扫光 CTA 胶囊命令条",
-      "techniques": ["Aura Bloom Lockup", "Masked Wordmark", "Dual Specular Sheen", "CTA Pulse Badge"]
+      "techniques": [
+        "Aura Bloom Lockup",
+        "Masked Wordmark",
+        "Dual Specular Sheen",
+        "CTA Pulse Badge"
+      ]
     },
     {
       "id": "32-spring-physics-lab",
@@ -380,11 +534,16 @@
       "preview": "previews/32-spring-physics-lab.gif",
       "title": "物理弹簧手感实验室",
       "enTitle": "Physical Spring Solver Lab",
-      "category": "交互体验",
+      "category": "特效元素",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "motion-core.js 二阶谐振弹簧求解器对照：同步演示 Apple 临界阻尼（零过冲）、微回弹、活力弹与过阻尼曲线与精确静止耗时",
-      "techniques": ["2nd-Order Spring ODE", "Critical Damping", "measureSpring()", "Live Curve Trace"]
+      "techniques": [
+        "2nd-Order Spring ODE",
+        "Critical Damping",
+        "measureSpring()",
+        "Live Curve Trace"
+      ]
     },
     {
       "id": "33-svg-path-flight",
@@ -392,11 +551,16 @@
       "preview": "previews/33-svg-path-flight.gif",
       "title": "SVG 曲线切线流光飞行",
       "enTitle": "SVG Path Evolve & Tangent Flight",
-      "category": "镜头叙事",
+      "category": "特效元素",
       "duration": 3.6,
       "bpm": 120,
       "bestFor": "产品路线图、物流/AI 航迹与手写轨迹动画：evolvePath() 描边与激光彗尾 + followPath() 沿任意贝塞尔曲线自动对齐切线角飞行",
-      "techniques": ["evolvePath() Trail", "followPath() Tangent", "Laser Comet Tail", "Waypoint Spring Pop"]
+      "techniques": [
+        "evolvePath() Trail",
+        "followPath() Tangent",
+        "Laser Comet Tail",
+        "Waypoint Spring Pop"
+      ]
     },
     {
       "id": "34-organic-morph-noise",
@@ -404,11 +568,16 @@
       "preview": "previews/34-organic-morph-noise.gif",
       "title": "有机噪点与矢量形态变形",
       "enTitle": "Organic Noise & OKLCH SVG Morph",
-      "category": "矩阵演示",
-      "duration": 4.0,
+      "category": "特效元素",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "品牌图形百变演化与高阶视觉主幕：等弧长 SVG 形态变形 + OKLCH 感知色域恒亮插值 + 确定性 2D 噪声粒子与手持微呼吸运镜",
-      "techniques": ["Arc-Length SVG Morph", "OKLCH Color Ramp", "Deterministic Noise2D", "Handheld Camera Drift"]
+      "techniques": [
+        "Arc-Length SVG Morph",
+        "OKLCH Color Ramp",
+        "Deterministic Noise2D",
+        "Handheld Camera Drift"
+      ]
     },
     {
       "id": "35-audio-fft-reactive",
@@ -416,11 +585,16 @@
       "preview": "previews/35-audio-fft-reactive.gif",
       "title": "环形 FFT 声场律动球",
       "enTitle": "Radial Acoustic FFT Reactor",
-      "category": "数据与代码",
-      "duration": 4.0,
+      "category": "特效元素",
+      "duration": 4,
       "bpm": 120,
       "bestFor": "音频可视化、播客/音乐产品与节拍高潮幕：直接消费 audio_synth.py --write-fft 60fps 频谱 JSON，驱动 48 束环形放射声场、流体波形环与低频脉冲核",
-      "techniques": ["360° Radial FFT", "Fluid Spectrum Ribbon", "Lookback Peak Sparks", "Bass Core Shockwave"]
+      "techniques": [
+        "360° Radial FFT",
+        "Fluid Spectrum Ribbon",
+        "Lookback Peak Sparks",
+        "Bass Core Shockwave"
+      ]
     }
   ]
 }
