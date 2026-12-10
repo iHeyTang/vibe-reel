@@ -31,9 +31,10 @@ Turn live web code, animations, shaders, and interactive UIs into broadcast-read
 - Choose aspect ratio & safe zones from [resources/safe-zones.json](./resources/safe-zones.json) (`16:9` desktop/Bilibili/YouTube, `9:16` Douyin/WeChat Channels/Reels, `3:4` Xiaohongshu covers).
 - Draft a punchy, retention-first storyboard (hook in the first 3 seconds!) following [references/04-motion-design-system.md](./references/04-motion-design-system.md) and [references/05-layout-and-composition.md](./references/05-layout-and-composition.md).
 
-### Step 2: Generate Voiceover & Lock Timeline
+### Step 2: Generate Voiceover, Pronunciation QA & Lock Timeline
 - Follow [references/02-audio-voiceover.md](./references/02-audio-voiceover.md) to write snappy segmented copy (8–10 short lines, leaving 0.5–1.2s breathing room for visual beats).
-- Run [scripts/tts_generate.py](./scripts/tts_generate.py) (optionally with `--write-captions captions.json`) to synthesize clean 48kHz WAV lines, output `durations.json`, and capture word-level `WordBoundary` timestamps for karaoke captions.
+- Run [scripts/tts_generate.py](./scripts/tts_generate.py) (optionally with `--write-captions captions.json --strict-audit`) to synthesize clean 48kHz WAV lines, output `durations.json`, capture word-level `WordBoundary` timestamps, and run the built-in **Chinese tokenizer split-word & polyphone QA audit**.
+- **Listen-Before-Mix (Mandatory Audio QA)**: Always inspect `[TTS QA WARN]` output AND directly listen to generated `vo_*.wav` files (via multimodal audio read) BEFORE locking `timeline.json` and rendering video! If neural TTS splits a Chinese compound (e.g., `整屏丝|滑转场`, `纯代|码`, `横屏母|版`) or misreads a polyphone (`转` as 4th tone), fix it with **natural phrasing or a prosodic comma** (`整屏，丝滑转场`) via optional `spokenText` in `script.json` (never bare spaces between Chinese chars, which sound choppy).
 - Map every act and VO clip onto exact bar boundaries in `timeline.json` (see schema in [examples/project-starter/timeline.json](./examples/project-starter/timeline.json)).
 
 ### Step 3: Synthesize Multi-Genre BGM (or Mix External BGM), SFX & Master Mix
