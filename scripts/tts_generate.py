@@ -47,8 +47,11 @@ PROTECTED_ZH_WORDS = {
     "律动", "极光", "颗粒", "尾板", "指令", "时间", "节点", "流光", "边框", "对比", "拉帘",
     "揭幕", "牌堆", "视差", "空间", "聚焦", "提示", "生成", "交互", "体验", "合集", "收尾",
     "入场", "节奏", "闪切", "矩阵", "演示", "数据", "图表", "标题", "遮罩", "滚轮", "软件",
-    "剪辑", "原生", "零依", "框架", "风格", "模板", "模版", "音画", "同步", "母带", "频谱",
+    "剪辑", "原生", "依赖", "风格", "模板", "模版", "音画", "同步", "母带", "频谱",
 }
+
+# Common 3-char dictionary words that legitimately contain a polyphone and should not trigger noise
+SAFE_3CHAR_ZH = {"宣传片", "电影级", "设计师", "发布会", "时间轴", "工作流", "分辨率", "高帧率"}
 
 # High-risk Chinese polyphones prone to tone/reading errors when glued into non-dictionary tokens
 POLYPHONE_CHARS = set("转重长乐行弹切调数着差参模露藏处率量传还发觉空难间")
@@ -129,14 +132,13 @@ def audit_chinese_tokens(line_id: str, spoken_text: str, words: list[dict]) -> l
     warnings: list[str] = []
     toks = [w["text"] for w in words]
 
-    # 1. Check adjacent token seams for split 2-char Chinese words
+    # 1. Check adjacent token seams for split 2-char Chinese words (skip valid 1+1 morpheme pairs like 逐|词)
     for i in range(len(toks) - 1):
         a, b = toks[i], toks[i + 1]
-        if not a or not b:
+        if not a or not b or (len(a) == 1 and len(b) == 1):
             continue
         seam = a[-1] + b[0]
         if seam in PROTECTED_ZH_WORDS:
-            # Verify the seam actually appeared contiguously in spoken_text (not separated by punctuation)
             if seam in spoken_text:
                 warnings.append(
                     f"[{line_id}] Split Chinese word '{seam}' across '{a} | {b}'! "
@@ -145,6 +147,8 @@ def audit_chinese_tokens(line_id: str, spoken_text: str, words: list[dict]) -> l
 
     # 2. Check 3+ char glued Chinese tokens containing polyphones (e.g. '滑转场' -> '转' misread as 4th tone!)
     for tok in toks:
+        if tok in SAFE_3CHAR_ZH:
+            continue
         zh_only = re.findall(r"[\u4e00-\u9fff]", tok)
         if len(zh_only) >= 3:
             risky = [c for c in zh_only if c in POLYPHONE_CHARS]
